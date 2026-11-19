@@ -89,5 +89,19 @@
 "vDB2xcX4q7w@1104":{"src":"assets/stills/whampoa-liang-zhao-ji-duck-rice.jpg","kind":"dish","credit":"4everhugging","pos":"55% 50%"},
 "vDB2xcX4q7w@1112":{"src":"assets/stills/whampoa-zumi-duck-rice.jpg","kind":"scene","credit":"4everhugging","cap":"With the Liang Zhao Ji duck rice","pos":"55% 35%"},
 "vDB2xcX4q7w@1470":{"src":"assets/stills/whampoa-rating.jpg","kind":"scene","credit":"4everhugging","cap":"Rating Whampoa Food Centre"},
-"vDB2xcX4q7w@45":{"src":"assets/stills/banner-whampoa.jpg","kind":"banner","credit":"4everhugging","pos":"45% 8%"}
+"vDB2xcX4q7w@45":{"src":"assets/stills/banner-whampoa.jpg","kind":"banner","credit":"4everhugging","pos":"45% 8%"},
+"9eC2a1InSVU@1351":{"src":"assets/stills/amoy-zumi-sign.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi outside Amoy Street Food Centre","cover":true,"pos":"50% 12%"},
+"9eC2a1InSVU@2462":{"src":"assets/stills/amoy-stalls.jpg","kind":"scene","credit":"Zumi's stream","cap":"Inside Amoy Street Food Centre"},
+"9eC2a1InSVU@4860":{"src":"assets/stills/amoy-zumi-fish-soup.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi with her fish soup"},
+"9eC2a1InSVU@4894":{"src":"assets/stills/amoy-fish-soup.jpg","kind":"scene","credit":"Zumi's stream","cap":"Fish soup","pr":"$6","board":"Fish soup"},
+"9eC2a1InSVU@7305":{"src":"assets/stills/amoy-zumi-tacos.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi with her tacos"},
+"9eC2a1InSVU@7309":{"src":"assets/stills/amoy-tacos.jpg","kind":"scene","credit":"Zumi's stream","cap":"Tacos (blind box)","pr":"$9.90","board":"Tacos"},
+"9eC2a1InSVU@8026":{"src":"assets/stills/amoy-taco-close.jpg","kind":"scene","credit":"Zumi's stream","cap":"Tacos (blind box), up close","board":"Tacos"},
+"9eC2a1InSVU@9477":{"src":"assets/stills/amoy-coffee.jpg","kind":"scene","credit":"Zumi's stream","cap":"Coffee","pr":"$7.90 for two","board":"Coffee"},
+"9eC2a1InSVU@9824":{"src":"assets/stills/amoy-bakery.jpg","kind":"scene","credit":"Zumi's stream","cap":"From the bakery","pr":"$10","board":"Bakery"},
+"9eC2a1InSVU@12280":{"src":"assets/stills/amoy-ramen-sg.jpg","kind":"scene","credit":"Zumi's stream","cap":"Ramen SG","pr":"$12.90","board":"Ramen SG"},
+"9eC2a1InSVU@13334":{"src":"assets/stills/amoy-curry-puff.jpg","kind":"scene","credit":"Zumi's stream","cap":"J2 curry puff","pr":"$4.20 for two","board":"J2 curry puff"},
+"9eC2a1InSVU@13936":{"src":"assets/stills/amoy-curry-puff-2.jpg","kind":"scene","credit":"Zumi's stream","cap":"J2 curry puff, the second one","board":"J2 curry puff"},
+"9eC2a1InSVU@14912":{"src":"assets/stills/amoy-barley-water.jpg","kind":"scene","credit":"Zumi's stream","cap":"Barley water","pr":"$1.80","board":"Barley water"},
+"9eC2a1InSVU@2464":{"src":"assets/stills/banner-amoy.jpg","kind":"banner","credit":"Zumi's stream","pos":"50% 45%"}
 }}

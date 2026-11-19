@@ -1254,6 +1254,23 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .ate-more{margin-top:6px}
 /* the scorecard's way to her dishes, up top so it isn't hidden under the video */
 .sc-food{display:inline-block;margin:12px 0 2px;font-size:14.5px}
+.lbx{margin-top:14px;border-top:1px solid var(--line,#d9e3dc);padding-top:4px}
+.lbx-h{margin:14px 0 6px}
+.lbx-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lbx-tile{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;background:#e6ece8}
+.lbx-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.lbx-cp{margin:12px 0 0}.lbx-cp img{width:100%;border-radius:8px;display:block}
+.lbx-cp figcaption{font-size:12px;opacity:.7;margin-top:4px}
+.lbc{margin:14px 0 4px;padding:12px;border-radius:12px;background:#eef5f0;border:1px solid #cfe0d5}
+.lbc-q{margin:0 0 8px;font-weight:800;font-size:15px}
+.lbc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lbc-b{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:10px;border:1.5px solid #0f6b52;background:#fff;color:#0b3d31;font:inherit;font-weight:700;font-size:14.5px;text-align:left;cursor:pointer}
+.lbc-b{text-decoration:none}
+.lbc-b:hover,.lbc-b:focus-visible{background:#0f6b52;color:#fff}
+.lbc-b[data-lb="full"]{background:#0f6b52;color:#fff}
+.lbc-i{font-size:18px;line-height:1}
+.lbc-note{margin:8px 0 0;font-size:13.5px;opacity:.8}
+@media (max-width:380px){.lbc-g{grid-template-columns:1fr}}
 .sc-top-go{cursor:pointer;border-radius:12px;transition:background .15s}
 .sc-top-go:hover{background:color-mix(in srgb,var(--kaya) 12%,transparent)}
 .sc-top-go:hover h3{text-decoration:underline;text-underline-offset:4px}
@@ -1916,7 +1933,7 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
       </div>
       <h2>What Zumi ate</h2>
       <p class="sub fv-list">Every dish from her hawker streams, centre by centre, newest visit first. Open a centre to see what she ordered.</p>
-      <p class="sub fv-photos">Her visits up close, from 4everhugging's edits: the stalls, the plates, the drinks and the rating boards, in the order they happened. Tap any photo to see it large.</p>
+      <p class="sub fv-photos">Her visits up close, from 4everhugging's edits and Zumi's stream: the stalls, the plates, the drinks and the rating boards, in the order they happened. Tap any photo to see it large.</p>
       <div class="kpis food-kpis" id="foodKpis"></div>
       <p class="food-credit">Dish list compiled by <b>Maskedsound</b> from Zumi's stream VODs. Prices are what Zumi paid on the day.</p>
       <p class="food-credit" id="vidCredit" hidden></p>
@@ -2643,6 +2660,42 @@ function vsAvg(v,i){
   return '<span class="tag mid">About average</span>';
 }
 function listNames(a){ return a.length<3? a.join(' and ') : a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+// the leaderboard card's taste of the visit: her video, a few photos, what she ate, and the way into the full visit.
+// Everything is inline (no pop-up over the video); sections only appear when that centre has the material.
+let lbList = [];
+// Zumi's own stream of a visit, for centres whose edited video isn't up yet (the link goes away once an edited video exists)
+const STREAMS = {2:{url:'https://www.youtube.com/watch?v=9eC2a1InSVU', t:"Zumi's full stream of this visit"}};
+function lbExtras(n){
+  lbList = [];
+  albumsBuild().forEach(a=>{ const vl = albViewerList(a);
+    a.photos.forEach((p,i)=>{ if(p.xs ? p.xs.some(x=>x.n.includes(n)) : p.n===n) lbList.push(vl[i]); }); });
+  const vid = vidBlock(n), food = FOOD_BY[n], ph = PHOTOS[n];
+  const strip = lbList.length ? `<p class="rail-label lbx-h">📸 Photos from her visit</p>
+    <div class="lbx-ph">${lbList.slice(0,6).map((p,i)=>`<button type="button" class="lbx-tile" data-lbp="${i}" aria-label="Open photo: ${esc(p.title)}"><img src="${esc(thumbOf(p.src))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`
+    : ph ? `<figure class="lbx-cp"><img src="${esc(ph.src)}" alt="${esc(BY[n].sh)}" loading="lazy" decoding="async"><figcaption>Photo: ${esc(ph.credit)}</figcaption></figure>` : '';
+  const ate = food ? `<p class="rail-label lbx-h lbx-ate">🍽️ What she ate</p>${ateList(n, true)}` : '';
+  const more = (vid || strip || ate) ? `<div class="lbx">${vid}${strip}${ate}</div>` : '';
+  // the choices sit right under the name, so nobody has to scroll to find what there is to see
+  const hasPh = lbList.length || ph;
+  const btn = (k, ic, t, attr='') => `<button type="button" class="lbc-b" data-lb="${k}"${attr}><span class="lbc-i" aria-hidden="true">${ic}</span><span>${t}</span></button>`;
+  const st = !vid && STREAMS[n];
+  const stBtn = st ? `<a class="lbc-b" href="${esc(st.url)}" target="_blank" rel="noopener" title="${esc(st.t)}"><span class="lbc-i" aria-hidden="true">▶</span><span>Watch the stream on ${/twitch\.tv/.test(st.url) ? 'Twitch' : 'YouTube'} ↗</span></a>` : '';
+  const choices = [vid ? btn('vid','▶','Watch the video') : stBtn, hasPh ? btn('ph','📸','See the photos') : '',
+    food ? btn('ate','🍽️','What she ate') : '', food ? btn('full','→','Open the full visit',` data-food="${n}"`) : ''].join('');
+  const top = choices ? `<div class="lbc"><p class="lbc-q">What would you like to see?</p><div class="lbc-g">${choices}</div>
+    ${!vid && !food ? `<p class="lbc-note">Her dishes and the visit video aren't up yet.</p>` : ''}</div>` : '';
+  return {top, more};
+}
+function lbWire(){
+  const det = document.getElementById('detail'), go = el => el && el.scrollIntoView({behavior:'smooth', block:'start'});
+  det.querySelectorAll('[data-lbp]').forEach(b=>b.onclick=()=>pbOpen(lbList, +b.dataset.lbp));
+  det.querySelectorAll('.lbc-b').forEach(b=>{ const k = b.dataset.lb; if(k==='full') return;   // "full" is handled by data-food
+    b.onclick = () => {
+      if(k==='vid'){ const fig = det.querySelector('.vid'); if(fig){ go(fig); vidPlay(fig, +fig.dataset.s || 0); } }
+      else if(k==='ph'){ if(lbList.length) pbOpen(lbList, 0); else go(det.querySelector('.lbx-cp')); }
+      else if(k==='ate') go(det.querySelector('.lbx-ate')); };
+  });
+}
 function select(n){
   state.sel = n; const d = BY[n];
   const hi=Math.max(...d.s), lo=Math.min(...d.s);
@@ -2651,6 +2704,8 @@ function select(n){
     `Strongest on <b>${listNames(hiN)}</b> (${f1(hi)}/10). Weakest on <b>${listNames(loN)}</b> (${f1(lo)}/10).`;
   // a compact card: the food, its prices and the visit video live on the Dishes tab. The card's top (grade, name,
   // score) and the "food review" link both open that centre there, when she logged any dishes
+  stopListVideos(document.getElementById('detail'));
+  const lx = lbExtras(d.n);
   document.getElementById('detail').innerHTML = `
     <div class="top${FOOD_BY[d.n]?' sc-top-go':''}"${FOOD_BY[d.n]?` data-food="${d.n}" title="See the dishes she ate here"`:''}>
       <span class="st big t${d.rk}">${d.rk}</span>
@@ -2661,6 +2716,7 @@ function select(n){
         <span class="verdict-stamp t${d.rk}">${TIER_WORD[d.rk]}</span>
       </div>
     </div>
+    ${lx.top}
     <p class="verdict">${verdict}</p>
     <div>${CRIT.map((c,i)=>`<div class="krow"><span class="em">${c.e}</span>
       <div class="kn">${c.s}${vsAvg(d.s[i],i)}</div>
@@ -2672,8 +2728,9 @@ function select(n){
       <div><b>Visited</b>${fmtD(d.d)}</div>
       <div><b>Best time to go</b>${esc(d.best)}</div>
     </div>
-    ${FOOD_BY[d.n]?`<button type="button" class="linkbtn sc-food" data-food="${d.n}">See her food review →</button>`:''}
+    ${lx.more}
     <p class="sub" style="margin:10px 0 0">"Average" compares against all ${R.length} centres Zumi has rated. Click any centre on the page to see its scorecard.</p>`;
+  lbWire();
   renderLB();
   document.querySelectorAll('#tbl tbody tr').forEach(e=>e.classList.toggle('sel', +e.dataset.n===n));
 }
@@ -4463,12 +4520,12 @@ function visitInsights(e, xs, filtered){
 
 // the short list on a scorecard: the first few dishes, then a link to the rest on the Dishes tab
 const ATE_SHOW = 6;
-function ateList(n){
+function ateList(n, bare){
   const xs = FOOD_BY[n]; if(!xs) return '';
   // dishes with a moment come first, so the ones you can watch are never hidden behind "See all"
   const ys = [...xs].sort((a,b)=>(b.w&&VID_IDS.has(b.w[0])?1:0)-(a.w&&VID_IDS.has(a.w[0])?1:0));
   return `${ys.slice(0,ATE_SHOW).some(hasMoment) ? W_HINT : ''}<ul class="ate">${ys.slice(0,ATE_SHOW).map(x=>`<li><span>${esc(x.d)}${wChit(x)}${x.st?`<small>Stall: ${stallHtml(x.st)}</small>`:''}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
-    <button type="button" class="linkbtn ate-more" data-food="${n}">${xs.length>ATE_SHOW?`See all ${xs.length} dishes`:'See them on the Dishes tab'}</button>`;
+    ${bare ? '' : `<button type="button" class="linkbtn ate-more" data-food="${n}">${xs.length>ATE_SHOW?`See all ${xs.length} dishes`:'See them on the Dishes tab'}</button>`}`;
 }
 function renderFoodKpis(){
   const el = document.getElementById('foodKpis');
@@ -4706,7 +4763,7 @@ document.getElementById('foodList').addEventListener('click', e=>{
   const v = b.dataset.pic.split('@')[0];
   stopListVideos();
   pbOpen([{src:s.src, alt:`${b.dataset.dish} at ${b.dataset.at}, a still from her visit video`, title:`${b.dataset.dish} · ${b.dataset.at}`,
-    sub:`Video still by ${s.credit}`, watch: VID_IDS.has(v) ? {v, at:stillStart(b.dataset.pic, s), clip:CLIPS[b.dataset.pic]} : null}], 0);
+    sub:stillSub(s), watch: VID_IDS.has(v) ? {v, at:stillStart(b.dataset.pic, s), clip:CLIPS[b.dataset.pic]} : null}], 0);
 });
 picBox.addEventListener('click', e=>{
   if(pbSwiped){ pbSwiped = false; return; }
@@ -4786,9 +4843,16 @@ function stopListVideos(scope){
 const centreAt = (v, sec) => { const ss = v.s || {}; let n = v.n.find(c=>!ss[c]) ?? v.n[0];
   v.n.forEach(c=>{ if(ss[c] && sec >= ss[c] && sec >= (ss[n]||0)) n = c; }); return n; };
 let ALBUMS = null;
+// a visit with no edit yet can still have an album, from Zumi's own stream of it (STREAMS); its photos are scene stills
+// whose captions and prices come from her rating board, and the album goes away once an edit exists
+const STREAM_VIDS = Object.entries(STREAMS).map(([n,st])=>{ const m = /[?&]v=([\w-]{11})/.exec(st.url);
+  return m && !VID_BY[n] ? {id:m[1], t:st.t, n:[+n], stream:true, url:st.url} : null; }).filter(Boolean);
+const stillSub = s => s.credit==="Zumi's stream" ? "Still from Zumi's stream" : `Video still by ${s.credit}`;
+const hasStreamAlb = () => albumsBuild().some(a=>a.v.stream);
+const albSrc = (b) => `${b?'<b>4everhugging</b>':'4everhugging'}'s edits${hasStreamAlb() ? " and Zumi's stream" : ''}`;
 function albumsBuild(){
   if(ALBUMS) return ALBUMS;
-  ALBUMS = VIDS.filter(v=>v.n.length && v.n.some(n=>BY[n])).map(v=>{
+  ALBUMS = [...VIDS, ...STREAM_VIDS].filter(v=>v.n.length && v.n.some(n=>BY[n])).map(v=>{
     const items = [], byKey = {};
     FOOD.filter(x=>x.n.some(n=>v.n.includes(n))).forEach(x=>{
       const k = stillKey(x), s = k && STILLS[k] && k.split('@')[0]===v.id ? STILLS[k] : null;
@@ -4815,7 +4879,7 @@ function albumsBuild(){
   return ALBUMS;
 }
 const itemTitle = it => it.kind==='dish' ? it.xs.map(x=>x.d).join(' + ') : it.cap;
-const itemPrice = it => it.kind==='dish' ? it.xs.map(x=>x.pt).filter(Boolean).join(' + ') : '';
+const itemPrice = it => it.kind==='dish' ? it.xs.map(x=>x.pt).filter(Boolean).join(' + ') : (it.s && it.s.pr) || '';
 // the photo search: every word must be found in the photo's own words (dish, stall, Masked's note, caption, price) or its visit's
 // (centre name, short name, area words, date). "redhill" finds "Red Hill" and "kopio" finds "Kopi O": spaces are ignored too.
 const albWords = () => normQ(foodState.q).split(' ').filter(Boolean);
@@ -4891,7 +4955,7 @@ function wlPhotosHtml(){
     <div class="wlp-txt">
       <p class="wlp-kick"><span class="wl-new">New</span> Photo albums</p>
       <h2 id="wlpTitle">Inside <em>her visits</em></h2>
-      <p>${nPh} photos from ${als.length} visits, taken from 4everhugging's edits. Tap any photo to watch that moment.</p>
+      <p>${nPh} photos from ${als.length} visits, taken from ${albSrc()}. ${hasStreamAlb() ? 'Tap any photo to see it large.' : 'Tap any photo to watch that moment.'}</p>
       <div class="wlp-acts"><button type="button" class="wl-go" data-wgo="photos">📸 See the photos →</button>${followBtns()}</div>
     </div>
   </section>`;
@@ -4907,7 +4971,7 @@ function phxHtml(als){
     <div class="phx-txt">
       <p class="phx-kick"><span class="phx-new">New</span> Photo albums</p>
       <h2 id="phxTitle">Makan or Meh, <em>up close</em></h2>
-      <p class="phx-sub">${nPh} photos from ${als.length} visits, taken from <b>4everhugging</b>'s edits. Tap any photo to watch that moment.</p>
+      <p class="phx-sub">${nPh} photos from ${als.length} visits, taken from ${albSrc(true)}. ${hasStreamAlb() ? 'Tap any photo to see it large.' : 'Tap any photo to watch that moment.'}</p>
       <div class="phx-acts">
         <button type="button" class="phx-play" data-phxplay><span aria-hidden="true">▶</span> Play the slideshow</button>
         ${followBtns()}
@@ -4931,7 +4995,7 @@ function albViewerList(a){
   const embeddable = VID_IDS.has(a.v.id);
   return a.photos.map((it,i)=>{ const t = itemTitle(it), pr = itemPrice(it), where = BY[it.n] ? BY[it.n].sh : '';
     return {src:it.s.src, link:`photos/${a.v.id}/${i}`, alt:`${t}${where?` at ${where}`:''}, a still from her visit video`,
-      title:`${t}${pr?` · ${pr}`:''}${where && it.kind==='dish'?` · ${where}`:''}`, sub:`${where ? `${where} · ` : ''}Video still by ${it.s.credit}`,
+      title:`${t}${pr?` · ${pr}`:''}${where && it.kind==='dish'?` · ${where}`:''}`, sub:`${where ? `${where} · ` : ''}${stillSub(it.s)}`,
       watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : null}; });
 }
 // one grade badge per centre in the visit; when they all share a grade (Whampoa: D and D) it shows once, naming both
@@ -4951,7 +5015,7 @@ function renderAlbums(){
   clearInterval(phxTimer);
   if(!als.length){ el.innerHTML = `<p class="food-none">No photos match <b>${esc(foodState.q.trim() || 'that')}</b> just now. Try another word, <b>All</b>, or <button type="button" class="linkbtn" data-albclear>clear the search</button>.</p>`; return; }
   el.innerHTML = (filtered ? '' : phxHtml(als)) + als.map(({a, its}, ai)=>{
-    const cv = a.cover, d = BY[a.main], nDish = a.items.filter(i=>i.kind==='dish').reduce((t,i)=>t + i.xs.length, 0);
+    const cv = a.cover, d = BY[a.main], nDish = a.v.stream ? new Set(a.photos.map(i=>i.s.board).filter(Boolean)).size : a.items.filter(i=>i.kind==='dish').reduce((t,i)=>t + i.xs.length, 0);
     const tiles = its.map(it=>{
       const t = hl(itemTitle(it), rx), tl = esc(itemTitle(it)), pr = itemPrice(it), drink = it.kind==='dish' && it.xs.every(isDrink);
       if(!it.s) return `<li class="alb-it"><div class="alb-ph none"><span class="alb-none-ic">${drink?ICON_DRINK:ICON_FOOD}</span>
@@ -4977,7 +5041,8 @@ function renderAlbums(){
         <button type="button" class="alb-arrow next" data-albgo="1" aria-label="Scroll on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
       </div>
       <div class="alb-foot">
-        <p class="alb-credit">Stills from <b>${esc(cv.s.credit)}</b>'s edit · <button type="button" class="linkbtn" data-albdishes="${a.play}">See the dishes in the list</button></p>
+        ${a.v.stream ? `<p class="alb-credit">Stills from <b>Zumi's stream</b> of this visit; dishes and prices from her rating board · <a href="${esc(a.v.url)}" target="_blank" rel="noopener">Watch the stream on YouTube ↗</a></p>`
+          : `<p class="alb-credit">Stills from <b>${esc(cv.s.credit)}</b>'s edit · <button type="button" class="linkbtn" data-albdishes="${a.play}">See the dishes in the list</button></p>`}
       </div>
     </article>`;
   }).join('');
@@ -5058,7 +5123,7 @@ function renderPhCard(){
   el.innerHTML = `<div class="phc-text">
       <p class="phc-kick">📸 Photo albums</p>
       <h2>Inside her visits</h2>
-      <p class="phc-sub">${als.length} visits, ${nPh} photos: the stalls, the plates, the drinks and the rating boards, from <b>4everhugging</b>'s edits.</p>
+      <p class="phc-sub">${als.length} visits, ${nPh} photos: the stalls, the plates, the drinks and the rating boards, from ${albSrc(true)}.</p>
       <button type="button" class="btn phc-go" data-tab-go="photos">See the photos <span aria-hidden="true">→</span></button>
     </div>
     <div class="phc-mosaic">
