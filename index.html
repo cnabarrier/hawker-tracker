@@ -5027,7 +5027,9 @@ function albViewerList(a){
     return {src:it.s.src, link:`photos/${a.v.id}/${i}`, alt:`${t}${where?` at ${where}`:''}, a still from her visit video`,
       title:`${t}${pr?` · ${pr}`:''}${where && it.kind==='dish'?` · ${where}`:''}`, sub:`${where ? `${where} · ` : ''}${stillSub(it.s)}`,
       // a stream album's photos play her stream in the viewer, from a few seconds before the photo's moment
-      watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : a.v.stream ? {v:a.v.id, at:Math.max(0, +it.k.split('@')[1] - 5)} : null}; });
+      // (a photo from her intro plays the intro clip)
+      watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : a.v.stream ? ((sec => a.v.intro && sec >= a.v.intro.at && sec < a.v.intro.at + 55
+        ? {v:a.v.id, ...a.v.intro} : {v:a.v.id, at:Math.max(0, sec - 5)})(+it.k.split('@')[1])) : null}; });
 }
 // one grade badge per centre in the visit; when they all share a grade (Whampoa: D and D) it shows once, naming both
 function albGrades(cs){
