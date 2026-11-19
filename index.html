@@ -1262,6 +1262,8 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .lbx-cp{margin:12px 0 0}.lbx-cp img{width:100%;height:auto;border-radius:8px;display:block}
 .lbx-ate-l{margin:0}
 @media (min-width:1081px){.g-main{align-items:stretch}.g-main .lbcard{display:flex;flex-direction:column}.g-main .lbfoot{margin-top:auto}}
+.lbx-cpb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}
+.lbx-cpb:focus-visible{outline:3px solid var(--kaya,#f2b705);outline-offset:2px}
 .lbx-cp figcaption{font-size:12px;opacity:.7;margin-top:4px}
 .lbc{margin:14px 0 4px;padding:12px;border-radius:12px;background:#eef5f0;border:1px solid #cfe0d5}
 .lbc-q{margin:0 0 8px;font-weight:800;font-size:15px}
@@ -2688,7 +2690,7 @@ function lbExtras(n){
   const vs = VID_BY[n], vid = vs && lbList.length ? vs[0] : null, food = FOOD_BY[n], ph = PHOTOS[n];
   const strip = lbList.length ? `<p class="rail-label lbx-h">📸 Photos from her visit</p>
     <div class="lbx-ph">${lbList.slice(0,3).map((p,i)=>`<button type="button" class="lbx-tile" data-lbp="${i}" aria-label="Open photo: ${esc(p.title)}"><img src="${esc(thumbOf(p.src))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`
-    : ph ? `<figure class="lbx-cp"><img src="${esc(ph.src)}" alt="${esc(BY[n].sh)}" loading="lazy" decoding="async"><figcaption>Photo: ${esc(ph.credit)}</figcaption></figure>` : '';
+    : ph ? `<figure class="lbx-cp"><button type="button" class="lbx-cpb" data-lbcp aria-label="Open the photo of ${esc(BY[n].name)}"><img src="${esc(ph.src)}" alt="${esc(BY[n].sh)}" loading="lazy" decoding="async"></button><figcaption>Photo: ${esc(ph.credit)}</figcaption></figure>` : '';
   const ate = food ? `<p class="rail-label lbx-h lbx-ate">🍽️ What she ate</p><ul class="ate lbx-ate-l">${food.slice(0,3).map(x=>`<li><span>${esc(x.d)}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
     <button type="button" class="linkbtn ate-more" data-food="${n}">${food.length>3?`See all ${food.length} dishes`:'See them on the Dishes tab'}</button>` : '';
   const more = (strip || ate) ? `<div class="lbx">${strip}${ate}</div>` : '';
@@ -2706,12 +2708,16 @@ function lbExtras(n){
 function lbWire(){
   const det = document.getElementById('detail'), go = el => el && el.scrollIntoView({behavior:'smooth', block:'start'});
   det.querySelectorAll('[data-lbp]').forEach(b=>b.onclick=()=>pbOpen(lbList, +b.dataset.lbp));
+  // a centre's own photo (no visit stills yet) opens large in the same viewer, with its credit
+  const cpOpen = () => { const n = state.sel, ph = PHOTOS[n]; if(!ph) return;
+    pbOpen([{src:ph.hero || ph.src, alt:`${BY[n].name}, the centre`, title:BY[n].name, sub:`Photo: ${ph.credit}${ph.licence ? ` · ${ph.licence}` : ''}`, watch:null}], 0); };
+  det.querySelectorAll('[data-lbcp]').forEach(b=>b.onclick=cpOpen);
   // a photo that finishes loading after the card is drawn makes it taller: fit the leaderboard rows again
   det.querySelectorAll('img').forEach(i=>{ if(!i.complete) i.addEventListener('load', ()=>{ if(state.sel===+det.dataset.sel) renderLB(); }, {once:true}); });
   det.querySelectorAll('.lbc-b').forEach(b=>{ const k = b.dataset.lb; if(k==='full') return;   // "full" is handled by data-food
     b.onclick = () => {
       if(k==='vid'){ const v = (VID_BY[state.sel]||[])[0]; if(v && lbList.length){ pbOpen(lbList, 0); pbPlay({v:v.id, at:(v.s && v.s[state.sel]) || 0}); } }
-      else if(k==='ph'){ if(lbList.length) pbOpen(lbList, 0); else go(det.querySelector('.lbx-cp')); }
+      else if(k==='ph'){ if(lbList.length) pbOpen(lbList, 0); else cpOpen(); }
       else if(k==='ate') go(det.querySelector('.lbx-ate')); };
   });
 }
