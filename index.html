@@ -4761,7 +4761,9 @@ function pbPlay(w){
   pbQ('.pb-share').hidden = false; const sb = pbQ('.pb-sub'); sb.href = YT_SUB; sb.hidden = false;
   pbVid = w;
   const b = pbQ('.pb-watch'); b.textContent = '🖼 Back to the photo';
-  pbQ('figcaption small').textContent = w.clip ? `Clip from 4everhugging's edit · from ${clock(w.at)}` : `Video edit by 4everhugging · playing from ${clock(w.at)}`;
+  const fromStream = STREAM_VIDS.some(v=>v.id===w.v);
+  pbQ('figcaption small').textContent = fromStream ? `${w.clip ? 'Clip from' : 'Playing'} Zumi's stream · from ${clock(w.at)}`
+    : w.clip ? `Clip from 4everhugging's edit · from ${clock(w.at)}` : `Video edit by 4everhugging · playing from ${clock(w.at)}`;
 }
 function pbStopVideo(){
   if(!pbPlaying) return;
