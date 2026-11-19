@@ -4694,7 +4694,7 @@ function pbShow(i){
   picBox.querySelectorAll('.pb-nav').forEach(b=>{ b.hidden = !many; b.disabled = !pbAuto() && (b.classList.contains('next') ? pbAt===n-1 : pbAt===0); });
   pbQ('.pb-show').hidden = n < 3;
   const w = pbQ('.pb-watch'), im = pbQ('.pb-img');
-  w.hidden = !it.watch; w.textContent = it.watch ? `▶ Watch from ${clock(it.watch.at)}` : '';
+  w.hidden = !it.watch && !it.ext; w.textContent = it.watch ? `▶ Watch from ${clock(it.watch.at)}` : it.ext ? `▶ Watch from ${clock(it.ext.at)} on YouTube ↗` : '';
   im.classList.toggle('can', !!it.watch);
   im.setAttribute('aria-label', it.watch ? `Watch this moment in the video from ${clock(it.watch.at)}` : it.alt);
   img.classList.remove('in'); void img.offsetWidth; img.classList.add('in');
@@ -4809,7 +4809,7 @@ picBox.addEventListener('click', e=>{
   if(yl){ e.preventDefault(); const w = window.open(yl.href, '_blank'); if(w) w.opener = null; else location.assign(yl.href); return; }
   if(e.target.closest('.pb-show')){ pbAutoSet(!pbAuto()); if(pbAuto()) pbShow(pbAt); return; }
   const it = pbList[pbAt];
-  if(e.target.closest('.pb-watch')){ if(pbPlaying) pbShow(pbAt); else if(it && it.watch) pbPlay(it.watch); return; }
+  if(e.target.closest('.pb-watch')){ if(pbPlaying) pbShow(pbAt); else if(it && it.watch) pbPlay(it.watch); else if(it && it.ext) window.open(it.ext.url, '_blank', 'noopener'); return; }
   if(it && it.watch && e.target.closest('.pb-img')){ pbPlay(it.watch); return; }
   if(e.target===picBox || e.target.classList.contains('pb-amb') || e.target.closest('.pb-close')) pbClose();
 });
@@ -5022,7 +5022,9 @@ function albViewerList(a){
   return a.photos.map((it,i)=>{ const t = itemTitle(it), pr = itemPrice(it), where = BY[it.n] ? BY[it.n].sh : '';
     return {src:it.s.src, link:`photos/${a.v.id}/${i}`, alt:`${t}${where?` at ${where}`:''}, a still from her visit video`,
       title:`${t}${pr?` · ${pr}`:''}${where && it.kind==='dish'?` · ${where}`:''}`, sub:`${where ? `${where} · ` : ''}${stillSub(it.s)}`,
-      watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : null}; });
+      watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : null,
+      // a stream album isn't played on the site: its photos link to that moment of her stream on YouTube instead
+      ext: !embeddable && a.v.stream ? (at => ({url:`${ytWatch(a.v.id)}&t=${at}s`, at}))(Math.max(0, +it.k.split('@')[1] - 5)) : null}; });
 }
 // one grade badge per centre in the visit; when they all share a grade (Whampoa: D and D) it shows once, naming both
 function albGrades(cs){
