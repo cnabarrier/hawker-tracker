@@ -2416,7 +2416,7 @@ function renderWelcome(calm){
     </ul>
   </section>
   ${pics.length ? `<div class="wl-foot"><details class="lv-credits" id="wlCredits"><summary>Photos by ${esc(shooters.join(', '))}, shared under open licences${stillBy.length ? ` · video stills by ${esc(stillBy.join(', '))}` : ''} · credits</summary><ul>${pics.map(d=>{ const ph = PHOTOS[d.n];
-      return `<li>${esc(d.name)}: <a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.credit)}</a>, ${esc(ph.licence)}</li>`; }).join('')}${stillBy.length ? `<li>Stills from Zumi's visit videos: ${esc(stillBy.join(', '))}</li>` : ''}</ul></details></div>` : ''}`;
+      return `<li>${esc(d.name)}: <a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.credit)}</a>, ${esc(ph.licence)}</li>`; }).join('')}${stillBy.length ? `<li>Stills from Zumi's visit videos: ${esc(stillBy.join(', '))}</li>` : ''}${Object.values(STREAMS).filter(x=>x.intro && x.intro.music).map(x=>`<li>Music in the Amoy Street intro: "${esc(x.intro.music.t)}" by ${esc(x.intro.music.by)} (<a href="${esc(x.intro.music.url)}" target="_blank" rel="noopener">incompetech.com</a>), ${esc(x.intro.music.lic)}</li>`).join('')}</ul></details></div>` : ''}`;
   wlRun();
   if(REDUCED || calm) return;
   // the count climbs alongside the bar as the page opens
@@ -2682,7 +2682,8 @@ let lbList = [];
 // Zumi's own stream of a visit, for centres whose edited video isn't up yet (the link goes away once an edited video exists)
 // intro: her welcome at the centre, cut from the stream as a clip on the site (plays in the photo viewer, no ads)
 const STREAMS = {2:{url:'https://www.youtube.com/watch?v=9eC2a1InSVU', t:"Zumi's full stream of this visit",
-  intro:{clip:'assets/clips/9eC2a1InSVU-intro.mp4', at:2283}}};
+  intro:{clip:'assets/clips/9eC2a1InSVU-intro-music.mp4', at:2283,
+    music:{t:'Carefree', by:'Kevin MacLeod', url:'https://incompetech.com', lic:'CC BY 4.0'}}}};
 function lbExtras(n){
   lbList = [];
   albumsBuild().forEach(a=>{ const vl = albViewerList(a);
@@ -2701,7 +2702,7 @@ function lbExtras(n){
   const btn = (k, ic, t, attr='') => `<button type="button" class="lbc-b" data-lb="${k}"${attr}><span class="lbc-i" aria-hidden="true">${ic}</span><span>${t}</span></button>`;
   const st = !vid && STREAMS[n];
   const stBtn = st ? `<a class="lbc-b" href="${esc(st.url)}" target="_blank" rel="noopener" title="${esc(st.t)}"><span class="lbc-i" aria-hidden="true">▶</span><span>Watch the stream on ${/twitch\.tv/.test(st.url) ? 'Twitch' : 'YouTube'} ↗</span></a>` : '';
-  const choices = [vid ? btn('vid','▶','Watch the video') : st && st.intro ? btn('intro','▶','Watch her intro') + stBtn : stBtn, hasPh ? btn('ph','📸','See the photos') : '',
+  const choices = [vid ? btn('vid','▶','Watch the video') : st && st.intro ? btn('intro','▶','Watch her visit') + stBtn : stBtn, hasPh ? btn('ph','📸','See the photos') : '',
     food ? btn('ate','🍽️','What she ate') : '', food ? btn('full','→','Open the full visit',` data-food="${n}"`) : ''].join('');
   const top = choices ? `<div class="lbc"><p class="lbc-q">What would you like to see?</p><div class="lbc-g">${choices}</div>
     ${!vid && !food ? `<p class="lbc-note">${lbList.length ? 'Her dish list and the edited visit video' : 'Her dishes and the visit video'} aren't up yet.</p>` : ''}</div>` : '';
@@ -4762,7 +4763,7 @@ function pbPlay(w){
   pbVid = w;
   const b = pbQ('.pb-watch'); b.textContent = '🖼 Back to the photo';
   const fromStream = STREAM_VIDS.some(v=>v.id===w.v);
-  pbQ('figcaption small').textContent = fromStream ? `${w.clip ? 'Clip from' : 'Playing'} Zumi's stream · from ${clock(w.at)}`
+  pbQ('figcaption small').textContent = fromStream ? `${w.clip ? 'Clip from' : 'Playing'} Zumi's stream · from ${clock(w.at)}${w.music ? ` · Music: "${w.music.t}" by ${w.music.by} (${w.music.lic})` : ''}`
     : w.clip ? `Clip from 4everhugging's edit · from ${clock(w.at)}` : `Video edit by 4everhugging · playing from ${clock(w.at)}`;
 }
 function pbStopVideo(){
@@ -5069,7 +5070,7 @@ function renderAlbums(){
           <p>${d && d.d ? `${fmtD(d.d)} · ` : ''}${a.photos.length} photos · ${nDish} ${nDish===1?'dish':'dishes'}</p>
         </div>
         ${VID_IDS.has(a.v.id) ? `<button type="button" class="alb-watch" data-albwatch="${a.v.id}"><span aria-hidden="true">▶</span> Watch the visit</button>`
-          : a.v.intro ? `<button type="button" class="alb-watch" data-albwatch="${a.v.id}"><span aria-hidden="true">▶</span> Watch her intro</button>` : ''}
+          : a.v.intro ? `<button type="button" class="alb-watch" data-albwatch="${a.v.id}"><span aria-hidden="true">▶</span> Watch her visit</button>` : ''}
       </div>
       <div class="alb-wrap">
         <ol class="alb-row">${tiles}</ol>
