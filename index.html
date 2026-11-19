@@ -5022,9 +5022,8 @@ function albViewerList(a){
   return a.photos.map((it,i)=>{ const t = itemTitle(it), pr = itemPrice(it), where = BY[it.n] ? BY[it.n].sh : '';
     return {src:it.s.src, link:`photos/${a.v.id}/${i}`, alt:`${t}${where?` at ${where}`:''}, a still from her visit video`,
       title:`${t}${pr?` · ${pr}`:''}${where && it.kind==='dish'?` · ${where}`:''}`, sub:`${where ? `${where} · ` : ''}${stillSub(it.s)}`,
-      watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : null,
-      // a stream album isn't played on the site: its photos link to that moment of her stream on YouTube instead
-      ext: !embeddable && a.v.stream ? (at => ({url:`${ytWatch(a.v.id)}&t=${at}s`, at}))(Math.max(0, +it.k.split('@')[1] - 5)) : null}; });
+      // a stream album's photos play her stream in the viewer, from a few seconds before the photo's moment
+      watch: embeddable ? {v:a.v.id, at:stillStart(it.k, it.s), clip:CLIPS[it.k]} : a.v.stream ? {v:a.v.id, at:Math.max(0, +it.k.split('@')[1] - 5)} : null}; });
 }
 // one grade badge per centre in the visit; when they all share a grade (Whampoa: D and D) it shows once, naming both
 function albGrades(cs){
