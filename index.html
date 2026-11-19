@@ -2707,7 +2707,7 @@ function lbWire(){
   const det = document.getElementById('detail'), go = el => el && el.scrollIntoView({behavior:'smooth', block:'start'});
   det.querySelectorAll('[data-lbp]').forEach(b=>b.onclick=()=>pbOpen(lbList, +b.dataset.lbp));
   // a photo that finishes loading after the card is drawn makes it taller: fit the leaderboard rows again
-  det.querySelectorAll('img').forEach(i=>{ if(!i.complete) i.addEventListener('load', ()=>{ if(state.sel===+det.dataset.n) renderLB(); }, {once:true}); });
+  det.querySelectorAll('img').forEach(i=>{ if(!i.complete) i.addEventListener('load', ()=>{ if(state.sel===+det.dataset.sel) renderLB(); }, {once:true}); });
   det.querySelectorAll('.lbc-b').forEach(b=>{ const k = b.dataset.lb; if(k==='full') return;   // "full" is handled by data-food
     b.onclick = () => {
       if(k==='vid'){ const v = (VID_BY[state.sel]||[])[0]; if(v && lbList.length){ pbOpen(lbList, 0); pbPlay({v:v.id, at:(v.s && v.s[state.sel]) || 0}); } }
@@ -2725,7 +2725,7 @@ function select(n){
   // score) and the "food review" link both open that centre there, when she logged any dishes
   stopListVideos(document.getElementById('detail'));
   const lx = lbExtras(d.n);
-  document.getElementById('detail').dataset.n = d.n;
+  document.getElementById('detail').dataset.sel = d.n;
   document.getElementById('detail').innerHTML = `
     <div class="top${FOOD_BY[d.n]?' sc-top-go':''}"${FOOD_BY[d.n]?` data-food="${d.n}" title="See the dishes she ate here"`:''}>
       <span class="st big t${d.rk}">${d.rk}</span>
