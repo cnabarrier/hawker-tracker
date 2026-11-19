@@ -1127,6 +1127,7 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .vid-face:focus-visible{outline:3px solid var(--kaya);outline-offset:-3px;border-radius:14px}
 .vid-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s ease}
 .vid-screen iframe.on{opacity:1}
+.vid-intro .vid-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0B1512}
 /* chapters: a rail of chits that scrolls sideways, fading at the edge while there's more */
 /* the chapter rail: one row that scrolls sideways (wheel, drag, swipe, arrows, keyboard); each edge fades, and shows
    an arrow, only while there are more chapters that way */
@@ -2219,7 +2220,11 @@ function renderWelcome(calm){
   // her six newest visits with a photo: the backdrop, the stops and the doors all draw from these, so none grows
   const pics = byDate.filter(d=>PHOTOS[d.n]).slice(0,6);
   const shooters = [...new Set(pics.map(d=>PHOTOS[d.n].credit))];
-  const vids = VIDS.filter(v=>v.n.length && BY[v.n[0]]).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  // a visit with no edit yet shows her intro from the stream (a clip on the site), in date order with the edits
+  const streamIntros = Object.entries(STREAMS).filter(([n,st])=>st.intro && st.intro.title && BY[n] && !VID_BY[n]).map(([n,st])=>{
+    const m = /[?&]v=([\w-]{11})/.exec(st.url); return {id:'intro-'+(m ? m[1] : n), n:[+n], t:st.intro.title, at:st.intro.up, len:st.intro.len, intro:st}; });
+  const vids = [...VIDS.filter(v=>v.n.length && BY[v.n[0]]), ...streamIntros].sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  const playerFor = v => v.intro ? introBlock(v) : vidBlock(v.n[0], v.id);
   const wlAlbums = albumsBuild();
   const list = VIDJ && typeof VIDJ.playlist==='string' && /^[\w-]+$/.test(VIDJ.playlist) ? VIDJ.playlist : '';
   const pos = ph => { const s = [okPos(ph.pos) ? `object-position:${ph.pos.trim()}` : '', okLight(ph.light) ? `filter:brightness(${ph.light}) saturate(1.1)` : ''].filter(Boolean);
@@ -2228,7 +2233,7 @@ function renderWelcome(calm){
   const big = ph => okHero(ph.hero) ? `src="${esc(ph.hero)}" srcset="${esc(ph.src)} 960w, ${esc(ph.hero)} 1600w" sizes="(max-width:1320px) 100vw, 1320px"` : `src="${esc(ph.src)}"`;
   const kick = n => `<p class="wl-k" aria-hidden="true">${String(n).padStart(2,'0')}</p>`;
   const vpick = (v,k) => `<li><button type="button" class="wl-vpick" data-wlv="${v.id}" data-n="${v.n[0]}" aria-pressed="${k===0}">
-      <img src="${ytThumb(v.id,true)}" alt="" loading="lazy" decoding="async"><span><b>${esc(v.t)}</b><small>${esc(v.n.map(n=>BY[n].sh).join(' + '))}${v.len?` · ${clock(v.len)}`:''}</small></span></button></li>`;
+      <img src="${v.intro ? esc(v.intro.intro.thumb) : ytThumb(v.id,true)}" alt="" loading="lazy" decoding="async"><span><b>${esc(v.t)}</b><small>${esc(v.n.map(n=>BY[n].sh).join(' + '))}${v.len?` · ${clock(v.len)}`:''}</small></span></button></li>`;
   const paidTxt = x => /^\$/.test(x.pt) ? 'S' + x.pt : (x.pt || 'S$' + x.p.toFixed(2));
   // stills from the video edits: dish frames (filed under the dish's moment) and frames of Zumi (filed under where they're from)
   const zumis = Object.entries(STILLS).filter(([,s])=>s.kind==='zumi').map(([k,s])=>{ const v = VIDS.find(v=>v.id===k.split('@')[0]);
@@ -2377,9 +2382,9 @@ function renderWelcome(calm){
     ${kick(4)}
     <h2 id="wlVids">Watch the visits</h2>
     <p class="sub">Her latest visits, edited down to the good bits. Pick one to watch it here.</p>
-    <div class="wl-vids"><div id="wlPlayer">${vidBlock(vids[0].n[0], vids[0].id)}</div>
+    <div class="wl-vids"><div id="wlPlayer">${playerFor(vids[0])}</div>
       <div><ul class="wl-vlist">${vids.slice(0,4).map(vpick).join('')}</ul>
-      ${list && vids.length>4 ? `<a class="wl-yt" href="https://www.youtube.com/playlist?list=${list}" target="_blank" rel="noopener">All ${vids.length} videos on YouTube →</a>` : ''}</div></div>
+      ${list && vids.length>4 ? `<a class="wl-yt" href="https://www.youtube.com/playlist?list=${list}" target="_blank" rel="noopener">All ${vids.filter(v=>!v.intro).length} videos on YouTube →</a>` : ''}</div></div>
   </section>` : ''}
   <section aria-labelledby="wlNext">
     ${kick(5)}
@@ -2446,7 +2451,9 @@ function renderWelcome(calm){
     const ph = e.target.closest('[data-wln]');
     if(ph){ setTab('dashboard'); select(+ph.dataset.wln); scrollToDetail(false); return; }    const v = e.target.closest('[data-wlv]');
     if(v){
-      document.getElementById('wlPlayer').innerHTML = vidBlock(+v.dataset.n, v.dataset.wlv);
+      const wp = document.getElementById('wlPlayer'); stopListVideos(wp);
+      const si = /^intro-/.test(v.dataset.wlv) && STREAMS[+v.dataset.n];
+      wp.innerHTML = si ? introBlock({n:[+v.dataset.n], t:si.intro.title, intro:si}) : vidBlock(+v.dataset.n, v.dataset.wlv);
       wl.querySelectorAll('[data-wlv]').forEach(b=>b.setAttribute('aria-pressed', b===v));
       // picking a video only puts it on the screen; it plays when its own play button (or a chapter) is pressed
     }
@@ -2683,7 +2690,10 @@ let lbList = [];
 // intro: her welcome at the centre, cut from the stream as a clip on the site (plays in the photo viewer, no ads)
 const STREAMS = {2:{url:'https://www.youtube.com/watch?v=9eC2a1InSVU', t:"Zumi's full stream of this visit",
   intro:{clip:'assets/clips/9eC2a1InSVU-intro-music.mp4', at:2283,
-    music:{t:'Carefree', by:'Kevin MacLeod', url:'https://incompetech.com', lic:'CC BY 4.0'}}}};
+    music:{t:'Carefree', by:'Kevin MacLeod', url:'https://incompetech.com', lic:'CC BY 4.0'},
+    // its entry in Watch the visits: the title, when the stream went up, its length, its poster and list thumbnail
+    title:'MAKAN OR MEH - Amoy Street Food Centre', up:'2026-11-19T00:00:00+00:00', len:55,
+    poster:'assets/stills/banner-amoy-welcome.jpg', thumb:'assets/stills/thumb/amoy-welcome.jpg'}}};
 function lbExtras(n){
   lbList = [];
   albumsBuild().forEach(a=>{ const vl = albViewerList(a);
@@ -4297,6 +4307,16 @@ const clock = s => { const h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=String
 const YT_GLYPH = `<svg class="vid-yt" viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#FF0000"/><path d="M8 4l5 3-5 3z" fill="#fff"/></svg>`;
 // The card: YouTube's thumbnail with the title on it and the length on a queue-number display, chapters (when the
 // video has them) as chits that start the video at that moment, then the credit.
+// a visit's intro clip from Zumi's stream, as its own player (a video file on the site: no YouTube, no ads)
+function introBlock(v){
+  const st = v.intro, it = st.intro, mu = it.music;
+  return `<figure class="vid vid-intro" data-vc="${v.n[0]}">
+    <div class="vid-screen"><video controls playsinline preload="none" poster="${esc(it.poster)}" src="${esc(it.clip)}" title="${esc(v.t)}"></video></div>
+    <p class="vid-t">${esc(v.t)}</p>
+    <figcaption class="vid-by"><span>Her welcome, from <b>Zumi's stream</b>${mu ? ` · Music: "${esc(mu.t)}" by ${esc(mu.by)} (${esc(mu.lic)})` : ''}</span>
+      <a href="${esc(st.url)}&t=${it.at}s" target="_blank" rel="noopener">Full stream on YouTube ↗</a></figcaption>
+  </figure>`;
+}
 function vidBlock(n, pick){
   const vs = VID_BY[n]; if(!vs) return '';
   const v = vs.find(o=>o.id===pick) || vs[0], from = (v.s && v.s[n]) || 0, label = `Play the video of Zumi's visit: ${v.t}${v.len?` (${clock(v.len)})`:''}`;
@@ -4865,6 +4885,7 @@ function stopListVideos(scope){
     try{ if(fig._p && fig._p.pauseVideo) fig._p.pauseVideo(); }catch(e){}
     if(fig._iframe && fig._iframe.contentWindow) try{ fig._iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); }catch(e){}
     fig.querySelectorAll('.vid-chip[aria-pressed="true"]').forEach(c=>c.setAttribute('aria-pressed','false'));
+    fig.querySelectorAll('video').forEach(vd=>{ try{ vd.pause(); }catch(e){} });
   });
   document.querySelectorAll('.w-chit[aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false'));
 }
