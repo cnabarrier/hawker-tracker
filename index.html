@@ -1259,7 +1259,9 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .lbx-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .lbx-tile{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;background:#e6ece8}
 .lbx-tile img{width:100%;height:100%;object-fit:cover;display:block}
-.lbx-cp{margin:12px 0 0}.lbx-cp img{width:100%;border-radius:8px;display:block}
+.lbx-cp{margin:12px 0 0}.lbx-cp img{width:100%;height:auto;border-radius:8px;display:block}
+.lbx-ate-l{margin:0}
+@media (min-width:1081px){.g-main{align-items:stretch}.g-main .lbcard{display:flex;flex-direction:column}.g-main .lbfoot{margin-top:auto}}
 .lbx-cp figcaption{font-size:12px;opacity:.7;margin-top:4px}
 .lbc{margin:14px 0 4px;padding:12px;border-radius:12px;background:#eef5f0;border:1px solid #cfe0d5}
 .lbc-q{margin:0 0 8px;font-weight:800;font-size:15px}
@@ -2599,6 +2601,7 @@ function renderChips(){
 // Leaderboard card. LEADERBOARD tab = top 10 (plus the selected centre pinned below if it's further down);
 // TOTAL tab = every rated centre. Rows stay absolutely positioned so re-ranking animates.
 const LB_TOP = 10;
+let lbFitT = 0; addEventListener('resize', ()=>{ clearTimeout(lbFitT); lbFitT = setTimeout(()=>{ if(document.getElementById('lb').querySelector('.lbr')) renderLB(); }, 150); });
 function renderLB(){
   document.getElementById('lbLegend').innerHTML = CRIT.map((c,i)=>`<span><i style="background:${CV(i)}"></i>${c.s}</span>`).join('');
   const lb = document.getElementById('lb');
@@ -2613,11 +2616,22 @@ function renderLB(){
       <div class="bar">${d.s.map((v,i)=>`<span data-i="${i}" style="flex:0 0 calc(${v/50*100}% - 2px);background:${CV(i)}"></span>`).join('')}</div>
       <div class="tot num"></div><span class="st t${d.rk}">${d.rk}</span></div>`).join('') + '<div class="lbdots" aria-hidden="true">···</div>';
   }
+  // on wide screens the leaderboard sits beside the scorecard: show as many rows as fit beside it (at least 10), so the
+  // two cards end level with no empty space under the leaderboard; See more shows the rest
+  let top = LB_TOP;
+  const det = document.getElementById('detail'), card = lb.closest('.lbcard');
+  if(!all && innerWidth > 1080 && det && det.offsetHeight){
+    // the card's own parts around the rows (title, tabs, chips, header above; See more and padding below), measured
+    // without the stretch that makes the card as tall as the scorecard
+    const foot = document.getElementById('lbFoot'), cs = getComputedStyle(card);
+    const over = (lb.getBoundingClientRect().top - card.getBoundingClientRect().top) + foot.offsetHeight + 14 + parseFloat(cs.paddingBottom);
+    top = Math.max(LB_TOP, Math.min(order.length, Math.floor((det.offsetHeight - over) / H)));
+  }
   const selK = order.findIndex(d=>d.n===state.sel);
-  const pin = !all && selK>=LB_TOP;   // selected centre is below the top 10: show it under a "···" gap
+  const pin = !all && selK>=top;   // selected centre is below the top 10: show it under a "···" gap
   order.forEach((d,k)=>{
-    const el = lb.querySelector(`.lbr[data-n="${d.n}"]`), shown = all || k<LB_TOP || (pin && k===selK);
-    el.style.top = (all || k<LB_TOP ? k*H : LB_TOP*H+DOTS)+'px';
+    const el = lb.querySelector(`.lbr[data-n="${d.n}"]`), shown = all || k<top || (pin && k===selK);
+    el.style.top = (all || k<top ? k*H : top*H+DOTS)+'px';
     el.classList.toggle('off', !shown);
     el.tabIndex = shown ? 0 : -1;
     const pos = el.querySelector('.pos');
@@ -2628,11 +2642,11 @@ function renderLB(){
     el.classList.toggle('sel', d.n===state.sel);
   });
   const dots = lb.querySelector('.lbdots');
-  dots.style.top = (LB_TOP*H)+'px'; dots.style.opacity = pin?1:0;
-  lb.style.height = (all ? order.length*H : Math.min(order.length,LB_TOP)*H + (pin?DOTS+H:0))+'px';
-  const more = order.length > LB_TOP;
+  dots.style.top = (top*H)+'px'; dots.style.opacity = pin?1:0;
+  lb.style.height = (all ? order.length*H : Math.min(order.length,top)*H + (pin?DOTS+H:0))+'px';
+  const more = order.length > top;
   document.getElementById('lbFoot').innerHTML = all
-    ? `<span class="note">${LEFT} still to visit${CLOSED?` · ${CLOSED} closed`:''}</span>${more?'<button type="button" class="lbmore" data-lbtab="top">Show top 10<i>⌃</i></button>':''}`
+    ? `<span class="note">${LEFT} still to visit${CLOSED?` · ${CLOSED} closed`:''}</span>${more?'<button type="button" class="lbmore" data-lbtab="top">Show fewer<i>⌃</i></button>':''}`
     : (more?`<button type="button" class="lbmore" data-lbtab="all">See more<i>⌄</i></button>`:'');
   document.querySelectorAll('[data-lbtab]').forEach(b=>b.onclick=()=>{ state.lbTab=b.dataset.lbtab; renderLB(); });
 }
@@ -2669,12 +2683,15 @@ function lbExtras(n){
   lbList = [];
   albumsBuild().forEach(a=>{ const vl = albViewerList(a);
     a.photos.forEach((p,i)=>{ if(p.xs ? p.xs.some(x=>x.n.includes(n)) : p.n===n) lbList.push(vl[i]); }); });
-  const vid = vidBlock(n), food = FOOD_BY[n], ph = PHOTOS[n];
+  // a compact card that ends about level with the leaderboard: the video plays in the photo viewer (no player in the
+  // card), three small photos, and the first three dishes with a link to the rest
+  const vs = VID_BY[n], vid = vs && lbList.length ? vs[0] : null, food = FOOD_BY[n], ph = PHOTOS[n];
   const strip = lbList.length ? `<p class="rail-label lbx-h">📸 Photos from her visit</p>
-    <div class="lbx-ph">${lbList.slice(0,6).map((p,i)=>`<button type="button" class="lbx-tile" data-lbp="${i}" aria-label="Open photo: ${esc(p.title)}"><img src="${esc(thumbOf(p.src))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`
+    <div class="lbx-ph">${lbList.slice(0,3).map((p,i)=>`<button type="button" class="lbx-tile" data-lbp="${i}" aria-label="Open photo: ${esc(p.title)}"><img src="${esc(thumbOf(p.src))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`
     : ph ? `<figure class="lbx-cp"><img src="${esc(ph.src)}" alt="${esc(BY[n].sh)}" loading="lazy" decoding="async"><figcaption>Photo: ${esc(ph.credit)}</figcaption></figure>` : '';
-  const ate = food ? `<p class="rail-label lbx-h lbx-ate">🍽️ What she ate</p>${ateList(n, true)}` : '';
-  const more = (vid || strip || ate) ? `<div class="lbx">${vid}${strip}${ate}</div>` : '';
+  const ate = food ? `<p class="rail-label lbx-h lbx-ate">🍽️ What she ate</p><ul class="ate lbx-ate-l">${food.slice(0,3).map(x=>`<li><span>${esc(x.d)}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
+    <button type="button" class="linkbtn ate-more" data-food="${n}">${food.length>3?`See all ${food.length} dishes`:'See them on the Dishes tab'}</button>` : '';
+  const more = (strip || ate) ? `<div class="lbx">${strip}${ate}</div>` : '';
   // the choices sit right under the name, so nobody has to scroll to find what there is to see
   const hasPh = lbList.length || ph;
   const btn = (k, ic, t, attr='') => `<button type="button" class="lbc-b" data-lb="${k}"${attr}><span class="lbc-i" aria-hidden="true">${ic}</span><span>${t}</span></button>`;
@@ -2683,7 +2700,7 @@ function lbExtras(n){
   const choices = [vid ? btn('vid','▶','Watch the video') : stBtn, hasPh ? btn('ph','📸','See the photos') : '',
     food ? btn('ate','🍽️','What she ate') : '', food ? btn('full','→','Open the full visit',` data-food="${n}"`) : ''].join('');
   const top = choices ? `<div class="lbc"><p class="lbc-q">What would you like to see?</p><div class="lbc-g">${choices}</div>
-    ${!vid && !food ? `<p class="lbc-note">Her dishes and the visit video aren't up yet.</p>` : ''}</div>` : '';
+    ${!vid && !food ? `<p class="lbc-note">${lbList.length ? 'Her dish list and the edited visit video' : 'Her dishes and the visit video'} aren't up yet.</p>` : ''}</div>` : '';
   return {top, more};
 }
 function lbWire(){
@@ -2691,7 +2708,7 @@ function lbWire(){
   det.querySelectorAll('[data-lbp]').forEach(b=>b.onclick=()=>pbOpen(lbList, +b.dataset.lbp));
   det.querySelectorAll('.lbc-b').forEach(b=>{ const k = b.dataset.lb; if(k==='full') return;   // "full" is handled by data-food
     b.onclick = () => {
-      if(k==='vid'){ const fig = det.querySelector('.vid'); if(fig){ go(fig); vidPlay(fig, +fig.dataset.s || 0); } }
+      if(k==='vid'){ const v = (VID_BY[state.sel]||[])[0]; if(v && lbList.length){ pbOpen(lbList, 0); pbPlay({v:v.id, at:(v.s && v.s[state.sel]) || 0}); } }
       else if(k==='ph'){ if(lbList.length) pbOpen(lbList, 0); else go(det.querySelector('.lbx-cp')); }
       else if(k==='ate') go(det.querySelector('.lbx-ate')); };
   });
