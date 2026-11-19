@@ -87,7 +87,6 @@
 "vDB2xcX4q7w@1112":{"src":"assets/stills/whampoa-zumi-duck-rice.jpg","kind":"scene","credit":"4everhugging","cap":"With the Liang Zhao Ji duck rice","pos":"55% 35%"},
 "vDB2xcX4q7w@1470":{"src":"assets/stills/whampoa-rating.jpg","kind":"scene","credit":"4everhugging","cap":"Rating Whampoa Food Centre"},
 "vDB2xcX4q7w@45":{"src":"assets/stills/banner-whampoa.jpg","kind":"banner","credit":"4everhugging","pos":"45% 8%"},
-"9eC2a1InSVU@1377":{"src":"assets/stills/amoy-zumi-sign-smile.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi outside Amoy Street Food Centre","cover":true,"pos":"55% 30%"},
 "9eC2a1InSVU@2462":{"src":"assets/stills/amoy-stalls.jpg","kind":"scene","credit":"Zumi's stream","cap":"Inside Amoy Street Food Centre"},
 "9eC2a1InSVU@4860":{"src":"assets/stills/amoy-zumi-fish-soup.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi with her fish soup"},
 "9eC2a1InSVU@4894":{"src":"assets/stills/amoy-fish-soup.jpg","kind":"scene","credit":"Zumi's stream","cap":"Fish soup","pr":"$6","board":"Fish soup"},
@@ -100,7 +99,8 @@
 "9eC2a1InSVU@13334":{"src":"assets/stills/amoy-curry-puff.jpg","kind":"scene","credit":"Zumi's stream","cap":"J2 curry puff","pr":"$4.20 for two","board":"J2 curry puff"},
 "9eC2a1InSVU@13936":{"src":"assets/stills/amoy-curry-puff-2.jpg","kind":"scene","credit":"Zumi's stream","cap":"J2 curry puff, the second one","board":"J2 curry puff"},
 "9eC2a1InSVU@14912":{"src":"assets/stills/amoy-barley-water.jpg","kind":"scene","credit":"Zumi's stream","cap":"Barley water","pr":"$1.80","board":"Barley water"},
-"9eC2a1InSVU@2464":{"src":"assets/stills/banner-amoy.jpg","kind":"banner","credit":"Zumi's stream","pos":"50% 45%"},
+"9eC2a1InSVU@2464":{"src":"assets/stills/banner-amoy-welcome.jpg","kind":"banner","credit":"Zumi's stream","pos":"50% 55%"},
+"9eC2a1InSVU@2287":{"src":"assets/stills/amoy-welcome.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi's welcome at Amoy Street Food Centre","cover":true,"pos":"50% 30%"},
 "eNOzVPQmdnw@42":{"src":"assets/stills/chong-boon-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Chong Boon","cover":true},
 "snyN0zGEqR4@106":{"src":"assets/stills/maxwell-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome outside Maxwell Food Centre","cover":true},
 "q5oVUrCQcs8@85":{"src":"assets/stills/redhill-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Red Hill Food Centre","cover":true}
