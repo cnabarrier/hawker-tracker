@@ -2680,7 +2680,9 @@ function listNames(a){ return a.length<3? a.join(' and ') : a.slice(0,-1).join('
 // Everything is inline (no pop-up over the video); sections only appear when that centre has the material.
 let lbList = [];
 // Zumi's own stream of a visit, for centres whose edited video isn't up yet (the link goes away once an edited video exists)
-const STREAMS = {2:{url:'https://www.youtube.com/watch?v=9eC2a1InSVU', t:"Zumi's full stream of this visit"}};
+// intro: her welcome at the centre, cut from the stream as a clip on the site (plays in the photo viewer, no ads)
+const STREAMS = {2:{url:'https://www.youtube.com/watch?v=9eC2a1InSVU', t:"Zumi's full stream of this visit",
+  intro:{clip:'assets/clips/9eC2a1InSVU-intro.mp4', at:2283}}};
 function lbExtras(n){
   lbList = [];
   albumsBuild().forEach(a=>{ const vl = albViewerList(a);
@@ -2699,7 +2701,7 @@ function lbExtras(n){
   const btn = (k, ic, t, attr='') => `<button type="button" class="lbc-b" data-lb="${k}"${attr}><span class="lbc-i" aria-hidden="true">${ic}</span><span>${t}</span></button>`;
   const st = !vid && STREAMS[n];
   const stBtn = st ? `<a class="lbc-b" href="${esc(st.url)}" target="_blank" rel="noopener" title="${esc(st.t)}"><span class="lbc-i" aria-hidden="true">▶</span><span>Watch the stream on ${/twitch\.tv/.test(st.url) ? 'Twitch' : 'YouTube'} ↗</span></a>` : '';
-  const choices = [vid ? btn('vid','▶','Watch the video') : stBtn, hasPh ? btn('ph','📸','See the photos') : '',
+  const choices = [vid ? btn('vid','▶','Watch the video') : st && st.intro ? btn('intro','▶','Watch her intro') + stBtn : stBtn, hasPh ? btn('ph','📸','See the photos') : '',
     food ? btn('ate','🍽️','What she ate') : '', food ? btn('full','→','Open the full visit',` data-food="${n}"`) : ''].join('');
   const top = choices ? `<div class="lbc"><p class="lbc-q">What would you like to see?</p><div class="lbc-g">${choices}</div>
     ${!vid && !food ? `<p class="lbc-note">${lbList.length ? 'Her dish list and the edited visit video' : 'Her dishes and the visit video'} aren't up yet.</p>` : ''}</div>` : '';
@@ -2718,7 +2720,9 @@ function lbWire(){
     b.onclick = () => {
       if(k==='vid'){ const v = (VID_BY[state.sel]||[])[0]; if(v && lbList.length){ pbOpen(lbList, 0); pbPlay({v:v.id, at:(v.s && v.s[state.sel]) || 0}); } }
       else if(k==='ph'){ if(lbList.length) pbOpen(lbList, 0); else cpOpen(); }
-      else if(k==='ate') go(det.querySelector('.lbx-ate')); };
+      else if(k==='ate') go(det.querySelector('.lbx-ate'));
+      else if(k==='intro'){ const st = STREAMS[state.sel]; if(st && st.intro){ const a = albumsBuild().find(x=>x.v.stream && x.v.n.includes(state.sel));
+        if(a){ pbOpen(albViewerList(a), Math.max(0, a.photos.indexOf(a.cover))); pbPlay({v:a.v.id, ...st.intro}); } } } };
   });
 }
 function select(n){
@@ -4872,7 +4876,7 @@ let ALBUMS = null;
 // a visit with no edit yet can still have an album, from Zumi's own stream of it (STREAMS); its photos are scene stills
 // whose captions and prices come from her rating board, and the album goes away once an edit exists
 const STREAM_VIDS = Object.entries(STREAMS).map(([n,st])=>{ const m = /[?&]v=([\w-]{11})/.exec(st.url);
-  return m && !VID_BY[n] ? {id:m[1], t:st.t, n:[+n], stream:true, url:st.url} : null; }).filter(Boolean);
+  return m && !VID_BY[n] ? {id:m[1], t:st.t, n:[+n], stream:true, url:st.url, intro:st.intro || null} : null; }).filter(Boolean);
 const stillSub = s => s.credit==="Zumi's stream" ? "Still from Zumi's stream" : `Video still by ${s.credit}`;
 const hasStreamAlb = () => albumsBuild().some(a=>a.v.stream);
 const albSrc = (b) => `${b?'<b>4everhugging</b>':'4everhugging'}'s edits${hasStreamAlb() ? " and Zumi's stream" : ''}`;
@@ -5060,7 +5064,8 @@ function renderAlbums(){
           <h3 id="alb-${a.v.id}">${a.cs.map(n=>esc(BY[n].name)).join(' <span class="alb-amp">&amp;</span> ')}</h3>
           <p>${d && d.d ? `${fmtD(d.d)} · ` : ''}${a.photos.length} photos · ${nDish} ${nDish===1?'dish':'dishes'}</p>
         </div>
-        ${VID_IDS.has(a.v.id) ? `<button type="button" class="alb-watch" data-albwatch="${a.v.id}"><span aria-hidden="true">▶</span> Watch the visit</button>` : ''}
+        ${VID_IDS.has(a.v.id) ? `<button type="button" class="alb-watch" data-albwatch="${a.v.id}"><span aria-hidden="true">▶</span> Watch the visit</button>`
+          : a.v.intro ? `<button type="button" class="alb-watch" data-albwatch="${a.v.id}"><span aria-hidden="true">▶</span> Watch her intro</button>` : ''}
       </div>
       <div class="alb-wrap">
         <ol class="alb-row">${tiles}</ol>
@@ -5110,7 +5115,7 @@ document.getElementById('albums').addEventListener('click', e=>{
   if(ph && a){ pbOpen(albViewerList(a), +ph.dataset.i); return; }
   // "Watch the visit": the viewer opens on the album's cover and plays the video from the start
   const wb = e.target.closest('[data-albwatch]');
-  if(wb && a){ const list = albViewerList(a), ci = Math.max(0, a.photos.indexOf(a.cover)); pbOpen(list, ci); pbPlay({v:a.v.id, at:0}); return; }
+  if(wb && a){ const list = albViewerList(a), ci = Math.max(0, a.photos.indexOf(a.cover)); pbOpen(list, ci); pbPlay(a.v.intro ? {v:a.v.id, ...a.v.intro} : {v:a.v.id, at:0}); return; }
   // the showcase: ▶ plays every photo of every visit (newest visit first); a visit button glides down to its album
   if(e.target.closest('[data-phxplay]')){
     const all = albumsBuild().flatMap(x=>albViewerList(x).map(it=>({...it, sub: it.sub})));
