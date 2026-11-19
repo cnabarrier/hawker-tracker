@@ -33,7 +33,7 @@
 "eNOzVPQmdnw@1405":{"src":"assets/stills/chong-boon-passionfruit-drink.jpg","kind":"dish","credit":"4everhugging","pos":"25% 55%","dish":"Passionfruit Drink"},
 "snyN0zGEqR4@445":{"src":"assets/stills/maxwell-michael-jackson.jpg","kind":"dish","credit":"4everhugging","pos":"52% 40%","dish":"\"Michael Jackson\" (Soy Milk with Grass Jelly)"},
 "q5oVUrCQcs8@90":{"src":"assets/stills/redhill-zumi-outside.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi outside Red Hill Food Centre"},
-"q5oVUrCQcs8@501":{"src":"assets/stills/redhill-zumi-ryn.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi and Ryn at Red Hill","cover":true},
+"q5oVUrCQcs8@501":{"src":"assets/stills/redhill-zumi-ryn.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi and Ryn at Red Hill"},
 "q5oVUrCQcs8@574":{"src":"assets/stills/redhill-rating.jpg","kind":"scene","credit":"4everhugging","cap":"Rating Red Hill Food Centre with Ryn"},
 "q5oVUrCQcs8@799":{"src":"assets/stills/redhill-market-stalls.jpg","kind":"scene","credit":"4everhugging","cap":"At Redhill Market"},
 "q5oVUrCQcs8@1069":{"src":"assets/stills/redhill-market-rating.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi and Ryn at Redhill Market"},
@@ -105,5 +105,6 @@
 "9eC2a1InSVU@14912":{"src":"assets/stills/amoy-barley-water.jpg","kind":"scene","credit":"Zumi's stream","cap":"Barley water","pr":"$1.80","board":"Barley water"},
 "9eC2a1InSVU@2464":{"src":"assets/stills/banner-amoy.jpg","kind":"banner","credit":"Zumi's stream","pos":"50% 45%"},
 "eNOzVPQmdnw@42":{"src":"assets/stills/chong-boon-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Chong Boon","cover":true},
-"snyN0zGEqR4@106":{"src":"assets/stills/maxwell-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome outside Maxwell Food Centre","cover":true}
+"snyN0zGEqR4@106":{"src":"assets/stills/maxwell-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome outside Maxwell Food Centre","cover":true},
+"q5oVUrCQcs8@85":{"src":"assets/stills/redhill-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Red Hill Food Centre","cover":true}
 }}
