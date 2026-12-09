@@ -103,5 +103,16 @@
 "9eC2a1InSVU@2287":{"src":"assets/stills/amoy-welcome.jpg","kind":"scene","credit":"Zumi's stream","cap":"Zumi's welcome at Amoy Street Food Centre","cover":true,"pos":"50% 30%"},
 "eNOzVPQmdnw@42":{"src":"assets/stills/chong-boon-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Chong Boon","cover":true},
 "snyN0zGEqR4@106":{"src":"assets/stills/maxwell-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome outside Maxwell Food Centre","cover":true},
-"q5oVUrCQcs8@85":{"src":"assets/stills/redhill-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Red Hill Food Centre","cover":true}
+"q5oVUrCQcs8@85":{"src":"assets/stills/redhill-welcome.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Red Hill Food Centre","cover":true},
+"r9ZLGm--2Ss@45":{"src":"assets/stills/hougang-zumi.jpg","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Hougang Hainanese Village Center","pos":"60% 30%","cover":true},
+"r9ZLGm--2Ss@80":{"src":"assets/stills/hougang-da-zhong-cafe.jpg","kind":"scene","credit":"4everhugging","cap":"At Da Zhong Cafe"},
+"r9ZLGm--2Ss@127":{"src":"assets/stills/hougang-wolfsbanee.jpg","kind":"scene","credit":"4everhugging","cap":"With guest Wolfsbanee","pos":"55% 30%"},
+"r9ZLGm--2Ss@285":{"src":"assets/stills/hougang-lor-mee.jpg","kind":"dish","credit":"4everhugging","pos":"30% 40%"},
+"r9ZLGm--2Ss@343":{"src":"assets/stills/hougang-laksa.jpg","kind":"dish","credit":"4everhugging","pos":"55% 35%"},
+"r9ZLGm--2Ss@353":{"src":"assets/stills/hougang-lor-mee-laksa.jpg","kind":"scene","credit":"4everhugging","cap":"With the Lor Mee and Laksa from Hock Guan Delights","pos":"50% 40%"},
+"r9ZLGm--2Ss@612":{"src":"assets/stills/hougang-hokkien-mee.jpg","kind":"dish","credit":"4everhugging","pos":"65% 55%"},
+"r9ZLGm--2Ss@744":{"src":"assets/stills/hougang-teochew-porridge.jpg","kind":"dish","credit":"4everhugging","pos":"45% 60%"},
+"r9ZLGm--2Ss@811":{"src":"assets/stills/hougang-chwee-kueh.jpg","kind":"dish","credit":"4everhugging","pos":"55% 75%"},
+"r9ZLGm--2Ss@1231":{"src":"assets/stills/hougang-rating.jpg","kind":"scene","credit":"4everhugging","cap":"Rating Hougang Hainanese Village Center","pos":"50% 55%"},
+"r9ZLGm--2Ss@104":{"src":"assets/stills/banner-hougang.jpg","kind":"banner","credit":"4everhugging","pos":"50% 0%"}
 }}
