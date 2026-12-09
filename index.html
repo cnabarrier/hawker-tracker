@@ -4923,6 +4923,7 @@ function albumsBuild(){
     items.sort((a,b)=>a.sec - b.sec);
     const main = centreAt(v, 0), cs = v.n.filter(n=>BY[n]).sort((a,b)=>((v.s||{})[a]||0) - ((v.s||{})[b]||0));
     const photos = items.filter(i=>i.s);
+    if(!photos.length) return null;   // a new edit with no stills picked yet has no album (and no cover to read)
     const cover = photos.find(i=>i.s.cover===true) || photos.find(i=>i.kind==='zumi') || photos.find(i=>i.kind==='scene') || photos[0];
     // the wide picture on top: its own frame (kind banner) so it never repeats a photo in the row; else the cover
     const bk = Object.keys(STILLS).find(k=>STILLS[k].kind==='banner' && k.split('@')[0]===v.id);
@@ -4930,7 +4931,7 @@ function albumsBuild(){
     // the list's group to play in: a centre of this visit that has dishes
     const play = cs.find(n=>FOOD_GROUPS.some(e=>e.k===String(n))) ?? main;
     return {v, items, photos, cover, banner, cs, main, play, date: BY[main] && BY[main].d || ''};
-  }).filter(a=>a.photos.length).sort((a,b)=>b.date.localeCompare(a.date));
+  }).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));
   return ALBUMS;
 }
 const itemTitle = it => it.kind==='dish' ? it.xs.map(x=>x.d).join(' + ') : it.cap;
