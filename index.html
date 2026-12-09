@@ -4378,7 +4378,7 @@ function ytReady(){
   return ytApi;
 }
 // start fetching the API as a finger or pointer comes down on a video or a watch button, so the tap itself is quick
-document.addEventListener('pointerdown', e=>{ if(e.target.closest('.vid, .w-chit, .fd-pic, #picBox .can, .pb-watch')) ytReady().catch(()=>{}); }, {passive:true});
+document.addEventListener('pointerdown', e=>{ if(e.target.closest('.vid, .w-chit, .fd-pic, .ate-pic, #picBox .can, .pb-watch')) ytReady().catch(()=>{}); }, {passive:true});
 function vidPlay(fig, at){
   at = at|0;
   const scr = fig.querySelector('.vid-screen');
