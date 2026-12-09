@@ -1253,6 +1253,13 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .ate li span:last-child{white-space:nowrap;font-weight:700}
 .ate small{display:block;color:var(--muted);font-size:11.5px}
 .ate-more{margin-top:6px}
+/* a small photo of each dish, when the centre has any (the same still as on the Dishes tab; an icon where there's none yet) */
+.ate.pics li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 0}
+.ate-pic{width:44px;height:44px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--paper2);cursor:zoom-in;display:block}
+.ate-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.ate-pic:hover img{transform:scale(1.06)}
+.ate-pic.none{display:grid;place-items:center;cursor:default;box-shadow:inset 0 0 0 1px var(--line)}
+.ate-pic.none .fg-ic{width:18px;height:18px;opacity:.6}
 /* the scorecard's way to her dishes, up top so it isn't hidden under the video */
 .sc-food{display:inline-block;margin:12px 0 2px;font-size:14.5px}
 .lbx{margin-top:14px;border-top:1px solid var(--line,#d9e3dc);padding-top:4px}
@@ -2705,7 +2712,8 @@ function lbExtras(n){
   const strip = lbList.length ? `<p class="rail-label lbx-h">📸 Photos from her visit</p>
     <div class="lbx-ph">${lbList.slice(0,3).map((p,i)=>`<button type="button" class="lbx-tile" data-lbp="${i}" aria-label="Open photo: ${esc(p.title)}"><img src="${esc(thumbOf(p.src))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`
     : ph ? `<figure class="lbx-cp"><button type="button" class="lbx-cpb" data-lbcp aria-label="Open the photo of ${esc(BY[n].name)}"><img src="${esc(ph.src)}" alt="${esc(BY[n].sh)}" loading="lazy" decoding="async"></button><figcaption>Photo: ${esc(ph.credit)}</figcaption></figure>` : '';
-  const ate = food ? `<p class="rail-label lbx-h lbx-ate">🍽️ What she ate</p><ul class="ate lbx-ate-l">${food.slice(0,3).map(x=>`<li><span>${esc(x.d)}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
+  const ate3 = food ? ateOrder(food).slice(0,3) : [], atePics = ate3.some(dishStill);
+  const ate = food ? `<p class="rail-label lbx-h lbx-ate">🍽️ What she ate</p><ul class="ate lbx-ate-l${atePics?' pics':''}">${ate3.map(x=>`<li>${atePics?atePic(x, BY[n].sh):''}<span>${esc(x.d)}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
     <button type="button" class="linkbtn ate-more" data-food="${n}">${food.length>3?`See all ${food.length} dishes`:'See them on the Dishes tab'}</button>` : '';
   const more = (strip || ate) ? `<div class="lbx">${strip}${ate}</div>` : '';
   // the choices sit right under the name, so nobody has to scroll to find what there is to see
@@ -4508,6 +4516,12 @@ const foodState = {q:'', kind:'all', open:new Set(), shown:FOOD_PAGE, view:'list
 const ICON_FOOD = '<svg class="fg-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5v5.2c0 1 .7 1.8 1.6 1.8V14.5M2.4 1.5v3.4M5.6 1.5v3.4M11.6 14.5V1.5c-1.6.6-2.8 2.5-2.8 5v2.3h2.8"/></svg>';
 const ICON_DRINK = '<svg class="fg-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h9v4a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4zM11.5 6.5h1a1.8 1.8 0 0 1 0 3.6h-1.2M5 1.5v2M7.5 1.5v2"/></svg>';
 const hasMoment = x => !!(x.w && VID_IDS.has(x.w[0]));
+// the scorecards' short "What she ate" lists: dishes with a photo first, then ones you can watch, and a small photo
+// beside each (tap for the viewer) once any of them has one; a dish without a still yet gets the Dishes tab's icon
+const ateOrder = xs => [...xs].sort((a,b)=>(dishStill(b)?2:hasMoment(b)?1:0)-(dishStill(a)?2:hasMoment(a)?1:0));
+const atePic = (x, at) => { const s = dishStill(x);
+  return s ? `<button type="button" class="ate-pic" data-pic="${esc(stillKey(x))}" data-dish="${esc(x.d)}" data-at="${esc(at)}" aria-label="See the photo of ${esc(x.d)}"><img src="${esc(thumbOf(s.src))}" alt="" loading="lazy" decoding="async"${stillAt(s)}></button>`
+    : `<span class="ate-pic none" aria-hidden="true">${isDrink(x)?ICON_DRINK:ICON_FOOD}</span>`; };
 // shown above a dish list only when at least one of its dishes has a moment; "Click" or "Tap" to suit the device
 const W_HINT = `<p class="w-hint"><span class="w-hint-ic" aria-hidden="true"></span><span>See something delicious? <span class="w-click">Click</span><span class="w-tap">Tap</span> the <b>▶ time</b> beside any dish to jump straight to that moment in the video.</span></p>`;
 
@@ -4578,8 +4592,8 @@ const ATE_SHOW = 6;
 function ateList(n, bare){
   const xs = FOOD_BY[n]; if(!xs) return '';
   // dishes with a moment come first, so the ones you can watch are never hidden behind "See all"
-  const ys = [...xs].sort((a,b)=>(b.w&&VID_IDS.has(b.w[0])?1:0)-(a.w&&VID_IDS.has(a.w[0])?1:0));
-  return `${ys.slice(0,ATE_SHOW).some(hasMoment) ? W_HINT : ''}<ul class="ate">${ys.slice(0,ATE_SHOW).map(x=>`<li><span>${esc(x.d)}${wChit(x)}${x.st?`<small>Stall: ${stallHtml(x.st)}</small>`:''}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
+  const ys = ateOrder(xs), pics = ys.slice(0,ATE_SHOW).some(dishStill), at = BY[n] ? BY[n].sh : '';
+  return `${ys.slice(0,ATE_SHOW).some(hasMoment) ? W_HINT : ''}<ul class="ate${pics?' pics':''}">${ys.slice(0,ATE_SHOW).map(x=>`<li>${pics?atePic(x, at):''}<span>${esc(x.d)}${wChit(x)}${x.st?`<small>Stall: ${stallHtml(x.st)}</small>`:''}</span><span>${x.pt?esc(x.pt):'–'}</span></li>`).join('')}</ul>
     ${bare ? '' : `<button type="button" class="linkbtn ate-more" data-food="${n}">${xs.length>ATE_SHOW?`See all ${xs.length} dishes`:'See them on the Dishes tab'}</button>`}`;
 }
 function renderFoodKpis(){
@@ -4815,8 +4829,9 @@ function pbAutoSet(on){
 const pbClose = () => { pbStopVideo(); pbDropVideo(); pbAutoSet(false); picBox.close(); };
 picBox.addEventListener('cancel', ()=>{ pbStopVideo(); pbDropVideo(); pbAutoSet(false); });   // Esc
 picBox.addEventListener('close', ()=>{ if(!picBox.open){ pbStopVideo(); pbDropVideo(); pbAutoSet(false); const sb = document.getElementById('shareBox'); if(sb.open && sb.classList.contains('in-pb')) sb.close(); } });
-document.getElementById('foodList').addEventListener('click', e=>{
-  const b = e.target.closest('.fd-pic[data-pic]'), s = b && STILLS[b.dataset.pic]; if(!s) return;
+// a dish's photo opens large: on the Dishes tab, and from the small photos in the scorecards' "What she ate"
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.fd-pic[data-pic], .ate-pic[data-pic]'), s = b && STILLS[b.dataset.pic]; if(!s) return;
   const v = b.dataset.pic.split('@')[0];
   stopListVideos();
   pbOpen([{src:s.src, alt:`${b.dataset.dish} at ${b.dataset.at}, a still from her visit video`, title:`${b.dataset.dish} · ${b.dataset.at}`,
