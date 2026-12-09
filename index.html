@@ -2720,7 +2720,7 @@ function lbExtras(n){
   return {top, more};
 }
 function lbWire(){
-  const det = document.getElementById('detail'), go = el => el && el.scrollIntoView({behavior:'smooth', block:'start'});
+  const det = document.getElementById('detail');
   det.querySelectorAll('[data-lbp]').forEach(b=>b.onclick=()=>pbOpen(lbList, +b.dataset.lbp));
   // a centre's own photo (no visit stills yet) opens large in the same viewer, with its credit
   const cpOpen = () => { const n = state.sel, ph = PHOTOS[n]; if(!ph) return;
