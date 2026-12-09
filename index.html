@@ -2732,7 +2732,10 @@ function lbWire(){
     b.onclick = () => {
       if(k==='vid'){ const v = (VID_BY[state.sel]||[])[0]; if(v && lbList.length){ pbOpen(lbList, 0); pbPlay({v:v.id, at:(v.s && v.s[state.sel]) || 0}); } }
       else if(k==='ph'){ if(lbList.length) pbOpen(lbList, 0); else cpOpen(); }
-      else if(k==='ate') go(det.querySelector('.lbx-ate'));
+      // the red board stays on top while scrolling, so stop just below it (scrollIntoView alone hid the list under it)
+      else if(k==='ate'){ const el = det.querySelector('.lbx-ate'), bd = document.querySelector('.board');
+        if(el){ const off = bd && getComputedStyle(bd).position==='sticky' ? bd.getBoundingClientRect().height : 0;
+          scrollTo({top: el.getBoundingClientRect().top + scrollY - off - 12, behavior:'smooth'}); } }
       else if(k==='intro'){ const st = STREAMS[state.sel]; if(st && st.intro){ const a = albumsBuild().find(x=>x.v.stream && x.v.n.includes(state.sel));
         if(a){ pbOpen(albViewerList(a), Math.max(0, a.photos.indexOf(a.cover))); pbPlay({v:a.v.id, ...st.intro}); } } } };
   });
