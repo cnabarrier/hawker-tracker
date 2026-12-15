@@ -866,7 +866,7 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .fview button[data-fview="photos"][aria-pressed="false"]{color:var(--ink)}
 .fview button[data-fview="photos"][aria-pressed="false"]::after{content:"New";margin-left:2px;padding:3px 6px;border-radius:6px;background:var(--kaya);color:#1a1300;font:800 10px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase}
 #v-food:not(.ph-on) #albums,#v-food:not(.ph-on) .fv-photos,#v-food.ph-on .fv-list{display:none}
-#v-food.ph-on #foodList,#v-food.ph-on #latest,#v-food.ph-on .food-more,#v-food.ph-on #foodAll,#v-food.ph-on #foodKpis{display:none}
+#v-food.ph-on #foodList,#v-food.ph-on #foodSum,#v-food.ph-on #latest,#v-food.ph-on .food-more,#v-food.ph-on #foodAll,#v-food.ph-on #foodKpis{display:none}
 
 /* ---------- photo albums ---------- */
 .albums{display:grid;gap:22px;margin-top:4px}
@@ -1103,6 +1103,10 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 @media (max-width:640px){.pb-strip{display:none}.pb-video{height:auto;padding:0}.pb-video iframe,.pb-video video{width:100%;height:auto}}
 .fg-foot{margin:0;padding:10px 16px 14px;border-top:1px solid var(--line);font-size:13.5px}
 .food-none{padding:30px;text-align:center;color:var(--muted)}
+.food-none-sug{padding-bottom:4px}
+.food-sug{justify-content:center;margin:8px 0 30px}
+.food-sum{margin:-2px 0 12px;font-size:14px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.food-sum b{color:var(--ink);font-weight:700}
 .nw{white-space:nowrap}
 .fdl mark,.fgrp mark{background:color-mix(in srgb,var(--kaya) 45%,transparent);color:inherit;border-radius:3px}
 /* The video of a visit, styled like a stall's lit sign: YouTube's thumbnail with the title set on it, the length on
@@ -1970,6 +1974,7 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
       <button class="chip" id="foodAll" type="button">Open visible</button>
       <span class="count" id="foodCount" aria-live="polite"></span>
     </div>
+    <p class="food-sum" id="foodSum" aria-live="polite" hidden></p>
     <div id="foodList"></div>
     <div id="albums" class="albums"></div>
     <div class="food-more"><button class="btn" id="foodMore" type="button" hidden>Show 10 more</button><button class="btn" id="foodFewer" type="button" hidden>Show fewer</button></div>
@@ -4019,7 +4024,79 @@ const STATUS = [['still to visit','todo'],['yet to visit','todo'],['to visit','t
   ['unrated','todo'],['visited','rated'],['rated','rated'],['closed','closed']];
 const statusOf = d => d.s ? 'rated' : d.closed ? 'closed' : 'todo';
 const FIELD_RANK = {name:2, area:3, region:4, addr:5, best:6, note:7, dish:8};
-const dishText = x => normQ(x.d+' '+x.st);
+// Dish spellings: Singapore dish names are written many ways ("bee hoon", "beehoon", "bihun", "mee hoon"). Only the
+// matching uses these; Masked's names are always shown exactly as she wrote them. In each group the first entry is
+// the form every other one is read as; a space inside an entry is optional ("char siu" = "charsiu"), and so is a
+// plural s. Groups run in order, so "ckt" becomes "char kway teow" and then the kway teow group reads that too.
+const DISH_VARIANTS = [
+  ['char kway teow','ckt'],
+  ['kwayteow','kway teow','kuay teow','kueh teow','koay teow','kuey teow','kwetiau'],
+  ['beehoon','bee hoon','bihun','mee hoon'],
+  ['youtiao','you tiao','you char kway','yu char kway','you char kueh','yu char kueh'],
+  ['chweekueh','chwee kueh','chwee kway','chwee kuih'],
+  ['ngohhiang','ngoh hiang','ngo hiang','ngor hiang'],
+  ['cheecheongfun','chee cheong fun','chee cheong fan','chee chong fun','cheong fun','cheung fun','ccf'],
+  ['bakkutteh','bak kut teh','bak ku teh','bkt'],
+  ['wanton','won ton','wan ton','wantan'],
+  ['charsiew','char siew','char siu','cha siu','cha siew'],
+  ['siewmai','siew mai','siu mai','shu mai','shumai'],
+  ['siobak','sio bak','siu yuk','siew yoke','siu yoke'],
+  ['meerebus','mee rebus','mee rebeus'],
+  ['satay','sate'],
+  ['prata','roti prata'],
+  ['murtabak','martabak'],
+  ['teochew','teo chew'],
+  ['porridge','congee'],
+  ['fishball','fish ball'],
+  ['fishcake','fish cake'],
+  ['kopio','kopi o'],
+  ['yongtaufoo','yong tau foo','yong tow foo','yong tau fu','ytf'],
+  ['xiaolongbao','xiao long bao','xlb'],
+  ['bakchormee','bak chor mee','bcm'],
+  ['minjiangkueh','min jiang kueh','min chiang kueh','mee chiang kueh'],
+  ['carrotcake','carrot cake','chai tow kway','chai tau kway','chye tow kway'],
+  ['lormee','lor mee','loh mee'],
+  ['briyani','biryani','beryani'],
+  ['cendol','chendol'],
+  ['popiah','poh piah'],
+  ['tangyuan','tang yuan','tong yuen'],
+  ['chilli','chili'],
+].map(g=>({g, rx:new RegExp(`\\b(?:${[...g].sort((a,b)=>b.length-a.length).map(a=>a.replace(/ /g,' ?')).join('|')})s?\\b`,'g')}));
+const DC = new Map();
+// a normalised text with every dish spelling read as its group's first form ("bihun" -> "beehoon")
+function dishCanon(t){
+  if(DC.has(t)) return DC.get(t);
+  const c = DISH_VARIANTS.reduce((s,v)=>s.replace(v.rx, v.g[0]), t);
+  if(DC.size > 5000) DC.clear();
+  DC.set(t, c); return c;
+}
+DISH_VARIANTS.forEach(v=>v.key = dishCanon(v.g[0]));
+// the header search's dish field holds both readings, so "kuay teow" and "ckt" find the centres too
+const dishText = x => { const t = normQ(x.d+' '+x.st), c = dishCanon(t); return c===t ? t : t+' | '+c; };
+// the Dishes tab's search (list and photos): every word must be found in the text as written, or (three letters or
+// more) run on across spaces from the start of a word ("kopio" finds "Kopi O", "redhill" finds "Red Hill"; "iced" doesn't find "price
+// depending"), or be found with dish spellings read the same way on both sides. It can only add results.
+function dishQuery(raw){
+  const q = normQ(raw), c = dishCanon(q), split = s => s.split(' ').filter(Boolean);
+  const runOn = w => new RegExp('(?:^|[ \\n])'+[...w].join(' ?'));   // words are only a-z and 0-9 after normQ
+  const words = split(q), cwords = c!==q ? split(c) : null;
+  return {q, c, words, cwords, rw:words.map(runOn), rc:cwords && cwords.map(runOn)};
+}
+// text: its fields one per line, so a word never runs on from one field into the next
+function dishHit(text, Q){
+  const fs = String(text).split('\n').map(normQ), t = fs.join('\n'), c = fs.map(dishCanon).join('\n');
+  const all = (ws, rs) => ws.every((w,i)=>t.includes(w) || (w.length>2 && (c.includes(w) || rs[i].test(t) || rs[i].test(c))));
+  return all(Q.words, Q.rw) || (!!Q.cwords && all(Q.cwords, Q.rc));
+}
+// what to mark: each word typed, anywhere as before or run on across spaces from the start of a word, and every
+// spelling of a dish the search names, so "bihun" marks "Bee Hoon" and "Mee Hoon". Marks go on Masked's text as written.
+function dishRx(Q){
+  const e = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), runOn = s => '\\b'+[...s.replace(/ /g,'')].map(e).join('[^A-Za-z0-9]*');
+  const pats = [], cq = ' '+Q.c+' ';
+  Q.words.filter(w=>w.length>1).forEach(w=>pats.push(e(w), ...(w.length>2 ? [runOn(w)] : [])));
+  DISH_VARIANTS.forEach(v=>{ if(cq.includes(' '+v.key+' ')) v.g.forEach(a=>pats.push(runOn(a))); });
+  return pats.length ? new RegExp([...new Set(pats)].sort((a,b)=>b.length-a.length).join('|'),'gi') : null;
+}
 let SIDX = null;
 function searchIndex(){
   if(SIDX) return SIDX;
@@ -4052,41 +4129,59 @@ const hasAlt = (text,a) => a.w ? (' '+text.replace(/ \| /g,'  ')+' ').includes('
 function searchCentres(raw){
   const terms=parseQ(raw), qn=normQ(raw), out=[];
   if(!terms.length) return {raw, terms, all:out};
-  searchIndex().forEach(e=>{
+  // a dish spelt another way ("kuay teow", "bihun", "ckt") is tried as a second reading, so it can only add centres;
+  // the extra terms also mark every spelling of that dish in the results
+  // (each dish named is one term: its first form or any spelling, whole words for short ones like "ckt" or "sate")
+  const cq=dishCanon(qn), named=DISH_VARIANTS.filter(v=>(' '+cq+' ').includes(' '+v.key+' '));
+  const marks = named.map(v=>({lit:[{s:v.key}].concat(v.g.map(s=>({s, w:s.length<=4?1:0})))}));
+  let rest=' '+cq+' '; named.forEach(v=>{ rest=rest.split(' '+v.key+' ').join(' '); });
+  const terms2 = cq!==qn ? parseQ(rest).concat(marks) : null;
+  const fit = (e, ts) => {
     let worst=0, why=null;
-    for(const t of terms){
+    for(const t of ts){
       const at=e.f.find(([,txt])=>txt && t.lit.some(a=>hasAlt(txt,a)));
       if(at){ const r=FIELD_RANK[at[0]]; if(r>worst){ worst=r; why=[at[0],t]; } }
       else if(t.pred && t.pred(e.d)){ if(!worst) worst=2; }
-      else return;
+      else return null;
     }
-    const cls = e.names.includes(qn) ? 0 : e.names.some(n=>n.startsWith(qn)) ? 1 : worst;
-    out.push({d:e.d, g:e.g, cls, why: cls>2 ? why : null});
+    return {worst, why};
+  };
+  searchIndex().forEach(e=>{
+    const m = fit(e, terms) || (terms2 && fit(e, terms2)); if(!m) return;
+    const cls = e.names.includes(qn) ? 0 : e.names.some(n=>n.startsWith(qn)) ? 1 : m.worst;
+    out.push({d:e.d, g:e.g, cls, why: cls>2 ? m.why : null});
   });
   const G={rated:0,todo:1,closed:2};
   out.sort((a,b)=>G[statusOf(a.d)]-G[statusOf(b.d)] || a.cls-b.cls || (a.d.s ? a.d.pos-b.d.pos : 0) || a.d.name.localeCompare(b.d.name));
-  return {raw, terms, all:out};
+  return {raw, terms: terms.concat(terms2 || marks), all:out};
 }
 // near-misses for "Did you mean": every word typed must be within one letter (short words) or two (longer ones)
-// of a word in a centre's name, an area or a region
+// of a word in a centre's name, an area or a region. Two letters swapped ("laska") count as one slip.
 function editDist(a,b){
-  const m=a.length, n=b.length; let p=Array.from({length:n+1},(_,j)=>j);
-  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; }
+  const m=a.length, n=b.length; let q=null, p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++){ c[j]=Math.min(p[j]+1, c[j-1]+1, p[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) c[j]=Math.min(c[j], q[j-2]+1); }
+    q=p; p=c; }
   return p[n];
 }
+// the near-miss check, shared by the header search and the Dishes tab: each candidate has its words and a label;
+// with fix, the label is the search itself with each word swapped for the candidate's closest word
+function nearMiss(raw, cands, fix){
+  const all=normQ(raw).split(' ').filter(Boolean), toks=all.filter(w=>w.length>=3); if(!toks.length) return [];
+  const scored=cands.map(c=>{ let sum=0; const near={};
+    for(const t of toks){ const lim=t.length<=5?1:2; let best=99;
+      c.words.filter(Boolean).forEach(w=>{ const d=Math.min(editDist(t,w), w.length>t.length?editDist(t,w.slice(0,t.length)):99); if(d<best){ best=d; near[t]=w; } });
+      if(best>lim) return null; sum+=best; }
+    return sum>0 ? {...c, sum, label: fix ? all.map(w=>near[w]||w).join(' ') : c.label} : null; }).filter(Boolean);
+  scored.sort((a,b)=>a.sum-b.sum || a.pri-b.pri || a.label.localeCompare(b.label));
+  return [...new Set(scored.map(c=>c.label))];
+}
 function suggest(raw){
-  const toks=normQ(raw).split(' ').filter(w=>w.length>=3); if(!toks.length) return [];
   const cands=[];
   searchIndex().forEach(e=>cands.push({label:e.d.sh, words:e.names.join(' ').split(/[ |]+/), pri:e.d.s?0:1}));
   [...new Set(searchIndex().map(e=>e.g.area).filter(Boolean))].forEach(a=>cands.push({label:a, words:normQ(a).split(' '), pri:2}));
   REGION_ORDER.forEach(r=>cands.push({label:r, words:normQ(r).split(' '), pri:2}));
-  const scored=cands.map(c=>{ let sum=0;
-    for(const t of toks){ const lim=t.length<=5?1:2;
-      const best=Math.min(...c.words.filter(Boolean).map(w=>Math.min(editDist(t,w), w.length>t.length?editDist(t,w.slice(0,t.length)):99)));
-      if(best>lim) return null; sum+=best; }
-    return sum>0 ? {...c, sum} : null; }).filter(Boolean);
-  scored.sort((a,b)=>a.sum-b.sum || a.pri-b.pri || a.label.localeCompare(b.label));
-  return [...new Set(scored.map(c=>c.label))].slice(0,3);
+  return nearMiss(raw, cands).slice(0,3);
 }
 // highlight what matched, on the original text (always escaped)
 function hlRx(terms){
@@ -4618,20 +4713,48 @@ function renderFoodChips(){
     .map(([k,l])=>`<button class="chip" type="button" data-fk="${k}" aria-pressed="${foodState.kind===k}">${l}</button>`).join('');
   el.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ foodState.kind=b.dataset.fk; foodState.shown=FOOD_PAGE; renderFoodChips(); renderFood(); });
 }
+// the List view's search and chip: every centre with the dishes that pass both
+const foodKindOk = (x, kind) => kind==='all' || (kind==='moment' ? hasMoment(x) : (kind==='drink')===isDrink(x));
+function foodFind(Q, kind){
+  const hit = (x,e) => dishHit([x.d, x.st, x.no, x.h, e.d?e.d.name:'', e.d?e.d.sh:''].join('\n'), Q);
+  return FOOD_GROUPS.map(e=>({e, xs: e.items.filter(x=>foodKindOk(x, kind) && (!Q.words.length || hit(x,e)))})).filter(m=>m.xs.length);
+}
+// one line above the list while a search is typed, worked out from the dishes it finds (with the chip applied):
+// how many, at how many centres, and the lowest to highest price she paid
+function foodSummary(Q, matches){
+  const el = document.getElementById('foodSum'), typed = foodState.q.trim().replace(/\s+/g,' ');
+  if(!Q.words.length || !matches.length){ el.hidden = true; el.textContent = ''; return; }
+  const xs = [...new Set(matches.flatMap(m=>m.xs))], priced = xs.filter(x=>loP(x)!=null), un = xs.length - priced.length;
+  const what = foodState.kind==='drink' ? ['drink','drinks'] : ['dish','dishes'];
+  const price = priced.length ? `, ${fmtSpan({lo:Math.min(...priced.map(loP)), hi:Math.max(...priced.map(hiP))})}${un ? ` (${un} without a price)` : ''}`
+    : `, without ${xs.length===1 ? 'a price' : 'prices'}`;
+  el.innerHTML = `<b>${esc(typed.charAt(0).toUpperCase()+typed.slice(1))}</b>: ${nOf(xs.length, ...what)} at ${nOf(matches.length,'centre')}${price}`;
+  el.hidden = false;
+}
+// nothing found: if the search finds dishes under All, it's the chip, so the usual line; otherwise up to three
+// "Did you mean" buttons from the words in her dish list (dishes, stalls, notes, centres), only ones that find something
+let FOOD_NEAR = null;
+function foodSuggest(raw){
+  FOOD_NEAR = FOOD_NEAR || FOOD_GROUPS.flatMap(e=>e.items.map(x=>({label:'', pri:0, words:normQ([x.d, x.st, x.no, x.h, e.d?e.d.name:'', e.d?e.d.sh:''].join(' ')).split(' ')})));
+  return nearMiss(raw, FOOD_NEAR, true).filter(s=>foodFind(dishQuery(s), foodState.kind).length).slice(0,3).map(s=>s.charAt(0).toUpperCase()+s.slice(1));
+}
+function foodNone(Q){
+  const plain = `<p class="food-none">No dishes match that. Clear the search or pick another filter.</p>`;
+  if(!Q.words.length || foodFind(Q, 'all').length) return plain;
+  const sug = foodSuggest(foodState.q);
+  return sug.length ? `<p class="food-none food-none-sug">No dishes match that. Did you mean:</p><div class="hs-sug food-sug">${sug.map(s=>`<button type="button" class="chip" data-fsug="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : plain;
+}
 function renderFood(){
   if(foodState.view==='photos'){ renderAlbums(); return; }   // the search and chips drive the albums while Photos is showing
   const el = document.getElementById('foodList'), all = document.getElementById('foodAll');
   if(!FOOD.length){
     el.innerHTML = `<p class="food-none">The dish list couldn't be loaded just now. Please try again in a little while.</p>`;
-    document.getElementById('foodCount').textContent = ''; all.hidden = true; return;
+    document.getElementById('foodCount').textContent = ''; document.getElementById('foodSum').hidden = true; all.hidden = true; return;
   }
-  const words = normQ(foodState.q).split(' ').filter(Boolean);
-  const hw = words.filter(w=>w.length>1);   // a lone letter ("kopi o") would highlight every o on the page
-  const rx = hw.length ? new RegExp(hw.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi') : null;
-  const match = (x,e) => { const t = normQ([x.d, x.st, x.no, x.h, e.d?e.d.name:'', e.d?e.d.sh:''].join(' ')); return words.every(w=>t.includes(w)); };
+  const Q = dishQuery(foodState.q), words = Q.words;
+  const rx = dishRx(Q);   // a lone letter ("kopi o") is never marked: it would light up every o on the page
   // every centre is checked against the search and filter; only the first foodState.shown matches are drawn
-  const matches = FOOD_GROUPS.map(e=>({e, xs: e.items.filter(x=>(foodState.kind==='all' || (foodState.kind==='moment' ? hasMoment(x) : (foodState.kind==='drink')===isDrink(x))) && (!words.length || match(x,e)))}))
-    .filter(m=>m.xs.length);
+  const matches = foodFind(Q, foodState.kind);
   foodState.matchKeys = matches.map(m=>m.e.k);
   const visible = matches.slice(0, foodState.shown);
   el.innerHTML = visible.map(({e, xs})=>{
@@ -4664,7 +4787,8 @@ function renderFood(){
         <span class="fd-s">${x.st?`Stall: ${stallHtml(x.st,rx)}`:'Stall not noted'}${x.no?` · <i>${hl(x.no,rx)}</i>`:''}</span></li>`).join('')}</ul>
       ${d && d.s ? `<p class="fg-foot"><button type="button" class="linkbtn" data-card="${d.n}">See Zumi's scorecard for ${esc(d.sh)}</button></p>` : ''}
     </details>`;
-  }).join('') || `<p class="food-none">No dishes match that. Clear the search or pick another filter.</p>`;
+  }).join('') || foodNone(Q);
+  foodSummary(Q, matches);
   const filtering = words.length || foodState.kind!=='all';
   document.getElementById('foodCount').textContent = matches.length
     ? `Showing ${visible.length} of ${matches.length}${filtering?' matching':''} centre${matches.length===1?'':'s'}` : '';
@@ -4704,7 +4828,10 @@ document.getElementById('foodList').addEventListener('toggle', e=>{
   if(!foodState.q.trim() && foodState.kind==='all') foodState.open[e.target.open ? 'add' : 'delete'](e.target.dataset.k);
   syncFoodAll();
 }, true);
-document.getElementById('foodList').addEventListener('click', e=>{ const b=e.target.closest('[data-card]'); if(b) openCard(+b.dataset.card, b); });
+document.getElementById('foodList').addEventListener('click', e=>{
+  // "Did you mean": fills the box and searches; focus goes back to the box from a keyboard (no phone keyboard pop-up on a tap)
+  const s=e.target.closest('[data-fsug]'); if(s){ const fq=document.getElementById('fq'); fq.value=s.dataset.fsug; foodState.q=fq.value; foodState.shown=FOOD_PAGE; renderFood(); if(!e.detail) fq.focus(); return; }
+  const b=e.target.closest('[data-card]'); if(b) openCard(+b.dataset.card, b); });
 // ---------- the photo viewer ----------
 // One viewer for a single dish photo (from the list) and for a whole album (from Photos): the photo large on a blurred glow of
 // itself, ‹ › / arrow keys / swipe to step through, swipe down (or Esc, Close, a tap outside) to shut, and ▶ to play the moment.
@@ -4955,21 +5082,21 @@ function albumsBuild(){
 const itemTitle = it => it.kind==='dish' ? it.xs.map(x=>x.d).join(' + ') : it.cap;
 const itemPrice = it => it.kind==='dish' ? it.xs.map(x=>x.pt).filter(Boolean).join(' + ') : (it.s && it.s.pr) || '';
 // the photo search: every word must be found in the photo's own words (dish, stall, Masked's note, caption, price) or its visit's
-// (centre name, short name, area words, date). "redhill" finds "Red Hill" and "kopio" finds "Kopi O": spaces are ignored too.
-const albWords = () => normQ(foodState.q).split(' ').filter(Boolean);
-const albHas = (text, words) => { const t = normQ(text), ts = t.replace(/ /g,''); return words.every(w=>t.includes(w) || ts.includes(w)); };
-const albItemText = it => it.kind==='dish' ? it.xs.map(x=>[x.d, x.st, x.no, x.pt, isDrink(x)?'drink drinks':'food'].join(' ')).join(' ')
+// (centre name, short name, area words, date). "redhill" finds "Red Hill" and "kopio" finds "Kopi O": spaces are ignored too,
+// and dish spellings are read the same way as in the List ("bihun" finds "Bee Hoon").
+const albQuery = () => dishQuery(foodState.q);
+const albItemText = it => it.kind==='dish' ? it.xs.map(x=>[x.d, x.st, x.no, x.pt, isDrink(x)?'drink drinks':'food'].join('\n')).join('\n')
   : `${it.cap} ${it.kind==='zumi'?'zumi':''}`;
-const albVisitText = a => a.cs.map(n=>`${BY[n].name} ${BY[n].sh} ${BY[n].addr||''} ${BY[n].d?fmtD(BY[n].d):''}`).join(' ');
+const albVisitText = a => a.cs.map(n=>`${BY[n].name}\n${BY[n].sh}\n${BY[n].addr||''}\n${BY[n].d?fmtD(BY[n].d):''}`).join('\n');
 function albumView(a){
   // what the search and the Food / Drinks chips leave showing in this album: a search can be met partly by the visit
   // ("tiong bahru kopi") and partly by the photo
-  const words = albWords(), visit = albVisitText(a);
+  const Q = albQuery(), visit = albVisitText(a);
   return a.items.filter(it=>{
     if(foodState.kind==='food' && !(it.kind==='dish' && it.xs.some(x=>!isDrink(x)))) return false;
     if(foodState.kind==='drink' && !(it.kind==='dish' && it.xs.some(isDrink))) return false;
     if(foodState.kind==='moment' && !(it.kind==='dish' && it.xs.some(hasMoment))) return false;
-    return !words.length || albHas(`${visit} ${albItemText(it)}`, words);
+    return !Q.words.length || dishHit(`${visit}\n${albItemText(it)}`, Q);
   });
 }
 // ---------- Subscribe, Open on YouTube and Share ----------
@@ -5084,8 +5211,7 @@ function albGrades(cs){
 }
 function renderAlbums(){
   const el = document.getElementById('albums'); if(!el) return;
-  const words = albWords(), filtered = words.length || foodState.kind!=='all';
-  const hw = words.filter(w=>w.length>1), rx = hw.length ? new RegExp(hw.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi') : null;
+  const Q = albQuery(), filtered = Q.words.length || foodState.kind!=='all', rx = dishRx(Q);
   const als = albumsBuild().map(a=>({a, its:albumView(a)})).filter(m=>m.its.some(i=>i.s));
   const nPh = als.reduce((t,m)=>t + m.its.filter(i=>i.s).length, 0);
   document.getElementById('foodCount').textContent = als.length ? `${als.length} ${als.length===1?'visit':'visits'} · ${nPh} ${nPh===1?'photo':'photos'}${filtered?' match':''}` : '';
