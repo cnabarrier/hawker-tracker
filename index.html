@@ -567,6 +567,18 @@ svg text{font-family:var(--fb);fill:var(--muted)}
 .pick .pb{font-size:12.5px;color:var(--muted);margin-top:auto}
 .also{margin-top:12px;font-size:13.5px;color:var(--muted)}
 .also button{border:0;background:none;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* NEA closures: a short line on the scorecards and the Full list, a "Closed today" tag in Find your hawker */
+.nea{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--ink)}
+.nea.now{font-weight:700}
+.nea a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.nea small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.cp-nea{margin:8px 20px 0;text-align:center}
+td.nm .nea-s{margin:3px 0 0;font-size:12px;font-weight:500;white-space:normal}
+td.nm .nea-s.now{font-weight:700}
+td.nm .nea-s small{font-size:11.5px}
+.nea-tag{align-self:flex-start;display:inline-block;padding:2px 9px;border-radius:99px;background:var(--red);color:var(--onred);font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap}
+.sheet-foot{margin:12px 2px 0}
+.sheet-foot a{color:var(--ink);font-weight:700;text-underline-offset:3px}
 /* report */
 .rrow{display:grid;grid-template-columns:34px minmax(0,1fr) 56px;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .rrow:first-child{border-top:0}
@@ -1908,6 +1920,7 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
     </div>
     <p class="swipe-hint" id="swipeHint" hidden>Swipe to see more scores →</p>
     <div class="tbl-wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <p class="also sheet-foot" id="sheetFoot" hidden></p>
   </section>
 
   <!-- MAP -->
@@ -2016,6 +2029,8 @@ const photoReq = fetch('photos.json?t='+Date.now(), {cache:'no-store'}).then(r=>
 // Optional stills from the visit videos (hand-kept): a dish frame filed under that dish's tasting moment, or a frame of Zumi.
 const stillReq = fetch('stills.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 const clipReq = fetch('clips.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+// NEA's cleaning and works closures (built by scripts/build_closures.py). Without it nothing about them shows.
+const closReq = fetch('closures.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 // only use records that look like hers (number, name, address); anything else keeps the built-in snapshot
 const okRow = c => c && Number.isInteger(c.n) && typeof c.name==='string' && typeof c.addr==='string' && (!c.s || (Array.isArray(c.s) && c.s.length===5 && typeof c.t==='number' && typeof c.rk==='string'));
 if(true) try{
@@ -2052,6 +2067,14 @@ const STILLS = {}; if(STILLJ && STILLJ.stills && typeof STILLJ.stills==='object'
 const CLIPJ = await clipReq, CLIPS = {};
 if(CLIPJ && CLIPJ.clips && typeof CLIPJ.clips==='object') Object.entries(CLIPJ.clips).forEach(([k,v])=>{
   if(STILLS[k] && v && typeof v.src==='string' && /^assets\/clips\/[\w-]+\.mp4$/.test(v.src)) CLIPS[k] = v.src; });
+// only closures shaped like build_closures.py writes them, keyed by her S/N; anything else is left out rather than shown wrong
+const CLOSJ = await closReq, CLOS = {};
+const okIso = v => typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const okClos = x => x && okIso(x.s) && okIso(x.e) && x.s<=x.e && (x.k==='clean' || x.k==='works') && (x.note===undefined || (typeof x.note==='string' && x.note.trim()));
+if(CLOSJ && CLOSJ.c && typeof CLOSJ.c==='object') Object.entries(CLOSJ.c).forEach(([n,v])=>{
+  const ok = Array.isArray(v) ? v.filter(okClos) : []; if(/^\d+$/.test(n) && ok.length) CLOS[n] = ok; });
+const CLOS_UPTO = CLOSJ && okIso(CLOSJ.upto) ? CLOSJ.upto : '';
+const CLOS_SRC = CLOSJ && typeof CLOSJ.src==='string' && /^https:\/\/data\.gov\.sg\//.test(CLOSJ.src) ? CLOSJ.src : '';
 const SHORT = {"Beo Crescent Market": "Beo Crescent", "Golden Mile Food Centre": "Golden Mile", "Old Airport Road Food Centre": "Old Airport Road", "Maxwell Food Centre": "Maxwell", "Newton Food Centre": "Newton", "North Bridge Road Market & Food Centre": "North Bridge Road", "Tanglin Halt Market": "Tanglin Halt", "Tiong Bahru Market": "Tiong Bahru", "Chong Boon Market & Food Centre": "Chong Boon", "Bendemeer Market & Food Centre": "Bendemeer", "Changi Village Hawker Centre": "Changi Village", "Chinatown Complex Market & Hawker Centre": "Chinatown Complex", "Geylang Bahru Food Centre": "Geylang Bahru", "Ghim Moh Hawker Centre": "Ghim Moh", "Hougang Hainanese Village Center": "Hougang Hainanese Village", "209 Kovan Market & Food Centre": "209 Kovan", "People's Park Complex Food Centre": "People's Park", "Redhill Food Center": "Redhill Food Centre", "Toa Payoh Lorong 8": "Toa Payoh Lor 8", "Blks 91/92 Whampoa Drive": "Whampoa Dr 91/92", "Havelock Road Cooked Food Center": "Havelock Road", "Hawker Centre @ Our Tampines Hub": "Our Tampines Hub", "Ang Mo Kio Central Market & Food Center": "Ang Mo Kio Central", "Holland Village Market & Food Centre": "Holland Village", "East Coast Lagoon Food Village": "East Coast Lagoon", "Whampoa Food Centre": "Whampoa Food Centre", "Redhill Market": "Redhill Market", "Ang Mo Kio 628": "Ang Mo Kio 628"};
 const autoShort = n => n.replace(/\s+(Market\s*(&|and)\s*(Food|Hawker)\s*Cent(re|er)|Cooked Food Cent(re|er)|Food Cent(re|er)|Hawker Cent(re|er)(\s*(&|and)\s*Market)?|Food Village)$/i,'');
 DATA.forEach(d=>{ d.sh = SHORT[d.name] || autoShort(d.name); });
@@ -2071,6 +2094,37 @@ const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','
 const fmtD = iso => { if(!iso) return 'Not recorded'; const [y,m,d]=iso.split('-').map(Number); return `${d} ${MON[m-1]} ${y}`; };
 const fmtDs = iso => { if(!iso) return '—'; const [,m,d]=iso.split('-').map(Number); return `${d} ${MON[m-1]}`; };
 const f1 = v => (Math.round(v*10)/10).toString();
+/* ---------- NEA closures (cleaning days and works), from closures.json ---------- */
+// Singapore's date (UTC+8), whatever time zone the device is set to
+const sgToday = () => new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+const addDays = (iso,k) => new Date(Date.parse(iso+'T00:00:00Z')+k*864e5).toISOString().slice(0,10);
+const NEA_URL = 'https://www.nea.gov.sg/our-services/hawker-management/overview';
+const neaLink = () => `<a class="nea-a" href="${NEA_URL}" target="_blank" rel="noopener">NEA</a>`;
+// a centre's closures worth knowing about: under way, or starting within the next 14 days (none for a closed centre)
+function closuresOf(d){
+  if(!d || d.closed || !CLOS[d.n]) return [];
+  const t=sgToday(), soon=addDays(t,14);
+  return CLOS[d.n].filter(x=>x.e>=t && x.s<=soon);
+}
+const closedToday = d => { const t=sgToday(); return closuresOf(d).some(x=>x.s<=t); };
+const closedTag = d => closedToday(d) ? '<span class="nea-tag">Closed today</span>' : '';
+const neaDay = iso => { const [y,m,dd]=iso.split('-').map(Number); return `${dd} ${MON[m-1]}${y!==+sgToday().slice(0,4)?` ${y}`:''}`; };
+const neaRange = (s,e) => s===e ? neaDay(s) : s.slice(0,7)===e.slice(0,7) ? `${+s.slice(8)}–${neaDay(e)}` : `${neaDay(s)} – ${neaDay(e)}`;
+// NEA's name for the works ("Repairs and Redecoration") reads as "Closed for repairs and redecoration". A remark that is
+// a sentence of its own (a full stop, a number, or it says closed/open itself) stays as NEA wrote it, after "Closed for works".
+const worksWhy = note => note && note.length<=80 && !/[.\d]/.test(note) && !/\b(clos|open|will)/i.test(note) ? note.toLowerCase() : '';
+function closureText(x){
+  const t=sgToday(), on=x.s<=t;
+  if(x.k==='clean') return !on ? `Scheduled cleaning: ${neaRange(x.s,x.e)}` : x.e===t ? 'Closed for cleaning today' : `Closed for cleaning until ${neaDay(x.e)}`;
+  const what = `Closed for ${worksWhy(x.note) || 'works'}`;
+  return !on ? `${what}: ${neaRange(x.s,x.e)}` : x.e===t ? `${what} today` : `${what} until ${neaDay(x.e)}`;
+}
+// one line per closure: "🧹 Closed for cleaning until 18 Dec (NEA)", NEA's own remark under it in muted text
+function closureLines(d, cls){
+  const t=sgToday();
+  return closuresOf(d).map(x=>{ const rm = x.note && !(x.k==='works' && worksWhy(x.note)) ? x.note : '';
+    return `<p class="${cls}${x.s<=t?' now':''}"><span aria-hidden="true">${x.k==='clean'?'🧹':'🚧'}</span> ${esc(closureText(x))} (${neaLink()})${rm?`<small>${esc(rm)}</small>`:''}</p>`; }).join('');
+}
 const ordinal = n => n + (n%100>=11 && n%100<=13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[n%10] || 'th'));
 
 /* ---------- derived data ---------- */
@@ -2531,6 +2585,7 @@ document.addEventListener('mousemove',e=>{
 // on <main>, not document: iPhone Safari only sends a tap's click to plain elements (tier squares, table rows…)
 // when something inside the page listens for it
 document.querySelector('main').addEventListener('click',e=>{
+  if(e.target.closest('a.nea-a')) return;   // the NEA link in a Full list row opens NEA's page, not the scorecard
   const el = e.target.closest('[data-n]');
   if(!el) return;
   const d = BY[+el.dataset.n];
@@ -2769,6 +2824,7 @@ function select(n){
         <span class="verdict-stamp t${d.rk}">${TIER_WORD[d.rk]}</span>
       </div>
     </div>
+    ${closureLines(d,'nea')}
     ${lx.top}
     <p class="verdict">${verdict}</p>
     <div>${CRIT.map((c,i)=>`<div class="krow"><span class="em">${c.e}</span>
@@ -2811,7 +2867,7 @@ function renderFinder(){
   const medals=['🥇','🥈','🥉'];
   document.getElementById('picks').innerHTML = list.slice(0,3).map((d,k)=>`<div class="pick" data-n="${d.n}" tabindex="0">
       <div style="display:flex;justify-content:space-between;align-items:center"><span class="md">${medals[k]}</span><span class="st t${d.rk}">${d.rk}</span></div>
-      <div class="pn">${esc(d.sh)}</div>
+      <div class="pn">${esc(d.sh)}</div>${closedTag(d)}
       <div class="pills">${ks.map(i=>`<span>${CRIT[i].e} ${f1(d.s[i])}/10</span>`).join('')}</div>
       <div class="pb">Overall ${f1(d.t)}/50. Best time: ${esc(d.best)}</div>
     </div>`).join('');
@@ -3261,7 +3317,7 @@ function showTicket(d){
       <div class="qb"><span class="lbl">Now serving · #${d.pos}</span></div>
       <div class="roll-dish" data-dish="${dish?esc(dish.label):''}"><span class="roll-dish-ic" aria-hidden="true">${dish?dish.icon:'🥢'}</span>${dish?`<span class="roll-dish-cap">From Zumi's notes: ${esc(dish.label)}</span>`:''}</div>
       <h3>${esc(d.name)}</h3>
-      <div class="roll-meta"><span class="st t${d.rk}">${d.rk}</span><span>${f1(d.t)}/50 · ${TIER_WORD[d.rk]}</span></div>
+      <div class="roll-meta"><span class="st t${d.rk}">${d.rk}</span><span>${f1(d.t)}/50 · ${TIER_WORD[d.rk]}</span>${closedTag(d)}</div>
       <div class="roll-pills">${ks.map(i=>`<span>${CRIT[i].e} ${CRIT[i].s} ${f1(d.s[i])}/10</span>`).join('')}</div>
       <p class="roll-best">Best time: ${esc(d.best)}</p>
       <div class="roll-acts"><button type="button" class="btn solid" data-roll="go">See details →</button><button type="button" class="btn" data-roll="again">🎲 Roll again</button></div>
@@ -3323,6 +3379,7 @@ function openCard(n, from){
       <h3>${esc(d.name)}</h3>
       <div class="roll-meta"><span class="st t${d.rk}">${d.rk}</span><span>${f1(d.t)}/50 · ${TIER_WORD[d.rk]}</span></div>
       <p class="cp-addr">${esc(d.addr)}${g?`<br><span>${esc(g.region)} region · ${esc(g.area)}</span>`:''}</p>
+      ${closureLines(d,'nea cp-nea')}
       ${VID_BY[d.n]?`<div class="cp-vid">${vidBlock(d.n)}</div>`:''}
       <div class="cp-scores">${CRIT.map((c,i)=>`<div class="krow"><span class="em">${c.e}</span>
         <div class="kn">${c.s}${vsAvg(d.s[i],i)}</div>
@@ -3396,12 +3453,15 @@ function renderSheet(){
   document.querySelector('#tbl tbody').innerHTML = rows.map(d=>{
     const cls = d.s?'rt':(d.closed?'cl':'un');
     return `<tr class="${cls} ${d.n===state.sel?'sel':''}" data-n="${d.n}">
-      <td class="sn">${d.n}</td><td class="nm">${esc(d.name)}<span class="ad">${esc(d.addr)}</span></td>
+      <td class="sn">${d.n}</td><td class="nm">${esc(d.name)}<span class="ad">${esc(d.addr)}</span>${closureLines(d,'nea nea-s')}</td>
       ${CRIT.map((c,i)=>`<td class="sc" style="${d.s?heat(d.s[i],i):''}">${d.s?f1(d.s[i]):''}</td>`).join('')}
       <td class="tt">${d.s?f1(d.t):''}</td>
       <td style="text-align:center">${d.s?`<span class="st t${d.rk}">${d.rk}</span>`:''}</td>
       <td class="vd">${d.d?fmtD(d.d):''}</td><td class="bt">${esc(d.best||'')}</td><td class="nt">${esc(d.note||'')}</td></tr>`;
   }).join('') || `<tr><td colspan="${COLS.length}" style="padding:30px;text-align:center;color:var(--muted)">No centres match that search. Clear it or pick another filter.</td></tr>`;
+  const sf=document.getElementById('sheetFoot');
+  sf.hidden = !CLOS_UPTO;
+  sf.innerHTML = CLOS_UPTO ? `Cleaning dates: ${CLOS_SRC?`<a href="${esc(CLOS_SRC)}" target="_blank" rel="noopener">NEA's published schedule</a>`:"NEA's published schedule"}, up to ${fmtD(CLOS_UPTO)}. Dates can change; check ${neaLink()} before a special trip.` : '';
 }
 document.getElementById('q').addEventListener('input',e=>{ state.q=e.target.value; renderSheet(); });
 // phones: point out the columns off to the right until the table has been swiped

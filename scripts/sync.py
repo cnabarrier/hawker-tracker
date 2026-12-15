@@ -9,6 +9,9 @@ build_data.build(), and publishes only when:
 The dish sheet goes through the same steps on its own (build_food.build(), its own guard and its own issue),
 so a problem in one sheet never holds up the other.
 
+NEA's hawker centre cleaning dates (closures.json, build_closures.py) are checked at most every 6 hours, downloaded
+in the background so they never hold up either sheet, and committed only when NEA's dates really change.
+
 Local dry run (writes data.json and food.json, no git):  python scripts/sync.py --once --no-git
 """
 import argparse
@@ -19,11 +22,13 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_data import SheetError, build  # noqa: E402
+import build_closures  # noqa: E402
 import build_food  # noqa: E402
 import build_moments  # noqa: E402
 import build_videos  # noqa: E402
@@ -56,6 +61,11 @@ PHOTOS = os.path.join(ROOT, "photos.json")
 PHOTO_ISSUE = "New visit needs a photo"
 PHOTO_WINDOW = 13  # the spotlight + the row's 12 tiles (LV_COUNT in index.html)
 FOOD_MAX_DROP = 20
+# NEA's cleaning and works closures (scripts/build_closures.py); NEA updates them a few times a year
+CLOSURES = os.path.join(ROOT, "closures.json")
+CLOSURES_ISSUE = "Cleaning dates paused: NEA's data needs a look"
+CLOSURES_EVERY = 6 * 3600   # seconds between checks
+CLOSURES_RETRY = 30 * 60    # after a failed download
 KEEPALIVE_DAYS = 50  # GitHub disables scheduled workflows after 60 days without commits
 
 
@@ -371,6 +381,105 @@ class Alerts:
             self._gh("issue", "close", str(issue["number"]), "--comment", self.done)
 
 
+class ClosureSync:
+    """NEA's cleaning dates, kept up to date without ever holding up the two sheets.
+
+    step() is called once per poll and never waits: when a check is due it starts the download in a background
+    thread, and on a later poll it picks up the result, checks it and, only if NEA's dates or the last published
+    date ("upto") changed, writes closures.json and commits it. A broken download keeps the last good file and
+    raises the CLOSURES_ISSUE issue; a failed connection is logged and tried again after CLOSURES_RETRY, and only a
+run in which every download failed raises the issue (finish()), as the dish sheet does.
+
+    When it's due: CLOSURES_EVERY after the "fetched" time in closures.json (so a fresh run knows when the file
+    was last written), then CLOSURES_EVERY after this run's own last check. A check that finds nothing new
+    doesn't touch the file, so that is kept in memory rather than committed."""
+
+    def __init__(self, alerts, no_git, path=None, download=None, now=time.time, today=None, commit_fn=None):
+        self.alerts, self.no_git = alerts, no_git
+        self.path = path or CLOSURES
+        self.download = download or build_closures.download
+        self.now, self.today = now, today or build_closures.today_sgt
+        self.commit_fn = commit_fn or commit
+        self.due = build_closures.fetched_at(build_closures.load(self.path)) + CLOSURES_EVERY
+        self.job = None   # (thread, result dict) while a download is under way
+        self.tried = self.got = 0
+
+    def _start(self):
+        box = {}
+
+        def run():
+            try:
+                box["text"] = self.download()
+            except Exception as e:   # anything from the network side counts as "not reached"
+                box["error"] = e
+        t = threading.Thread(target=run, name="closures", daemon=True)   # daemon: never keeps a finished run alive
+        t.start()
+        self.job = (t, box)
+        self.tried += 1
+
+    def step(self, centres, wait=False):
+        """wait=True (a one-off run) waits for the download instead of leaving it for the next poll."""
+        try:
+            self._step(centres, wait)
+        except Exception as e:   # a fault in here must never stop the sheets' sync
+            log(f"cleaning dates: unexpected error, skipped this time: {e!r}")
+            self.due = self.now() + CLOSURES_RETRY
+
+    def _step(self, centres, wait):
+        if self.job is None:
+            if not centres or self.now() < self.due:
+                return
+            self._start()
+        t, box = self.job
+        if wait:
+            t.join(300)
+        if t.is_alive():
+            return
+        self.job = None
+        if "error" in box or "text" not in box:
+            log(f"cleaning dates not downloaded (will retry): {box.get('error')}")
+            self.due = self.now() + CLOSURES_RETRY
+            return
+        self.got += 1
+        self.due = self.now() + CLOSURES_EVERY
+        self.apply(box["text"], centres)
+
+    def apply(self, text, centres):
+        try:
+            new, problems, notes = build_closures.build(text, centres, self.today())
+        except build_closures.ClosureError as e:
+            self.alerts.problem(str(e))
+            return
+        for n in notes:
+            log(f"note (cleaning dates): {n}")
+        if problems:
+            self.alerts.problem("These centres show no cleaning dates until they are matched by hand: " + "; ".join(problems))
+        else:
+            self.alerts.healthy()
+        old = build_closures.load(self.path)
+        if build_closures.same(old, new, self.today()):
+            log("cleaning dates checked: no change")
+            return
+        build_closures.write({"fetched": build_closures.now_iso(), **new}, self.path)
+        msg = describe_closures(old, new)
+        if self.no_git:
+            log(f"wrote closures.json: {msg}")
+        elif not self.commit_fn("closures.json", msg):
+            self.due = self.now()   # GitHub had newer changes and the checkout was reset to them: check again next poll
+
+    def finish(self):
+        """End of the run: if every download this run tried failed, say so in the issue (as the dish sheet does)."""
+        if self.tried and not self.got and self.job is None:
+            self.alerts.problem("could not download NEA's cleaning dates from data.gov.sg during this run")
+
+
+def describe_closures(old, new):
+    total = sum(len(v) for v in new["c"].values())
+    if not old:
+        return f"Cleaning dates: first copy of NEA's schedule ({total} closures, up to {new['upto']})"
+    return f"Cleaning dates: NEA's schedule updated ({total} closures, up to {new['upto']})"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=float, default=0, help="keep polling for this long")
@@ -407,6 +516,12 @@ def main():
                           tail="This closes itself once photos.json has a photo for each of these.",
                           done="Every recent visit has a photo now.")
     check_photos(published, photo_alerts)
+    closures = ClosureSync(Alerts(enabled=not a.no_git, title=CLOSURES_ISSUE, sheet="NEA's cleaning dates",
+                                  lead="NEA's hawker centre cleaning dates (data.gov.sg) need a look. If the download "
+                                       "failed a check, nothing new was published and the site keeps showing the last "
+                                       "good dates; centres that couldn't be matched show no dates until they are.",
+                                  tail="It keeps checking and closes this issue itself once NEA's data is fine again.",
+                                  done="NEA's cleaning dates pass all checks again."), a.no_git)
 
     while True:
         try:
@@ -472,9 +587,13 @@ def main():
                 else:
                     log(f"change seen, confirming on next poll: {describe_food(food_published, dishes)}")
                     food_pending = dishes
+        # last in the poll, so the two sheets never wait on it; the download itself runs in the background
+        closures.step(published, wait=a.once)
         if a.once or time.time() + a.interval > deadline:
             break
         time.sleep(a.interval)
+
+    closures.finish()
 
     if food_ok == 0:
         food_alerts.problem("could not download Masked's dish sheet at all during this run "
