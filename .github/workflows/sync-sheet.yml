@@ -4,6 +4,8 @@
 # once it has been seen on two polls in a row and passes every
 # check in scripts/build_data.py. If the sheet fails a check, nothing is published and an issue
 # titled "Ratings sync paused" explains why (closed automatically once fixed).
+# NEA's hawker centre cleaning dates (closures.json) are checked at most every 6 hours in the background, and
+# committed only when NEA's dates change; a bad download raises "Cleaning dates paused: NEA's data needs a look".
 name: Sync ratings from Zumi's sheet
 
 on:
