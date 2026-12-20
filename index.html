@@ -5803,7 +5803,7 @@ function paintFresh(){
   const latest = [...R].sort((a,b)=>(b.d||'').localeCompare(a.d||'') || a.n-b.n).find(d=>d.d);
   const sameDay = latest ? R.filter(d=>d.d===latest.d).length - 1 : 0;
   fresh.title = 'This page checks her sheet\'s published ratings for anything new every 3 minutes.';
-  fresh.innerHTML = `<i></i>${latest ? `Latest visit: ${esc(latest.sh)}${sameDay?` +${sameDay}`:''}, ${fmtDs(latest.d)}` : 'No visits rated yet'}<span class="fresh-chk"> · checked ${ago(LAST_CHECK)}</span>`;
+  fresh.innerHTML = `<i></i>${latest ? `Latest visit: ${esc(latest.sh)}${sameDay?` +${sameDay}`:''}, ${fmtDs(latest.d)}` : 'No visits rated yet'}<span class="fresh-chk">·&nbsp;checked ${ago(LAST_CHECK)}</span>`;
 }
 paintFresh(); setInterval(paintFresh, 60000);
 document.getElementById('totalN').textContent = TOTAL;
