@@ -1798,6 +1798,8 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 #mapCanvas .leaflet-control-zoom a{width:36px;height:36px;line-height:36px;font-size:20px}
 #mapCanvas .leaflet-control-attribution{font-size:10.5px}
 /* region battle rows */
+.bgroup{margin:14px 8px 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bgroup small{display:block;margin-top:2px;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none}
 .brow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 8px;border-top:1px solid var(--line);border-radius:10px;cursor:pointer;transition:background .15s}
 .brow:hover{background:var(--paper2)}
 .brow.on{background:color-mix(in srgb,var(--rc,var(--kaya)) 14%,var(--paper));box-shadow:inset 4px 0 0 var(--rc,var(--kaya))}
@@ -4249,16 +4251,18 @@ function renderBattle(){
   // so one meal can't rank a whole region and the two tabs always agree
   const {status} = turfData(), order = {contender:0, warm:1, out:2};
   const rows = regionRows().sort((a,b)=>order[status(a)]-order[status(b)] || (b.avg??-1)-(a.avg??-1) || b.rated.length-a.rated.length);
-  let place=0;
+  let place=0, early=false;
   document.getElementById('battle').innerHTML = rows.map(x=>{
+    // regions with 1 or 2 rated centres sit under an "Early days" label with their average so far, and join the ranking at TURF_MIN
+    const head = status(x)==='warm' && !early ? (early=true, `<div class="bgroup">Early days<small>Fewer than ${TURF_MIN} centres rated, so not ranked yet</small></div>`) : '';
     const tiers = TIERS.map(([t])=>[t, x.rated.filter(d=>d.rk===t).length]).filter(([,n])=>n);
     const ranked = status(x)==='contender';
     if(ranked) place++;
     const on=mapState.regions.has(x.r);
-    return `<div class="brow${on?' on':''}" data-bregion="${esc(x.r)}" role="button" tabindex="0" aria-pressed="${on}" style="--rc:${REGION_COLOR[x.r]}">
+    return head + `<div class="brow${on?' on':''}" data-bregion="${esc(x.r)}" role="button" tabindex="0" aria-pressed="${on}" style="--rc:${REGION_COLOR[x.r]}">
       <span class="bpl"${ranked?'':' aria-hidden="true"'}>${ranked?place:''}</span>
       <div class="bmain"><b><i class="rdot" aria-hidden="true"></i>${esc(x.r)}</b>
-        <small>${status(x)==='warm' ? `Not ranked yet · ${x.rated.length} of ${TURF_MIN} centres` : `${x.rated.length} of ${x.all.length} rated`}${x.best.length?` · ${x.best.length>1?'joint best':'best'}: ${x.best.map(d=>`<button type="button" data-n="${d.n}">${esc(d.sh)}</button>`).join(' &amp; ')}&nbsp;<span class="nowrap">${f1(x.best[0].t)}</span>`:''}</small>
+        <small>${status(x)==='warm' ? `${x.rated.length} centre${x.rated.length>1?'s':''} so far` : `${x.rated.length} of ${x.all.length} rated`}${x.best.length?` · ${x.best.length>1?'joint best':'best'}: ${x.best.map(d=>`<button type="button" data-n="${d.n}">${esc(d.sh)}</button>`).join(' &amp; ')}&nbsp;<span class="nowrap">${f1(x.best[0].t)}</span>`:''}</small>
         <div class="bbar">${tiers.map(([t,n])=>`<i style="flex:${n};background:${TV(t)}" title="${n} ${t}"></i>`).join('')}${x.all.length-x.rated.length?`<i class="left" style="flex:${x.all.length-x.rated.length}"></i>`:''}</div>
       </div>
       <span class="bavg">${x.avg!=null?`${f1(x.avg)}<small>/50 avg</small>`:'<small>No ratings yet</small>'}</span>
@@ -4271,7 +4275,7 @@ function renderBattle(){
   });
   const few = rows.some(x=>status(x)==='warm');
   document.getElementById('mapFoot').innerHTML =
-    (few ? `A region is ranked once ${TURF_MIN} of its centres are rated, the same rule as the Dashboard's Hawker turf war. ` : '')
+    (few ? `A region joins the ranking once ${TURF_MIN} of its centres are rated, the same rule as the Dashboard's Hawker turf war. ` : '')
     + `Regions are URA's official planning regions. Locations come from NEA's hawker centre list, checked against OneMap.`
     + (OFF_MAP.length ? ` Not on the map yet: ${OFF_MAP.map(d=>esc(d.name)).join(', ')}.` : '');
 }
