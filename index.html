@@ -7,6 +7,21 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <title>Makan or Meh? Zumi's Singapore Hawker Centre Ratings</title>
+<!-- link previews (Discord, X, WhatsApp, iMessage): title, line and cover image shown when the link is pasted -->
+<meta name="description" content="Zumi is visiting all 123 of Singapore's hawker centres on stream, and grading each one. Every visit, score and plate so far.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Makan or Meh?">
+<meta property="og:title" content="Makan or Meh? Zumi's Singapore Hawker Centre Ratings">
+<meta property="og:description" content="Zumi is visiting all 123 of Singapore's hawker centres on stream, and grading each one. Every visit, score and plate so far.">
+<meta property="og:url" content="https://cnabarrier.github.io/hawker-tracker/">
+<meta property="og:image" content="https://cnabarrier.github.io/hawker-tracker/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Makan or Meh? Zumi's Singapore hawker centre ratings, over a photo of Amoy Street Food Centre">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Makan or Meh? Zumi's Singapore Hawker Centre Ratings">
+<meta name="twitter:description" content="Zumi is visiting all 123 of Singapore's hawker centres on stream, and grading each one. Every visit, score and plate so far.">
+<meta name="twitter:image" content="https://cnabarrier.github.io/hawker-tracker/assets/og-cover.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍜%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5775,7 +5790,17 @@ setTab((location.hash||'').slice(1) || 'welcome', 'load');
 function ago(iso){ if(!iso) return ''; const m=Math.round((Date.now()-Date.parse(iso))/60000);
   if(m<2) return 'just now'; if(m<60) return m+' min ago'; const h=Math.round(m/60); if(h<48) return h+' h ago'; return Math.round(h/24)+' days ago'; }
 const fresh=document.getElementById('fresh');
-function paintFresh(){ fresh.className = META.live?'':'snap'; fresh.innerHTML = META.live ? `<i></i>Live from her sheet${META.updated?', updated '+ago(META.updated):''}` : `<i></i>Couldn't reach her sheet just now${META.updated?', showing ratings from '+fmtDs(META.updated.slice(0,10)):''}`; }
+// the pill says two things that are both true: her newest visit (same pick as the welcome page's receipt),
+// and when this page last looked for new ratings (on load, then every 3 minutes). "updated N days ago" read as if the site had stopped.
+let LAST_CHECK = META.live ? new Date().toISOString() : '';
+function paintFresh(){
+  fresh.className = META.live?'':'snap';
+  if(!META.live){ fresh.removeAttribute('title'); fresh.innerHTML = `<i></i>Couldn't reach her sheet just now${META.updated?', showing ratings from '+fmtDs(META.updated.slice(0,10)):''}`; return; }
+  const latest = [...R].sort((a,b)=>(b.d||'').localeCompare(a.d||'') || a.n-b.n).find(d=>d.d);
+  const sameDay = latest ? R.filter(d=>d.d===latest.d).length - 1 : 0;
+  fresh.title = 'This page checks her sheet\'s published ratings for anything new every 3 minutes.';
+  fresh.innerHTML = `<i></i>${latest ? `Latest visit: ${esc(latest.sh)}${sameDay?` +${sameDay}`:''}, ${fmtDs(latest.d)}` : 'No visits rated yet'}<span class="fresh-chk">·&nbsp;checked ${ago(LAST_CHECK)}</span>`;
+}
 paintFresh(); setInterval(paintFresh, 60000);
 document.getElementById('totalN').textContent = TOTAL;
 // the badge either confirms a live update (tap to dismiss) or, for new dishes, offers a reload
@@ -5809,7 +5834,8 @@ function liveApply(j){
   newData.classList.add('on'); clearTimeout(newDataTimer); newDataTimer = setTimeout(()=>newData.classList.remove('on'), 10000);
 }
 async function liveCheck(){ try{ const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json();
-  if(j && j.updated && j.updated!==META.updated && Array.isArray(j.centres) && j.centres.length && j.centres.every(okRow)) liveApply(j); }catch(e){} }
+  if(j && j.updated && Array.isArray(j.centres) && j.centres.length && j.centres.every(okRow)){ LAST_CHECK = new Date().toISOString();
+    if(j.updated!==META.updated) liveApply(j); else paintFresh(); } }catch(e){} }
 if(META.live) setInterval(liveCheck, 3*60000);
 // Masked's dish list is checked the same way; new ratings take the button's wording if both arrive
 if(FOODJ) setInterval(async()=>{ try{ const r=await fetch('food.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json();
