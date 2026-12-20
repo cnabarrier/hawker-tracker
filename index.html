@@ -4254,7 +4254,7 @@ function renderBattle(){
   let place=0, early=false;
   document.getElementById('battle').innerHTML = rows.map(x=>{
     // regions with 1 or 2 rated centres sit under an "Early days" label with their average so far, and join the ranking at TURF_MIN
-    const head = status(x)==='warm' && !early ? (early=true, `<div class="bgroup">Early days<small>Fewer than ${TURF_MIN} centres rated, so not ranked yet</small></div>`) : '';
+    const head = status(x)==='warm' && !early ? (early=true, `<div class="bgroup">Early days<small>Joins the ranking at ${TURF_MIN} rated centres</small></div>`) : '';
     const tiers = TIERS.map(([t])=>[t, x.rated.filter(d=>d.rk===t).length]).filter(([,n])=>n);
     const ranked = status(x)==='contender';
     if(ranked) place++;
