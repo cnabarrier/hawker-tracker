@@ -4256,9 +4256,9 @@ function renderBattle(){
     if(ranked) place++;
     const on=mapState.regions.has(x.r);
     return `<div class="brow${on?' on':''}" data-bregion="${esc(x.r)}" role="button" tabindex="0" aria-pressed="${on}" style="--rc:${REGION_COLOR[x.r]}">
-      <span class="bpl">${ranked?place:'–'}</span>
+      <span class="bpl"${ranked?'':' aria-hidden="true"'}>${ranked?place:''}</span>
       <div class="bmain"><b><i class="rdot" aria-hidden="true"></i>${esc(x.r)}</b>
-        <small>${x.rated.length} of ${x.all.length} rated${status(x)==='warm'?` · needs ${TURF_MIN} to be ranked`:''}${x.best.length?` · ${x.best.length>1?'joint best':'best'}: ${x.best.map(d=>`<button type="button" data-n="${d.n}">${esc(d.sh)}</button>`).join(' &amp; ')}&nbsp;<span class="nowrap">${f1(x.best[0].t)}</span>`:''}</small>
+        <small>${status(x)==='warm' ? `Not ranked yet · ${x.rated.length} of ${TURF_MIN} centres` : `${x.rated.length} of ${x.all.length} rated`}${x.best.length?` · ${x.best.length>1?'joint best':'best'}: ${x.best.map(d=>`<button type="button" data-n="${d.n}">${esc(d.sh)}</button>`).join(' &amp; ')}&nbsp;<span class="nowrap">${f1(x.best[0].t)}</span>`:''}</small>
         <div class="bbar">${tiers.map(([t,n])=>`<i style="flex:${n};background:${TV(t)}" title="${n} ${t}"></i>`).join('')}${x.all.length-x.rated.length?`<i class="left" style="flex:${x.all.length-x.rated.length}"></i>`:''}</div>
       </div>
       <span class="bavg">${x.avg!=null?`${f1(x.avg)}<small>/50 avg</small>`:'<small>No ratings yet</small>'}</span>
