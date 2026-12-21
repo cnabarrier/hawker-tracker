@@ -1834,6 +1834,10 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-curl .pp-page{border-radius:0;scroll-snap-align:none}
 .pp-curl .stf__item:nth-child(odd) .pp-page,.pp-curl .pp-page:first-child{border-radius:12px 0 0 12px}
 .pp-book{perspective:1800px}
+/* the binding: each page darkens towards the spine and carries a fine fold line, so it stays right while a page curls */
+@media (min-width:900px){.pp-curl .pp-page.--left::after,.pp-curl .pp-page.--right::after{content:"";position:absolute;top:0;bottom:0;width:34px;pointer-events:none;z-index:2}
+.pp-curl .pp-page.--left::after{right:0;background:linear-gradient(90deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset -1px 0 rgba(45,25,10,.3)}
+.pp-curl .pp-page.--right::after{left:0;background:linear-gradient(270deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset 1px 0 rgba(45,25,10,.3)}}
 @media (hover:hover) and (pointer:fine){.pp-pages{cursor:grab}}
 .pp-pages.pp-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .pp-pages.pp-drag .pp-st{pointer-events:none}
