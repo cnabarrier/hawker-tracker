@@ -1833,7 +1833,9 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-curl{margin:0 auto;outline-offset:4px}
 .pp-curl .pp-page{border-radius:0;scroll-snap-align:none}
 .pp-curl .stf__item:nth-child(odd) .pp-page,.pp-curl .pp-page:first-child{border-radius:12px 0 0 12px}
-.pp-book{perspective:1800px}
+.pp-book{perspective:1800px;overflow-anchor:none}
+/* on a phone the turning page swings out past the book's edge; keep it inside, so the page's size never changes mid-turn */
+@media (max-width:899px){.pp-book{overflow:clip}}
 /* the binding: each page darkens towards the spine and carries a fine fold line, so it stays right while a page curls */
 @media (min-width:900px){.pp-curl .pp-page:not(.pp-cv).--left::after,.pp-curl .pp-page:not(.pp-cv).--right::after{content:"";position:absolute;top:0;bottom:0;width:34px;pointer-events:none;z-index:2}
 .pp-curl .pp-page:not(.pp-cv).--left::after{right:0;background:linear-gradient(90deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset -1px 0 rgba(45,25,10,.3)}
@@ -5906,6 +5908,14 @@ setTab((location.hash||'').slice(1) || 'welcome', 'load');
 var PP_BOOK = null, PP_AT = 0, PP_LOAD = null, PP_DESK = null;   // var, not let: the first tab can render before this line runs
 function ppLoad(){ return PP_LOAD || (PP_LOAD = new Promise((ok, no) => { const s = document.createElement('script');
   s.src = 'assets/vendor/page-flip.browser.js'; s.onload = ok; s.onerror = no; document.head.append(s); })); }
+// Back / Next keep the page where it is: on Android the turning page can briefly change the page's height, and the browser then
+// scrolled the reader away from the book. Until the turn ends, the scroll is put back, unless the reader scrolls themselves.
+var PP_HOLD = null;
+function ppKeep(){ if(!PP_HOLD) return; if(Math.abs(scrollY - PP_HOLD.y) > 1) scrollTo({top:PP_HOLD.y, behavior:'instant'});
+  if(performance.now() < PP_HOLD.until) requestAnimationFrame(ppKeep); else PP_HOLD = null; }
+function ppHold(){ const on = !PP_HOLD; PP_HOLD = {y:scrollY, until:performance.now() + 1100}; if(on) requestAnimationFrame(ppKeep); }
+['touchmove','wheel'].forEach(t => addEventListener(t, () => { PP_HOLD = null; }, {passive:true}));
+addEventListener('keydown', e => { if(PP_HOLD && !e.target.closest?.('.pp-curl')) PP_HOLD = null; });
 addEventListener('resize', () => { const d = matchMedia('(min-width:900px)').matches;
   if(PP_BOOK && d !== PP_DESK && document.body.dataset.tab==='passport') renderPassport(); });
 function renderPassport(){
@@ -6047,13 +6057,18 @@ function renderPassport(){
     if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; return; }
     if(e.target.closest('.pp-cv-front')){ e.stopPropagation(); turnTo(1); return; }   // a tap anywhere on the cover opens it
     if(b){ e.stopPropagation(); openCard(+b.dataset.ppn, b); } }, true);
-  // flipNext/flipPrev go through the guarded flip below, so a tap that started on a stamp or the cover must not block them
-  const turnTo = d => { onStamp = false; d > 0 ? pf.flipNext('bottom') : pf.flipPrev('bottom'); };
+  // flipNext/flipPrev go through the guarded flip below, so a tap that started on a stamp or the cover must not block them.
+  // Back / Next keep the page where it is: on Android the turning page can briefly change the page's height, and the browser
+  // then scrolled the reader away from the book. Until the turn ends, put the scroll back unless the reader scrolls themselves.
+  const turnTo = d => { onStamp = false; ppHold(); d > 0 ? pf.flipNext('bottom') : pf.flipPrev('bottom'); };
   back.onclick = () => turnTo(-1); next.onclick = () => turnTo(1);
   root.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); turnTo(e.key==='ArrowRight' ? 1 : -1); } };
   pf.loadFromHTML(root.querySelectorAll('.pp-page'));
   const fc = pf.flipController;   // exists only once the pages are loaded
-  if(fc && fc.flip){ const flip0 = fc.flip.bind(fc); fc.flip = pos => { if(!onStamp) flip0(pos); }; }
+  if(fc && fc.flip){ const flip0 = fc.flip.bind(fc); fc.flip = pos => { if(!onStamp) flip0(pos); };
+    // the library's own Back aims 10px from the screen's left edge. On a phone (one page at a time) that point is on the page
+    // itself, not on the hidden left page's corner, so it was ignored and Back did nothing; aim at the left page's corner instead
+    const rd = fc.render; if(rd) fc.flipPrev = c => { const r = rd.getRect(); fc.flip({x: r.left + 10, y: c==='top' ? 1 : r.height - 2}); }; }
   paint();
 }
 
