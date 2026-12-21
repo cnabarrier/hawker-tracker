@@ -1827,7 +1827,7 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-prog .pp-of{font-weight:600;margin-left:6px}
 .pp-bar{height:12px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
 .pp-bar i{display:block;height:100%;border-radius:99px;background:var(--red)}
-.pp-book{--pp-paper:var(--paper);position:relative;margin-top:16px;padding:14px;border-radius:22px;background:var(--red2);box-shadow:0 24px 44px -28px rgba(0,0,0,.55)}
+.pp-book{--pp-paper:color-mix(in srgb,var(--paper) 90%,var(--kaya));position:relative;margin-top:16px;padding:14px;border-radius:22px;background:var(--red2);box-shadow:0 24px 44px -28px rgba(0,0,0,.55)}
 .pp-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;outline-offset:4px}
 .pp-pages::-webkit-scrollbar{display:none}
 @media (min-width:900px){.pp-pages{grid-auto-columns:calc(50% - 7px)}}
@@ -1846,8 +1846,8 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:rotate(0deg) scale(1.04)
 .pp-st .sc{font-family:var(--fb);font-weight:700;font-size:5.4cqw;letter-spacing:.03em}
 .pp-st .dt{font-weight:800;font-size:6.6cqw;letter-spacing:.05em}
 /* worn rubber-stamp ink */
-.pp-st.ink{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pp-st.ink{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* each grade has its own stamp shape */
 .pp-st.g-S,.pp-st.g-A{border:2.6cqw double var(--tc);border-radius:50%}
 .pp-st.g-B{border:2.6cqw double var(--tc);border-radius:9cqw;aspect-ratio:1.18/1;width:94%}
