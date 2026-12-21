@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passport cover mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C8232C;--red2:#A21A22;--kaya:#F2B01E;--ink:#0F2E29;--muted:#57706A;--bg:#E3EDE8;--fd:'Big Shoulders Display',sans-serif;--fb:'Instrument Sans',sans-serif;--pp:#FEF4DD}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);background-image:linear-gradient(rgba(15,46,41,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(15,46,41,.045) 1px,transparent 1px);background-size:24px 24px;font-family:var(--fb);color:var(--ink);display:grid;place-items:center}
+.wrap{width:min(420px,90vw)}
+.cap{text-align:center;font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:var(--muted);margin:14px 0 0}
+.book{aspect-ratio:5/7.2;border-radius:6px 22px 22px 6px;position:relative;overflow:hidden}
+/* cover */
+.cover{background:
+ radial-gradient(120% 80% at 70% 10%,rgba(255,255,255,.10),transparent 60%),
+ repeating-radial-gradient(circle at 30% 40%,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),
+ linear-gradient(160deg,#C02029,#9E1820 60%,#86141B);
+ box-shadow:0 30px 50px -26px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.2);
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:44px 28px 34px 40px;text-align:center}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.08) 70%,rgba(255,255,255,.06));}
+.cover::after{content:"";position:absolute;inset:14px 14px 14px 30px;border:1.5px solid rgba(242,176,30,.55);border-radius:4px 14px 14px 4px;pointer-events:none}
+.gold{background:linear-gradient(180deg,#FFE08A,#F2B01E 45%,#C98A0C 80%,#F6C445);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.t1{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:56px;line-height:.86;letter-spacing:.02em;margin:0}
+.t1 small{display:block;font-size:22px;letter-spacing:.3em;margin:6px 0}
+.emb{width:150px;height:150px}
+.t2{font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.32em;font-size:24px;margin:0}
+.t3{font-family:var(--fd);font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:12px;margin:10px 0 0;color:rgba(242,176,30,.8)}
+/* holder page */
+.holder{background:var(--pp);box-shadow:0 30px 50px -26px rgba(0,0,0,.45),inset 0 0 0 1px rgba(60,35,20,.12);padding:22px 22px 24px 30px;display:flex;flex-direction:column;
+ background-image:repeating-radial-gradient(circle at 80% 70%,rgba(200,35,44,.05) 0 1px,transparent 1px 14px)}
+.holder::before{content:"";position:absolute;left:0;top:0;bottom:0;width:26px;background:linear-gradient(90deg,rgba(45,25,10,.18),transparent);box-shadow:inset 1px 0 rgba(45,25,10,.25)}
+.hd{display:flex;justify-content:space-between;font-family:var(--fd);font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:.04em;color:#37514B;border-bottom:1px solid rgba(15,46,41,.2);padding-bottom:8px}
+.ttl{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:34px;line-height:.95;margin:18px 0 4px;color:var(--red2)}
+.sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.idrow{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:start}
+.badge{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(160deg,var(--red),var(--red2));display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(242,176,30,.6)}
+.badge svg{width:84px;height:84px}
+dl{margin:0;display:grid;gap:10px}
+dt{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+dd{margin:2px 0 0;font-family:var(--fd);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1}
+dd em{font-style:normal;color:var(--red)}
+.bar{height:8px;border-radius:99px;background:rgba(15,46,41,.12);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:19.5%;background:var(--red)}
+.grades{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g{border:1.5px dashed rgba(15,46,41,.25);border-radius:10px;padding:8px 6px;text-align:center}
+.g b{display:block;font-family:var(--fd);font-weight:900;font-size:26px;line-height:1}
+.g span{font-size:11px;color:var(--muted)}
+.ga b{color:#1B7A63}.gb b{color:#3A7FB8}.gc b{color:#D99A0B}
+.sig{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:18px}
+.sig p{margin:0;font-size:11px;color:var(--muted)}
+.sig .ln{flex:1;border-bottom:1px solid rgba(15,46,41,.3);height:26px;position:relative}
+.sig .ln span{position:absolute;bottom:3px;left:6px;font-family:var(--fd);font-weight:800;font-size:20px;color:var(--red2);transform:rotate(-4deg)}
+.stampy{position:absolute;right:20px;top:190px;transform:rotate(-12deg);border:3px solid rgba(200,35,44,.65);color:rgba(200,35,44,.75);border-radius:8px;padding:4px 10px;font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:16px;letter-spacing:.08em;mix-blend-mode:multiply}
+section{display:none}section:target,body:not(:has(:target)) #cover{display:block}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#F2B01E"/><stop offset="1" stop-color="#C98A0C"/></linearGradient>
+<symbol id="bowl" viewBox="0 0 120 120"><g fill="none" stroke="url(#gg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="60" cy="60" r="56" stroke-width="2.5"/><circle cx="60" cy="60" r="50" stroke-width="1.2" stroke-dasharray="2 4"/>
+<path d="M46 34c-4 5 4 8 0 14M60 30c-4 5 4 8 0 14M74 34c-4 5 4 8 0 14" stroke-width="3"/>
+<path d="M78 22L98 58M86 20L102 54" stroke-width="3.2"/>
+<path d="M24 62h72c0 18-15 30-36 30S24 80 24 62z" fill="url(#gg)" fill-opacity=".18"/>
+<path d="M44 92h32l-3 8H47z"/>
+<path d="M32 70c8 4 18 6 28 6s20-2 28-6" stroke-width="2"/></g></symbol></defs></svg>
+
+<section id="cover"><div class="wrap">
+<div class="book cover">
+ <h1 class="t1 gold">Makan<small>· or ·</small>Meh?</h1>
+ <svg class="emb" aria-hidden="true"><use href="#bowl"/></svg>
+ <div><p class="t2 gold">Hawker passport</p><p class="t3">123 hawker centres · one quest</p></div>
+</div>
+<p class="cap">Front cover (closed)</p></div></section>
+
+<section id="holder"><div class="wrap">
+<div class="book holder">
+ <div class="hd"><span>Hawker passport</span><span>Holder page</span></div>
+ <p class="ttl">This passport<br>belongs to</p>
+ <p class="sub">Valid at every hawker centre in Singapore.</p>
+ <div class="idrow">
+  <div class="badge"><svg aria-hidden="true"><use href="#bowl"/></svg></div>
+  <dl>
+   <div><dt>Holder</dt><dd>Zumi</dd></div>
+   <div><dt>Stamps</dt><dd><em>24</em> of 123</dd><div class="bar"><i></i></div></div>
+   <div><dt>Issued</dt><dd>2026</dd></div>
+  </dl>
+ </div>
+ <div class="grades">
+  <div class="g ga"><b>A</b><span>Must makan</span></div>
+  <div class="g gb"><b>B</b><span>Good makan</span></div>
+  <div class="g gc"><b>C</b><span>Can lah</span></div>
+ </div>
+ <div class="stampy">Quest on!</div>
+ <div class="sig"><p>Holder's<br>signature</p><div class="ln"></div></div>
+</div>
+<p class="cap">Inside cover (holder page)</p></div></section>
+</body></html>
