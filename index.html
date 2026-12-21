@@ -1834,14 +1834,12 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 @media (hover:hover) and (pointer:fine){.pp-pages{cursor:grab}}
 .pp-pages.pp-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .pp-pages.pp-drag .pp-st{pointer-events:none}
-.pp-out-n{animation:ppOutN .19s ease-in forwards;transform-origin:0 50%}
-.pp-in-n{animation:ppInN .26s ease-out;transform-origin:100% 50%}
-.pp-out-p{animation:ppOutP .19s ease-in forwards;transform-origin:100% 50%}
-.pp-in-p{animation:ppInP .26s ease-out;transform-origin:0 50%}
-@keyframes ppOutN{to{transform:rotateY(-28deg) translateX(-4%);filter:brightness(.82);opacity:.35}}
-@keyframes ppInN{from{transform:rotateY(22deg) translateX(4%);filter:brightness(.85);opacity:.4}}
-@keyframes ppOutP{to{transform:rotateY(28deg) translateX(4%);filter:brightness(.82);opacity:.35}}
-@keyframes ppInP{from{transform:rotateY(-22deg) translateX(-4%);filter:brightness(.85);opacity:.4}}
+.pp-turn{position:absolute;inset:0;pointer-events:none;z-index:3}
+.pp-turn .pp-still,.pp-leaf{position:absolute}
+.pp-leaf{transform-style:preserve-3d}
+.pp-face{margin:0}
+.pp-leaf .pp-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+.pp-leaf .pp-rev{transform:rotateY(180deg)}
 @media (min-width:900px){.pp-pages{grid-auto-columns:calc(50% - 7px)}}
 .pp-page{scroll-snap-align:start;background:var(--pp-paper);border-radius:12px;padding:16px 14px 18px;position:relative;overflow:hidden;
   background-image:repeating-radial-gradient(ellipse at 50% 55%,transparent 0 22px,var(--line) 23px,transparent 24px)}
@@ -5896,16 +5894,33 @@ function renderPassport(){
     at.textContent = a===b ? `Page ${a+1} of ${n}` : `Pages ${a+1}–${b+1} of ${n}`;
     host.querySelector('[data-pp="-1"]').disabled = box.scrollLeft < 4;
     host.querySelector('[data-pp="1"]').disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4; };
-  // Back / Next turn the page: the open page(s) swing away on their spine and the next ones swing in (plain slide with reduced motion)
+  // Back / Next turn a real page: on the two-page spread the right page lifts on the spine and lands on the left (Back does the
+  // reverse); on a phone the single page peels away to the left. Copies of the pages do the flipping on top; the pages underneath
+  // jump to the new spread, so stamps, taps and the page count stay the plain scroll they always were. Reduced motion: no flip.
   let turning = false;
   const turn = dir => {
     const w = box.clientWidth, to = Math.max(0, Math.min(box.scrollWidth - w, box.scrollLeft + dir*w));
     if(turning || Math.abs(to - box.scrollLeft) < 4) return;
-    if(smooth()==='auto'){ box.scrollTo({left:to, behavior:'auto'}); return; }
-    turning = true; const o = dir>0 ? 'n' : 'p';
-    box.classList.add('pp-out-'+o);
-    setTimeout(()=>{ box.classList.remove('pp-out-'+o); box.scrollTo({left:to, behavior:'auto'}); box.classList.add('pp-in-'+o);
-      setTimeout(()=>{ box.classList.remove('pp-in-'+o); turning = false; }, 260); }, 190);
+    const go = () => box.scrollTo({left:to, behavior:'auto'});
+    const P = per(), pg = box.querySelectorAll('.pp-page'), col = pg.length > 1 ? pg[1].offsetLeft - pg[0].offsetLeft : w;
+    const i = Math.round(box.scrollLeft / col), book = box.closest('.pp-book');
+    const plan = P === 2 ? (dir > 0 ? {flip:pg[i+1], back:pg[i+2], keep:pg[i], o:'0 50%', deg:-180}
+                                    : {flip:pg[i], back:pg[i-1], keep:pg[i+1], o:'100% 50%', deg:180})
+                         : (dir > 0 ? {flip:pg[i], o:'0 50%', deg:-180} : {flip:pg[i-1], over:pg[i], o:'0 50%', deg:0, from:-180});
+    if(smooth()==='auto' || !book || !plan.flip || (P === 2 && !plan.back) || !book.animate) return go();
+    turning = true;
+    const br = book.getBoundingClientRect(), place = (el, at) => { const r = at.getBoundingClientRect();
+      Object.assign(el.style, {left:(r.left-br.left)+'px', top:(r.top-br.top)+'px', width:r.width+'px', height:r.height+'px'}); return el; };
+    const copy = el => { const c = el.cloneNode(true); c.removeAttribute('id'); c.classList.add('pp-face'); return c; };
+    const layer = document.createElement('div'); layer.className = 'pp-turn'; layer.setAttribute('aria-hidden','true'); layer.inert = true;
+    if(plan.keep) { const k = copy(plan.keep); k.classList.add('pp-still'); layer.append(place(k, plan.keep)); }
+    const leaf = place(document.createElement('div'), plan.over || plan.flip); leaf.className = 'pp-leaf'; leaf.style.transformOrigin = plan.o;
+    leaf.append(copy(plan.flip)); if(plan.back){ const bk = copy(plan.back); bk.classList.add('pp-rev'); leaf.append(bk); }
+    layer.append(leaf); book.append(layer);
+    if(!plan.over) go();   // forward (and Back on the spread): the new pages wait underneath while the leaf turns over them
+    const from = plan.from || 0;
+    leaf.animate([{transform:`rotateY(${from}deg)`}, {transform:`rotateY(${(from+plan.deg)/2}deg) translateZ(30px)`, offset:.5}, {transform:`rotateY(${plan.deg}deg)`}],
+      {duration:620, easing:'cubic-bezier(.45,.05,.35,1)'}).finished.then(()=>{ if(plan.over) go(); layer.remove(); turning = false; });
   };
   host.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>turn(+b.dataset.pp));
   box.addEventListener('scroll', ()=>requestAnimationFrame(where), {passive:true});
