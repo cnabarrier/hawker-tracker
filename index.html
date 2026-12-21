@@ -1817,6 +1817,51 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 @media (max-height:500px){.tbl-wrap{max-height:none;overflow-y:visible;overflow-x:auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.board{position:static}}
+
+/* ---------- Hawker passport: one stamp per rated centre, in visit order; faint rings for the rest ---------- */
+.pp-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.pp-head h2{margin:0}
+.pp-head p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.pp-prog{min-width:min(100%,320px);flex:1 1 280px;max-width:460px}
+.pp-prog .pp-n{font-family:var(--fd);font-weight:900;font-size:44px;line-height:1;color:var(--red)}
+.pp-prog .pp-of{font-weight:600;margin-left:6px}
+.pp-bar{height:12px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}
+.pp-bar i{display:block;height:100%;border-radius:99px;background:var(--red)}
+.pp-book{--pp-paper:var(--paper);position:relative;margin-top:16px;padding:14px;border-radius:22px;background:var(--red2);box-shadow:0 24px 44px -28px rgba(0,0,0,.55)}
+.pp-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;outline-offset:4px}
+.pp-pages::-webkit-scrollbar{display:none}
+@media (min-width:900px){.pp-pages{grid-auto-columns:calc(50% - 7px)}}
+.pp-page{scroll-snap-align:start;background:var(--pp-paper);border-radius:12px;padding:16px 14px 18px;position:relative;overflow:hidden;
+  background-image:repeating-radial-gradient(ellipse at 50% 55%,transparent 0 22px,var(--line) 23px,transparent 24px)}
+.pp-page::before{content:"";position:absolute;inset:0;background:var(--pp-paper);opacity:.78;pointer-events:none}
+.pp-ph{position:relative;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-size:15px;border-bottom:1px solid var(--line2);padding-bottom:8px}
+.pp-grid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:10px}
+.pp-cell{container-type:inline-size;display:grid;place-items:center;aspect-ratio:1/1}
+.pp-st{--tc:var(--muted);position:relative;width:86%;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;
+  padding:0;background:transparent;border:0;color:var(--tc);font-family:var(--fd);text-transform:uppercase;line-height:1;text-align:center;
+  transform:rotate(var(--rot,0deg));cursor:pointer;transition:transform .15s}
+button.pp-st:hover,button.pp-st:focus-visible{transform:rotate(0deg) scale(1.04)}
+.pp-st .nm{font-weight:800;font-size:8.6cqw;letter-spacing:.02em;max-width:82%}
+.pp-st .gr{font-weight:900;font-size:30cqw;line-height:.86}
+.pp-st .sc{font-family:var(--fb);font-weight:700;font-size:5.4cqw;letter-spacing:.03em}
+.pp-st .dt{font-weight:800;font-size:6.6cqw;letter-spacing:.05em}
+/* worn rubber-stamp ink */
+.pp-st.ink{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* each grade has its own stamp shape */
+.pp-st.g-S,.pp-st.g-A{border:2.6cqw double var(--tc);border-radius:50%}
+.pp-st.g-B{border:2.6cqw double var(--tc);border-radius:9cqw;aspect-ratio:1.18/1;width:94%}
+.pp-st.g-C::before,.pp-st.g-C::after{content:"";position:absolute;inset:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);z-index:-1}
+.pp-st.g-C::before{background:var(--tc)}
+.pp-st.g-C::after{inset:2.4cqw;background:var(--pp-paper)}
+.pp-st.g-D,.pp-st.g-F{border:2cqw dashed var(--tc);border-radius:3cqw;aspect-ratio:1.12/1;width:92%}
+.pp-st.empty{border:1.4cqw dashed var(--line2);border-radius:50%;color:var(--muted);opacity:.7;cursor:default;width:80%}
+.pp-st.empty .nm{font-size:7.6cqw;max-width:78%}
+.pp-st.empty .sc{font-size:5cqw;font-weight:600;text-transform:none}
+.pp-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;color:var(--onred);font-weight:600}
+.pp-nav button{border:0;border-radius:99px;padding:8px 16px;background:var(--paper);color:var(--ink);font:700 15px var(--fb);cursor:pointer}
+.pp-nav button:disabled{opacity:.45;cursor:default}
+.pp-foot{margin:10px 2px 0;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body data-tab="dashboard">
@@ -1853,6 +1898,7 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="welcome" aria-selected="false">🏠 Home</button>
     <button class="tab" role="tab" data-tab="dashboard" aria-selected="true">🍜 Dashboard</button>
+    <button class="tab" role="tab" data-tab="passport" aria-selected="false">🛂 Passport</button>
     <button class="tab" role="tab" data-tab="sheet" aria-selected="false">📋 Full list</button>
     <button class="tab" role="tab" data-tab="map" aria-selected="false">🗺️ Map<span class="tab-more"> &amp; regions</span></button>
     <button class="tab" role="tab" data-tab="food" aria-selected="false">🍽️ Dishes<span class="tab-more"> she ate</span><span class="tab-new"><span class="hs-sr">, with </span>📸 Photos</span></button>
@@ -1968,6 +2014,8 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
   </section>
 
   <!-- SHEET -->
+  <section class="view" id="v-passport" aria-label="Hawker passport"><div id="pp"></div></section>
+
   <section class="view" id="v-sheet">
     <div class="sheet-tools">
       <input class="search" id="q" type="search" placeholder="Search centre, area, address or notes" aria-label="Search">
@@ -2251,7 +2299,7 @@ function setTab(t, from){
   const deep = /^photos\/([\w-]{11})(?:\/(\d+))?$/.exec(t);
   const photos = t==='photos' || !!deep; if(photos) t='food';
   if(deep) setTimeout(()=>photoLink(deep[1], deep[2]===undefined ? null : +deep[2]), 60);
-  if(!['welcome','dashboard','sheet','map','food','slides'].includes(t)) t='dashboard';
+  if(!['welcome','dashboard','passport','sheet','map','food','slides'].includes(t)) t='dashboard';
   // a video playing on the tab being left stops (it would otherwise keep talking in the background)
   if(typeof stopListVideos==='function' && document.body.dataset.tab && document.body.dataset.tab!==t) stopListVideos();
   if(photos && typeof setFoodView==='function') setFoodView('photos');
@@ -2262,6 +2310,7 @@ function setTab(t, from){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===t));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+t));
   if(t==='slides') renderDeck(t);
+  if(t==='passport') renderPassport();
   if(t==='map') mapShown();
   const h = '#'+(t==='food' && foodState.view==='photos' ? 'photos' : t);
   const back = from==='nav' && history.state && typeof history.state.y==='number' ? history.state.y : 0;
@@ -5786,6 +5835,52 @@ renderWelcome();
 // the bare link always opens the welcome page; any #link opens where it points
 setTab((location.hash||'').slice(1) || 'welcome', 'load');
 
+/* ---------- Hawker passport ---------- */
+// One stamp per centre she has rated, in the order she visited (her sheet's visit dates), then a faint ring for each centre
+// still to visit. Everything comes from her sheet, so a new rating adds its stamp by itself. Tap a stamp for her scorecard.
+// (a function declaration, not a const, because a #passport link renders it while the page is still loading)
+function renderPassport(){
+  const host = document.getElementById('pp'); if(!host) return;
+  const PP_PER = 6;
+  const rated = [...R].sort((a,b)=>(a.d||'9').localeCompare(b.d||'9') || a.n-b.n);
+  const rest = DATA.filter(d=>!d.s).sort((a,b)=>(a.closed-b.closed) || a.n-b.n);
+  const all = [...rated, ...rest], pages = [];
+  for(let i=0;i<all.length;i+=PP_PER) pages.push(all.slice(i,i+PP_PER));
+  const rot = n => ((n*37)%13 - 6) * 1.1;   // a steady tilt per centre, so stamps look hand-pressed but don't jump on refresh
+  const cell = d => d.s
+    ? `<div class="pp-cell"><button type="button" class="pp-st ink g-${d.rk}" data-ppn="${d.n}" style="--tc:${TV(d.rk)};--rot:${rot(d.n)}deg"
+        aria-label="${esc(d.name)}: ${f1(d.t)} out of 50, ${d.rk}, ${TIER_WORD[d.rk]}, visited ${fmtD(d.d)}. Open her scorecard">
+        <span class="nm">${esc(d.sh)}</span><span class="gr">${d.rk}</span><span class="sc">${f1(d.t)}/50 · ${TIER_WORD[d.rk]}</span><span class="dt">${d.d ? fmtD(d.d) : ''}</span></button></div>`
+    : `<div class="pp-cell"><div class="pp-st empty" style="--rot:${rot(d.n)/2}deg"><span class="nm">${esc(d.sh)}</span><span class="sc">${d.closed ? 'Closed for now' : 'Still to visit'}</span></div></div>`;
+  const pct = TOTAL ? R.length/TOTAL*100 : 0;
+  host.innerHTML = `
+    <div class="panel pp-head">
+      <div><h2>Hawker passport</h2><p>A stamp for every hawker centre Zumi has rated, in the order she visited. Tap a stamp for her scorecard; the faint rings are still to come.</p></div>
+      <div class="pp-prog" role="img" aria-label="${R.length} of ${TOTAL} hawker centres stamped"><span class="pp-n">${R.length}</span><span class="pp-of">of ${TOTAL} hawker centres stamped</span>
+        <div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+    </div>
+    <div class="pp-book">
+      <div class="pp-pages" id="ppPages" tabindex="0" aria-label="Passport pages">
+        ${pages.map((p,k)=>`<section class="pp-page" aria-label="Page ${k+1} of ${pages.length}"><div class="pp-ph"><span>Hawker passport</span><span>Page ${k+1}</span></div>
+          <div class="pp-grid">${p.map(cell).join('')}</div></section>`).join('')}
+      </div>
+      <div class="pp-nav"><button type="button" data-pp="-1" aria-label="Previous page">‹ Back</button><span id="ppAt" aria-live="polite"></span><button type="button" data-pp="1" aria-label="Next page">Next ›</button></div>
+    </div>
+    <p class="pp-foot">Scores, grades and visit dates come from Zumi's own sheet. Centres she hasn't visited yet are in her sheet's order.</p>`;
+  const box = document.getElementById('ppPages'), at = document.getElementById('ppAt');
+  const per = () => matchMedia('(min-width:900px)').matches ? 2 : 1;
+  const where = () => { const w = box.clientWidth || 1, k = Math.round(box.scrollLeft / w * per()), n = pages.length;
+    const a = Math.min(k, n-1), b = Math.min(a + per() - 1, n-1);
+    at.textContent = a===b ? `Page ${a+1} of ${n}` : `Pages ${a+1}–${b+1} of ${n}`;
+    host.querySelector('[data-pp="-1"]').disabled = box.scrollLeft < 4;
+    host.querySelector('[data-pp="1"]').disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4; };
+  host.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>box.scrollBy({left:+b.dataset.pp*box.clientWidth, behavior:smooth()}));
+  box.addEventListener('scroll', ()=>requestAnimationFrame(where), {passive:true});
+  box.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); box.scrollBy({left:(e.key==='ArrowRight'?1:-1)*box.clientWidth, behavior:smooth()}); } };
+  host.querySelectorAll('[data-ppn]').forEach(b=>b.onclick=()=>openCard(+b.dataset.ppn, b));
+  where();
+}
+
 /* ---------- freshness + update polling ---------- */
 function ago(iso){ if(!iso) return ''; const m=Math.round((Date.now()-Date.parse(iso))/60000);
   if(m<2) return 'just now'; if(m<60) return m+' min ago'; const h=Math.round(m/60); if(h<48) return h+' h ago'; return Math.round(h/24)+' days ago'; }
@@ -5825,7 +5920,7 @@ function liveApply(j){
   [renderIntro, renderHero, renderChips, renderLB, renderFinder, renderReport, renderTrail, renderTiers, renderSupers, renderRevisit, renderTurf,
    renderSheetHead, renderSheetChips, renderSheet, renderLatest, renderFoodKpis, renderFoodChips, renderFood, renderMapIntro,
    ()=>select(BY[state.sel] && BY[state.sel].s ? state.sel : TOP.n), ()=>renderWelcome(true),
-   ()=>{ if(MAP) buildPins(); paintMap(false); }, ()=>{ if(tab==='slides') renderDeck(tab); }]
+   ()=>{ if(MAP) buildPins(); paintMap(false); }, ()=>{ if(tab==='slides') renderDeck(tab); }, ()=>{ if(tab==='passport') renderPassport(); }]
     .forEach(f=>{ try{ f(); }catch(e){ console.error(e); } });
   document.getElementById('totalN').textContent = TOTAL;
   scrollTo(0, y); paintFresh();
