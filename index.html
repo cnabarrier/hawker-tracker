@@ -1624,7 +1624,7 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .wl-pause{flex:none;width:36px;height:36px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:13px;line-height:1}
 .wl-pause:hover{border-color:#fff}
 @keyframes wlDrift{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.wl-track{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.wl-run ul+ul{display:none}.wl-pause{display:none}}
+@media (prefers-reduced-motion:reduce){.wl-track{overflow-x:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;cursor:grab;-webkit-mask-image:none;mask-image:none}.wl-track.dragging{cursor:grabbing;user-select:none}.wl-run ul+ul{display:none}.wl-pause{display:none}}
 /* on her plate: three dishes as paper tickets, a photo on top once there's a still of her actual plate;
    the grade on a ticket is the centre's, and says so */
 .wl-tks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0;padding:0;list-style:none;align-items:start}
@@ -4901,9 +4901,11 @@ document.addEventListener('click', e=>{
   const ch = a.parentNode.querySelector('.vid-ch');
   ch.scrollBy({left: +a.dataset.rail * Math.max(160, ch.clientWidth * .75), behavior: smooth()});
 });
+// rails that scroll sideways by hand: chapter rails, and the dish banner when motion is reduced (it stands still then)
+const sideRail = t => { const c = t && t.closest && t.closest('.vid-ch, .wl-track'); return c && (c.classList.contains('vid-ch') || getComputedStyle(c).overflowX === 'auto') ? c : null; };
 // a vertical wheel over the rail scrolls it sideways, until it reaches that end; then the page scrolls as usual
 document.addEventListener('wheel', e=>{
-  const ch = e.target.closest && e.target.closest('.vid-ch'); if(!ch || e.ctrlKey) return;
+  const ch = sideRail(e.target); if(!ch || e.ctrlKey) return;
   const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 0 : e.deltaY; if(!d) return;
   const max = ch.scrollWidth - ch.clientWidth;
   if((d < 0 && ch.scrollLeft <= 0) || (d > 0 && ch.scrollLeft >= max - 1)) return;
@@ -4912,7 +4914,7 @@ document.addEventListener('wheel', e=>{
 // click-and-drag with a mouse; a drag never counts as a click on the chapter under the pointer
 let drag = null;
 document.addEventListener('pointerdown', e=>{
-  const ch = e.pointerType === 'mouse' && e.button === 0 && e.target.closest('.vid-ch'); if(!ch) return;
+  const ch = e.pointerType === 'mouse' && e.button === 0 && sideRail(e.target); if(!ch) return;
   drag = {ch, x:e.clientX, left:ch.scrollLeft, moved:false};
 });
 document.addEventListener('pointermove', e=>{
@@ -4925,7 +4927,7 @@ document.addEventListener('pointermove', e=>{
 document.addEventListener('pointerup', ()=>{
   if(!drag) return;
   if(drag.moved){
-    const ch = drag.ch, eat = ev=>{ if(ev.target.closest && ev.target.closest('.vid-ch') === ch) ev.stopPropagation(); };
+    const ch = drag.ch, eat = ev=>{ if(ev.target.closest && ev.target.closest('.vid-ch, .wl-track') === ch) ev.stopPropagation(); };
     addEventListener('click', eat, true);   // the click that ends this drag fires before the timeout below
     setTimeout(()=>{ removeEventListener('click', eat, true); ch.classList.remove('dragging'); }, 0);
   }
