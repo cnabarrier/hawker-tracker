@@ -5969,7 +5969,11 @@ function renderPassport(){
   let moved = false;
   pf.on('changeState', e => { if(e.data==='user_fold' || e.data==='flipping') moved = true; });
   pf.on('flip', paint); pf.on('changeOrientation', paint);
-  root.addEventListener('pointerdown', () => { moved = false; }, true);
+  // the library turns the page on a plain click near a corner, and its corners are big enough to cover the corner stamps:
+  // a tap that starts on a stamp opens that stamp instead (a drag that starts on a stamp still turns the page)
+  let onStamp = false; const fc = pf.flipController;
+  if(fc && fc.flip){ const flip0 = fc.flip.bind(fc); fc.flip = pos => { if(!onStamp) flip0(pos); }; }
+  root.addEventListener('pointerdown', e => { moved = false; onStamp = !!e.target.closest('[data-ppn]'); }, true);
   root.addEventListener('click', e => { const b = e.target.closest('[data-ppn]');
     if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; return; }
     if(b){ e.stopPropagation(); openCard(+b.dataset.ppn, b); } }, true);
