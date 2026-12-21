@@ -3691,6 +3691,7 @@ function openCard(n, from){
   stage.querySelector('[data-roll="lb"]').onclick=()=>goToScorecard(n);
   const mb=stage.querySelector('[data-roll="map"]'); if(mb) mb.onclick=()=>{ rollShut(); showOnMap(n); };
   roll.onclick=e=>{ if(e.target===roll) rollShut(); };
+  roll.scrollTop=0;   // the pop-up keeps its scroll from the last card: start every scorecard at its top
   stage.querySelector('[data-roll="lb"]').focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{
