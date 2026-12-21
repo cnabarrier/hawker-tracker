@@ -1830,6 +1830,9 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-book{--pp-paper:color-mix(in srgb,var(--paper) 90%,var(--kaya));position:relative;margin-top:16px;padding:14px;border-radius:22px;background:var(--red2);box-shadow:0 24px 44px -28px rgba(0,0,0,.55)}
 .pp-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;outline-offset:4px}
 .pp-pages::-webkit-scrollbar{display:none}
+.pp-curl{margin:0 auto;outline-offset:4px}
+.pp-curl .pp-page{border-radius:0;scroll-snap-align:none}
+.pp-curl .stf__item:nth-child(odd) .pp-page,.pp-curl .pp-page:first-child{border-radius:12px 0 0 12px}
 .pp-book{perspective:1800px}
 @media (hover:hover) and (pointer:fine){.pp-pages{cursor:grab}}
 .pp-pages.pp-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
@@ -5855,8 +5858,16 @@ setTab((location.hash||'').slice(1) || 'welcome', 'load');
 // One stamp per centre she has rated, in the order she visited (her sheet's visit dates), then a faint ring for each centre
 // still to visit. Everything comes from her sheet, so a new rating adds its stamp by itself. Tap a stamp for her scorecard.
 // (a function declaration, not a const, because a #passport link renders it while the page is still loading)
+// the page-curl book (page-flip, MIT, in assets/vendor) loads the first time the Passport opens; until it has loaded, or with
+// reduced motion, or if it fails to load, the Passport stays the plain swipeable pages below
+var PP_BOOK = null, PP_AT = 0, PP_LOAD = null, PP_DESK = null;   // var, not let: the first tab can render before this line runs
+function ppLoad(){ return PP_LOAD || (PP_LOAD = new Promise((ok, no) => { const s = document.createElement('script');
+  s.src = 'assets/vendor/page-flip.browser.js'; s.onload = ok; s.onerror = no; document.head.append(s); })); }
+addEventListener('resize', () => { const d = matchMedia('(min-width:900px)').matches;
+  if(PP_BOOK && d !== PP_DESK && typeof tab!=='undefined' && tab==='passport') renderPassport(); });
 function renderPassport(){
   const host = document.getElementById('pp'); if(!host) return;
+  if(PP_BOOK){ try{ PP_AT = PP_BOOK.getCurrentPageIndex(); PP_BOOK.destroy(); }catch(e){} PP_BOOK = null; }
   const PP_PER = 6;
   const rated = [...R].sort((a,b)=>(a.d||'9').localeCompare(b.d||'9') || a.n-b.n);
   const rest = DATA.filter(d=>!d.s).sort((a,b)=>(a.closed-b.closed) || a.n-b.n);
@@ -5940,6 +5951,32 @@ function renderPassport(){
   box.ondragstart = e => e.preventDefault();
   host.querySelectorAll('[data-ppn]').forEach(b=>b.onclick=()=>openCard(+b.dataset.ppn, b));
   where();
+  if(smooth()==='auto') return;
+  if(!window.St || !St.PageFlip){ ppLoad().then(()=>{ if(document.getElementById('ppPages')===box && box.isConnected) renderPassport(); }).catch(()=>{}); return; }
+  // the book: drag a page (finger or mouse) and it curls over and follows you; a tap on a stamp still opens her scorecard
+  const desk = PP_DESK = per()===2, root = document.createElement('div'); root.className = 'pp-curl'; root.tabIndex = 0;
+  root.setAttribute('aria-label', 'Passport pages'); root.setAttribute('role', 'group');
+  box.querySelectorAll('.pp-page').forEach(p => root.append(p)); box.replaceWith(root);
+  const pf = PP_BOOK = new St.PageFlip(root, {width: desk ? 640 : 400, height: desk ? 470 : 640, size:'stretch',
+    minWidth: desk ? 300 : 240, maxWidth: desk ? 900 : 760, minHeight: 300, maxHeight: 1600, usePortrait: !desk,
+    showCover:false, drawShadow:true, maxShadowOpacity:.45, flippingTime:750, mobileScrollSupport:true,
+    clickEventForward:true, disableFlipByClick:true, startPage: Math.min(PP_AT, pages.length-1)});
+  const back = host.querySelector('[data-pp="-1"]'), next = host.querySelector('[data-pp="1"]');
+  const paint = () => { const n = pf.getPageCount(), a = pf.getCurrentPageIndex(), two = pf.getOrientation()==='landscape';
+    const b = two ? Math.min(a+1, n-1) : a; PP_AT = a;
+    at.textContent = a===b ? `Page ${a+1} of ${n}` : `Pages ${a+1}–${b+1} of ${n}`;
+    back.disabled = a <= 0; next.disabled = b >= n-1; };
+  let moved = false;
+  pf.on('changeState', e => { if(e.data==='user_fold' || e.data==='flipping') moved = true; });
+  pf.on('flip', paint); pf.on('changeOrientation', paint);
+  root.addEventListener('pointerdown', () => { moved = false; }, true);
+  root.addEventListener('click', e => { const b = e.target.closest('[data-ppn]');
+    if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; return; }
+    if(b){ e.stopPropagation(); openCard(+b.dataset.ppn, b); } }, true);
+  back.onclick = () => pf.flipPrev('bottom'); next.onclick = () => pf.flipNext('bottom');
+  root.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); e.key==='ArrowRight' ? pf.flipNext('bottom') : pf.flipPrev('bottom'); } };
+  pf.loadFromHTML(root.querySelectorAll('.pp-page'));
+  paint();
 }
 
 /* ---------- freshness + update polling ---------- */
