@@ -1840,15 +1840,19 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-cell{container-type:inline-size;display:grid;place-items:center;aspect-ratio:1/1}
 .pp-st{--tc:var(--muted);position:relative;width:86%;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;
   padding:0;background:transparent;border:0;color:var(--tc);font-family:var(--fd);text-transform:uppercase;line-height:1;text-align:center;
-  transform:rotate(var(--rot,0deg));cursor:pointer;transition:transform .15s}
-button.pp-st:hover,button.pp-st:focus-visible{transform:rotate(0deg) scale(1.04)}
+  transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--rot,0deg));cursor:pointer;transition:transform .15s}
+button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),var(--dy,0)) rotate(0deg) scale(1.04)}
 .pp-st .nm{font-weight:800;font-size:8.6cqw;letter-spacing:.02em;max-width:82%}
 .pp-st .gr{font-weight:900;font-size:30cqw;line-height:.86}
 .pp-st .sc{font-family:var(--fb);font-weight:700;font-size:5.4cqw;letter-spacing:.03em}
 .pp-st .dt{font-weight:800;font-size:6.6cqw;letter-spacing:.05em}
 /* worn rubber-stamp ink */
-.pp-st.ink{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* worn rubber-stamp ink: three wear levels, and each stamp gets its own fixed offset, ink strength and lighter side (set in renderPassport) */
+.pp-st.ink{--nz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --inkm:var(--nz) var(--mx,0) var(--my,0)/160px 160px repeat,linear-gradient(var(--ang,90deg),#000 45%,rgba(0,0,0,var(--edge,1))) 0 0/100% 100% no-repeat;
+  -webkit-mask:var(--inkm);-webkit-mask-composite:source-in;mask:var(--inkm);mask-composite:intersect;opacity:var(--op,1)}
+.pp-st.ink.w2{--nz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.95'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pp-st.ink.w3{--nz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.85'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* each grade has its own stamp shape */
 .pp-st.g-S,.pp-st.g-A{border:2.6cqw double var(--tc);border-radius:50%}
 .pp-st.g-B{border:2.6cqw double var(--tc);border-radius:9cqw;aspect-ratio:1.18/1;width:94%}
@@ -5848,8 +5852,12 @@ function renderPassport(){
   const all = [...rated, ...rest], pages = [];
   for(let i=0;i<all.length;i+=PP_PER) pages.push(all.slice(i,i+PP_PER));
   const rot = n => ((n*37)%13 - 6) * 1.1;   // a steady tilt per centre, so stamps look hand-pressed but don't jump on refresh
+  // more hand-pressed quirks, fixed per centre: a small offset, ink strength, which side got less ink, and how worn the rubber is
+  const q = (n,k) => { let x = Math.sin(n*12.9898 + k*78.233) * 43758.5453; return x - Math.floor(x); };
+  const ink = n => `--dx:${((q(n,1)-.5)*7).toFixed(1)}%;--dy:${((q(n,2)-.5)*6).toFixed(1)}%;--op:${(.82+q(n,3)*.18).toFixed(2)};--ang:${Math.round(q(n,4)*360)}deg;--edge:${(.5+q(n,5)*.45).toFixed(2)};--mx:${Math.round(q(n,6)*160)}px;--my:${Math.round(q(n,7)*160)}px`;
+  const wear = n => { const w = q(n,8); return w < .45 ? '' : w < .8 ? ' w2' : ' w3'; };
   const cell = d => d.s
-    ? `<div class="pp-cell"><button type="button" class="pp-st ink g-${d.rk}" data-ppn="${d.n}" style="--tc:${TV(d.rk)};--rot:${rot(d.n)}deg"
+    ? `<div class="pp-cell"><button type="button" class="pp-st ink${wear(d.n)} g-${d.rk}" data-ppn="${d.n}" style="--tc:${TV(d.rk)};--rot:${rot(d.n)}deg;${ink(d.n)}"
         aria-label="${esc(d.name)}: ${f1(d.t)} out of 50, ${d.rk}, ${TIER_WORD[d.rk]}, visited ${fmtD(d.d)}. Open her scorecard">
         <span class="nm">${esc(d.sh)}</span><span class="gr">${d.rk}</span><span class="sc">${f1(d.t)}/50 · ${TIER_WORD[d.rk]}</span><span class="dt">${d.d ? fmtD(d.d) : ''}</span></button></div>`
     : `<div class="pp-cell"><div class="pp-st empty" style="--rot:${rot(d.n)/2}deg"><span class="nm">${esc(d.sh)}</span><span class="sc">${d.closed ? 'Closed for now' : 'Still to visit'}</span></div></div>`;
