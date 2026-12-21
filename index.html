@@ -6044,10 +6044,12 @@ function renderPassport(){
   root.addEventListener('pointerdown', e => { moved = false; onStamp = !!e.target.closest('[data-ppn], .pp-cv-front'); }, true);
   root.addEventListener('click', e => { const b = e.target.closest('[data-ppn]');
     if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; return; }
-    if(e.target.closest('.pp-cv-front')){ e.stopPropagation(); pf.flipNext('bottom'); return; }   // a tap anywhere on the cover opens it
+    if(e.target.closest('.pp-cv-front')){ e.stopPropagation(); turnTo(1); return; }   // a tap anywhere on the cover opens it
     if(b){ e.stopPropagation(); openCard(+b.dataset.ppn, b); } }, true);
-  back.onclick = () => pf.flipPrev('bottom'); next.onclick = () => pf.flipNext('bottom');
-  root.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); e.key==='ArrowRight' ? pf.flipNext('bottom') : pf.flipPrev('bottom'); } };
+  // flipNext/flipPrev go through the guarded flip below, so a tap that started on a stamp or the cover must not block them
+  const turnTo = d => { onStamp = false; d > 0 ? pf.flipNext('bottom') : pf.flipPrev('bottom'); };
+  back.onclick = () => turnTo(-1); next.onclick = () => turnTo(1);
+  root.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); turnTo(e.key==='ArrowRight' ? 1 : -1); } };
   pf.loadFromHTML(root.querySelectorAll('.pp-page'));
   const fc = pf.flipController;   // exists only once the pages are loaded
   if(fc && fc.flip){ const flip0 = fc.flip.bind(fc); fc.flip = pos => { if(!onStamp) flip0(pos); }; }
