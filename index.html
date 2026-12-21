@@ -5864,7 +5864,7 @@ var PP_BOOK = null, PP_AT = 0, PP_LOAD = null, PP_DESK = null;   // var, not let
 function ppLoad(){ return PP_LOAD || (PP_LOAD = new Promise((ok, no) => { const s = document.createElement('script');
   s.src = 'assets/vendor/page-flip.browser.js'; s.onload = ok; s.onerror = no; document.head.append(s); })); }
 addEventListener('resize', () => { const d = matchMedia('(min-width:900px)').matches;
-  if(PP_BOOK && d !== PP_DESK && typeof tab!=='undefined' && tab==='passport') renderPassport(); });
+  if(PP_BOOK && d !== PP_DESK && document.body.dataset.tab==='passport') renderPassport(); });
 function renderPassport(){
   const host = document.getElementById('pp'); if(!host) return;
   if(PP_BOOK){ try{ PP_AT = PP_BOOK.getCurrentPageIndex(); PP_BOOK.destroy(); }catch(e){} PP_BOOK = null; }
