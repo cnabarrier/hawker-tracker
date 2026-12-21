@@ -1835,9 +1835,45 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-curl .stf__item:nth-child(odd) .pp-page,.pp-curl .pp-page:first-child{border-radius:12px 0 0 12px}
 .pp-book{perspective:1800px}
 /* the binding: each page darkens towards the spine and carries a fine fold line, so it stays right while a page curls */
-@media (min-width:900px){.pp-curl .pp-page.--left::after,.pp-curl .pp-page.--right::after{content:"";position:absolute;top:0;bottom:0;width:34px;pointer-events:none;z-index:2}
-.pp-curl .pp-page.--left::after{right:0;background:linear-gradient(90deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset -1px 0 rgba(45,25,10,.3)}
-.pp-curl .pp-page.--right::after{left:0;background:linear-gradient(270deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset 1px 0 rgba(45,25,10,.3)}}
+@media (min-width:900px){.pp-curl .pp-page:not(.pp-cv).--left::after,.pp-curl .pp-page:not(.pp-cv).--right::after{content:"";position:absolute;top:0;bottom:0;width:34px;pointer-events:none;z-index:2}
+.pp-curl .pp-page:not(.pp-cv).--left::after{right:0;background:linear-gradient(90deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset -1px 0 rgba(45,25,10,.3)}
+.pp-curl .pp-page:not(.pp-cv).--right::after{left:0;background:linear-gradient(270deg,transparent,rgba(45,25,10,.07) 55%,rgba(45,25,10,.2));box-shadow:inset 1px 0 rgba(45,25,10,.3)}}
+/* the cover: a closed red passport with gold lettering (a fan design: no crest, no official styling); the holder page inside */
+.pp-page.pp-cv{background:radial-gradient(120% 80% at 70% 10%,rgba(255,255,255,.10),transparent 60%),repeating-radial-gradient(circle at 30% 40%,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),linear-gradient(160deg,#C02029,#9E1820 60%,#86141B);
+  container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:9% 7% 7%;cursor:pointer;min-height:100%}
+.pp-page.pp-cv::before{inset:3.2cqw;background:none;opacity:1;border:1.5px solid rgba(242,176,30,.55);border-radius:6px}
+.pp-cv-back{justify-content:center;gap:4cqw;cursor:default}
+.pp-gold{background:linear-gradient(180deg,#FFE08A,#F2B01E 45%,#C98A0C 80%,#F6C445);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.pp-cv h3{position:relative;margin:0;font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:15cqw;line-height:.86;letter-spacing:.02em}
+.pp-cv h3 small{display:block;font-size:.4em;letter-spacing:.3em;margin:.25em 0}
+.pp-emb{position:relative;width:38cqw;height:38cqw;max-height:40%;color:#F2B01E;flex:none}
+.pp-cv-back .pp-emb{width:22cqw;height:22cqw}
+.pp-cv-t{position:relative;margin:0;font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.3em;font-size:6.2cqw}
+.pp-cv-s{position:relative;margin:2cqw 0 0;font-family:var(--fd);font-weight:700;text-transform:uppercase;letter-spacing:.2em;font-size:3.2cqw;color:rgba(242,176,30,.85)}
+.pp-cv-hint{position:relative;margin:2.5cqw 0 0;font-family:var(--fb);font-size:3.2cqw;font-weight:600;color:rgba(255,255,255,.75)}
+.pp-hold{display:flex;flex-direction:column}
+.pp-hold > *{position:relative}
+.pp-hold h3{margin:14px 0 2px;font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:30px;line-height:.95;color:var(--red2)}
+[data-theme="dark"] .pp-hold h3{color:var(--red)}
+.pp-hold .pp-sub{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.pp-hbody{display:grid;gap:14px}
+.pp-id{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.pp-badge{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(160deg,var(--red),var(--red2));display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(242,176,30,.6);color:#F2B01E}
+.pp-badge svg{width:72%;height:auto}
+.pp-id dl,.pp-trip{margin:0;display:grid;gap:8px}
+.pp-hold dt,.pp-gh{font-family:var(--fb);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.pp-hold dd{margin:2px 0 0;font-family:var(--fd);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1;color:var(--ink)}
+.pp-hold dd em{font-style:normal;color:var(--red)}
+.pp-hold .pp-bar{height:7px;margin-top:5px}
+.pp-gh{margin:0 0 6px}
+.pp-gr{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pp-g{border:1.5px dashed var(--line2);border-radius:10px;padding:6px 4px;text-align:center;font-size:11px;color:var(--muted)}
+.pp-g b{display:block;font-family:var(--fd);font-weight:900;font-size:28px;line-height:1;color:var(--tc)}
+.pp-trip{grid-template-columns:1fr 1fr;border-top:1px solid var(--line2);padding-top:10px;margin-top:auto}
+.pp-trip dd{font-size:18px}.pp-trip small{font-size:12px;color:var(--muted)}
+.pp-quest{position:absolute!important;right:16px;top:118px;transform:rotate(-12deg);border:3px solid color-mix(in srgb,var(--red) 70%,transparent);color:color-mix(in srgb,var(--red) 80%,transparent);border-radius:8px;padding:3px 9px;font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:15px;letter-spacing:.08em}
+@media (min-width:900px){.pp-hbody{grid-template-columns:1.1fr 1fr;align-items:start}.pp-hold h3{font-size:28px}.pp-quest{top:70px}
+  .pp-trip{margin-top:12px}.pp-hold .pp-sub{margin-bottom:10px}}
 @media (hover:hover) and (pointer:fine){.pp-pages{cursor:grab}}
 .pp-pages.pp-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .pp-pages.pp-drag .pp-st{pointer-events:none}
@@ -5890,25 +5926,51 @@ function renderPassport(){
         <span class="nm">${esc(d.sh)}</span><span class="gr">${d.rk}</span><span class="sc">${f1(d.t)}/50 · ${TIER_WORD[d.rk]}</span><span class="dt">${d.d ? fmtD(d.d) : ''}</span></button></div>`
     : `<div class="pp-cell"><div class="pp-st empty" style="--rot:${rot(d.n)/2}deg"><span class="nm">${esc(d.sh)}</span><span class="sc">${d.closed ? 'Closed for now' : 'Still to visit'}</span></div></div>`;
   const pct = TOTAL ? R.length/TOTAL*100 : 0;
+  // the cover, the holder page and a back cover wrap the stamp pages; the holder page's numbers come from her sheet like the stamps
+  const emb = `<svg class="pp-emb" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="60" cy="60" r="56" stroke-width="2.5"/><circle cx="60" cy="60" r="50" stroke-width="1.2" stroke-dasharray="2 4"/>
+    <path d="M46 34c-4 5 4 8 0 14M60 30c-4 5 4 8 0 14M74 34c-4 5 4 8 0 14" stroke-width="3"/><path d="M78 22L98 58M86 20L102 54" stroke-width="3.2"/>
+    <path d="M24 62h72c0 18-15 30-36 30S24 80 24 62z" fill="currentColor" fill-opacity=".18"/><path d="M44 92h32l-3 8H47z"/><path d="M32 70c8 4 18 6 28 6s20-2 28-6" stroke-width="2"/></g></svg>`;
+  const dated = rated.filter(d=>d.d), first = dated[0], last = dated[dated.length-1];
+  const grades = TIERS.map(([t])=>[t, R.filter(d=>d.rk===t).length]).filter(([,c])=>c);
+  const cover = `<section class="pp-page pp-cv pp-cv-front" aria-label="Passport cover. Open it to see the stamps">
+      <h3 class="pp-gold">Makan<small>· or ·</small>Meh?</h3>${emb}
+      <div><p class="pp-cv-t pp-gold">Hawker passport</p><p class="pp-cv-s">${TOTAL} hawker centres · one quest</p><p class="pp-cv-hint">Tap to open</p></div></section>`;
+  const holder = `<section class="pp-page pp-hold" aria-label="Holder page"><div class="pp-ph"><span>Hawker passport</span><span>Holder page</span></div>
+      <h3>This passport belongs to</h3><p class="pp-sub">Valid at every hawker centre in Singapore.</p>
+      <div class="pp-quest" aria-hidden="true">Quest on!</div>
+      <div class="pp-hbody"><div class="pp-id"><div class="pp-badge">${emb}</div><dl>
+        <div><dt>Holder</dt><dd>Zumi</dd></div>
+        <div><dt>Stamps</dt><dd><em>${R.length}</em> of ${TOTAL}</dd><div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>
+        <div><dt>Issued</dt><dd>${first ? first.d.slice(0,4) : new Date().getFullYear()}</dd></div></dl></div>
+        ${grades.length ? `<div><p class="pp-gh">Her grades so far</p><div class="pp-gr">${grades.map(([t,c])=>`<div class="pp-g" style="--tc:${TV(t)}"><b>${c}</b>${t} · ${TIER_WORD[t]}</div>`).join('')}</div></div>` : ''}</div>
+      ${first ? `<div class="pp-trip"><div><dt>First stamp</dt><dd>${esc(first.sh)}</dd><small>${fmtD(first.d)}</small></div><div><dt>Latest stamp</dt><dd>${esc(last.sh)}</dd><small>${fmtD(last.d)}</small></div></div>` : ''}</section>`;
+  const backCover = `<section class="pp-page pp-cv pp-cv-back" aria-label="Back cover">${emb}<p class="pp-cv-t pp-gold">Makan or Meh?</p></section>`;
+  // page names for the counter: index 0 is the cover, 1 the holder page, then the stamp pages, then the back cover
+  const NP = pages.length, nm = i => i<=0 ? 'Cover' : i===1 ? 'Holder page' : i>=NP+2 ? 'Back cover' : null;
+  const label = (a,b) => { const sa = nm(a) ? null : a-1, sb = nm(b) ? null : b-1;
+    if(a===b) return nm(a) || `Page ${sa} of ${NP}`;
+    if(sa && sb) return `Pages ${sa}–${sb} of ${NP}`;
+    return [nm(a) || `Page ${sa} of ${NP}`, nm(b) || `Page ${sb} of ${NP}`].join(' · '); };
   host.innerHTML = `
     <div class="panel pp-head">
-      <div><h2>Hawker passport</h2><p>A stamp for every hawker centre Zumi has rated, in the order she visited. Tap a stamp for her scorecard; the faint rings are still to come.</p></div>
+      <div><h2>Hawker passport</h2><p>A stamp for every hawker centre Zumi has rated, in the order she visited. Open the cover, then tap a stamp for her scorecard; the faint rings are still to come.</p></div>
       <div class="pp-prog" role="img" aria-label="${R.length} of ${TOTAL} hawker centres stamped"><span class="pp-n">${R.length}</span><span class="pp-of">of ${TOTAL} hawker centres stamped</span>
         <div class="pp-bar"><i style="width:${pct.toFixed(1)}%"></i></div></div>
     </div>
     <div class="pp-book">
       <div class="pp-pages" id="ppPages" tabindex="0" aria-label="Passport pages">
-        ${pages.map((p,k)=>`<section class="pp-page" aria-label="Page ${k+1} of ${pages.length}"><div class="pp-ph"><span>Hawker passport</span><span>Page ${k+1}</span></div>
-          <div class="pp-grid">${p.map(cell).join('')}</div></section>`).join('')}
+        ${cover}${holder}${pages.map((p,k)=>`<section class="pp-page" aria-label="Page ${k+1} of ${pages.length}"><div class="pp-ph"><span>Hawker passport</span><span>Page ${k+1}</span></div>
+          <div class="pp-grid">${p.map(cell).join('')}</div></section>`).join('')}${backCover}
       </div>
       <div class="pp-nav"><button type="button" data-pp="-1" aria-label="Previous page">‹ Back</button><span id="ppAt" aria-live="polite"></span><button type="button" data-pp="1" aria-label="Next page">Next ›</button></div>
     </div>
     <p class="pp-foot">Scores, grades and visit dates come from Zumi's own sheet. Centres she hasn't visited yet are in her sheet's order.</p>`;
   const box = document.getElementById('ppPages'), at = document.getElementById('ppAt');
   const per = () => matchMedia('(min-width:900px)').matches ? 2 : 1;
-  const where = () => { const w = box.clientWidth || 1, k = Math.round(box.scrollLeft / w * per()), n = pages.length;
+  const where = () => { const w = box.clientWidth || 1, k = Math.round(box.scrollLeft / w * per()), n = NP + 3;
     const a = Math.min(k, n-1), b = Math.min(a + per() - 1, n-1);
-    at.textContent = a===b ? `Page ${a+1} of ${n}` : `Pages ${a+1}–${b+1} of ${n}`;
+    at.textContent = label(a, b);
     host.querySelector('[data-pp="-1"]').disabled = box.scrollLeft < 4;
     host.querySelector('[data-pp="1"]').disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4; };
   // Back / Next turn a real page: on the two-page spread the right page lifts on the spine and lands on the left (Back does the
@@ -5956,6 +6018,7 @@ function renderPassport(){
   box.addEventListener('click', e => { if(dragged){ e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
   box.ondragstart = e => e.preventDefault();
   host.querySelectorAll('[data-ppn]').forEach(b=>b.onclick=()=>openCard(+b.dataset.ppn, b));
+  const fcv = box.querySelector('.pp-cv-front'); if(fcv) fcv.onclick = () => turn(1);
   where();
   if(smooth()==='auto') return;
   if(!window.St || !St.PageFlip){ ppLoad().then(()=>{ if(document.getElementById('ppPages')===box && box.isConnected) renderPassport(); }).catch(()=>{}); return; }
@@ -5965,12 +6028,12 @@ function renderPassport(){
   box.querySelectorAll('.pp-page').forEach(p => root.append(p)); box.replaceWith(root);
   const pf = PP_BOOK = new St.PageFlip(root, {width: desk ? 640 : 400, height: desk ? 470 : 640, size:'stretch',
     minWidth: desk ? 300 : 240, maxWidth: desk ? 900 : 760, minHeight: 300, maxHeight: 1600, usePortrait: !desk,
-    showCover:false, drawShadow:true, maxShadowOpacity:.45, flippingTime:750, mobileScrollSupport:true,
-    clickEventForward:true, disableFlipByClick:true, startPage: Math.min(PP_AT, pages.length-1)});
+    showCover:true, drawShadow:true, maxShadowOpacity:.45, flippingTime:750, mobileScrollSupport:true,
+    clickEventForward:true, disableFlipByClick:true, startPage: Math.min(PP_AT, NP+2)});
   const back = host.querySelector('[data-pp="-1"]'), next = host.querySelector('[data-pp="1"]');
   const paint = () => { const n = pf.getPageCount(), a = pf.getCurrentPageIndex(), two = pf.getOrientation()==='landscape';
-    const b = two ? Math.min(a+1, n-1) : a; PP_AT = a;
-    at.textContent = a===b ? `Page ${a+1} of ${n}` : `Pages ${a+1}–${b+1} of ${n}`;
+    const b = two && a > 0 && a < n-1 ? a+1 : a; PP_AT = a;   // the covers stand alone on the spread
+    at.textContent = label(a, b);
     back.disabled = a <= 0; next.disabled = b >= n-1; };
   let moved = false;
   pf.on('changeState', e => { if(e.data==='user_fold' || e.data==='flipping') moved = true; });
@@ -5978,9 +6041,10 @@ function renderPassport(){
   // the library turns the page on a plain click near a corner, and its corners are big enough to cover the corner stamps:
   // a tap that starts on a stamp opens that stamp instead (a drag that starts on a stamp still turns the page)
   let onStamp = false;
-  root.addEventListener('pointerdown', e => { moved = false; onStamp = !!e.target.closest('[data-ppn]'); }, true);
+  root.addEventListener('pointerdown', e => { moved = false; onStamp = !!e.target.closest('[data-ppn], .pp-cv-front'); }, true);
   root.addEventListener('click', e => { const b = e.target.closest('[data-ppn]');
     if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; return; }
+    if(e.target.closest('.pp-cv-front')){ e.stopPropagation(); pf.flipNext('bottom'); return; }   // a tap anywhere on the cover opens it
     if(b){ e.stopPropagation(); openCard(+b.dataset.ppn, b); } }, true);
   back.onclick = () => pf.flipPrev('bottom'); next.onclick = () => pf.flipNext('bottom');
   root.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); e.key==='ArrowRight' ? pf.flipNext('bottom') : pf.flipPrev('bottom'); } };
