@@ -1830,6 +1830,18 @@ body[data-tab="welcome"] .wl-skip{display:inline-flex}
 .pp-book{--pp-paper:color-mix(in srgb,var(--paper) 90%,var(--kaya));position:relative;margin-top:16px;padding:14px;border-radius:22px;background:var(--red2);box-shadow:0 24px 44px -28px rgba(0,0,0,.55)}
 .pp-pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;outline-offset:4px}
 .pp-pages::-webkit-scrollbar{display:none}
+.pp-book{perspective:1800px}
+@media (hover:hover) and (pointer:fine){.pp-pages{cursor:grab}}
+.pp-pages.pp-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.pp-pages.pp-drag .pp-st{pointer-events:none}
+.pp-out-n{animation:ppOutN .19s ease-in forwards;transform-origin:0 50%}
+.pp-in-n{animation:ppInN .26s ease-out;transform-origin:100% 50%}
+.pp-out-p{animation:ppOutP .19s ease-in forwards;transform-origin:100% 50%}
+.pp-in-p{animation:ppInP .26s ease-out;transform-origin:0 50%}
+@keyframes ppOutN{to{transform:rotateY(-28deg) translateX(-4%);filter:brightness(.82);opacity:.35}}
+@keyframes ppInN{from{transform:rotateY(22deg) translateX(4%);filter:brightness(.85);opacity:.4}}
+@keyframes ppOutP{to{transform:rotateY(28deg) translateX(4%);filter:brightness(.82);opacity:.35}}
+@keyframes ppInP{from{transform:rotateY(-22deg) translateX(-4%);filter:brightness(.85);opacity:.4}}
 @media (min-width:900px){.pp-pages{grid-auto-columns:calc(50% - 7px)}}
 .pp-page{scroll-snap-align:start;background:var(--pp-paper);border-radius:12px;padding:16px 14px 18px;position:relative;overflow:hidden;
   background-image:repeating-radial-gradient(ellipse at 50% 55%,transparent 0 22px,var(--line) 23px,transparent 24px)}
@@ -5884,9 +5896,33 @@ function renderPassport(){
     at.textContent = a===b ? `Page ${a+1} of ${n}` : `Pages ${a+1}–${b+1} of ${n}`;
     host.querySelector('[data-pp="-1"]').disabled = box.scrollLeft < 4;
     host.querySelector('[data-pp="1"]').disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4; };
-  host.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>box.scrollBy({left:+b.dataset.pp*box.clientWidth, behavior:smooth()}));
+  // Back / Next turn the page: the open page(s) swing away on their spine and the next ones swing in (plain slide with reduced motion)
+  let turning = false;
+  const turn = dir => {
+    const w = box.clientWidth, to = Math.max(0, Math.min(box.scrollWidth - w, box.scrollLeft + dir*w));
+    if(turning || Math.abs(to - box.scrollLeft) < 4) return;
+    if(smooth()==='auto'){ box.scrollTo({left:to, behavior:'auto'}); return; }
+    turning = true; const o = dir>0 ? 'n' : 'p';
+    box.classList.add('pp-out-'+o);
+    setTimeout(()=>{ box.classList.remove('pp-out-'+o); box.scrollTo({left:to, behavior:'auto'}); box.classList.add('pp-in-'+o);
+      setTimeout(()=>{ box.classList.remove('pp-in-'+o); turning = false; }, 260); }, 190);
+  };
+  host.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>turn(+b.dataset.pp));
   box.addEventListener('scroll', ()=>requestAnimationFrame(where), {passive:true});
-  box.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); box.scrollBy({left:(e.key==='ArrowRight'?1:-1)*box.clientWidth, behavior:smooth()}); } };
+  box.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); turn(e.key==='ArrowRight'?1:-1); } };
+  // drag the pages with the mouse like a finger swipe (touch already swipes natively); a real drag never counts as a tap on a stamp
+  let drag = null, dragged = false;
+  box.onpointerdown = e => { if(e.pointerType!=='mouse' || e.button!==0 || turning) return; drag = {x:e.clientX, s:box.scrollLeft}; dragged = false; };
+  box.onpointermove = e => { if(!drag) return; const dx = e.clientX - drag.x;
+    if(!dragged && Math.abs(dx) > 6){ dragged = true; box.classList.add('pp-drag'); box.setPointerCapture(e.pointerId); }
+    if(dragged) box.scrollLeft = drag.s - dx; };
+  const drop = e => { if(!drag) return; const d = drag; drag = null; if(!dragged) return;
+    box.classList.remove('pp-drag'); const w = box.clientWidth, dx = e.clientX - d.x;
+    const to = Math.round(d.s / w + (dx < -w*.12 ? 1 : dx > w*.12 ? -1 : 0)) * w;
+    box.scrollTo({left:Math.max(0, Math.min(box.scrollWidth - w, to)), behavior:smooth()}); };
+  box.onpointerup = drop; box.onpointercancel = drop;
+  box.addEventListener('click', e => { if(dragged){ e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  box.ondragstart = e => e.preventDefault();
   host.querySelectorAll('[data-ppn]').forEach(b=>b.onclick=()=>openCard(+b.dataset.ppn, b));
   where();
 }
