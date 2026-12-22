@@ -1467,16 +1467,12 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
 .intro-welcome{margin:2px 0 0;font-size:13.5px}
 
 /* ---------- welcome page: what the bare link opens (also #welcome and the logo) ---------- */
-/* a cover page: the tabs wait until they head in, but the search is out in the open, so anyone can look up a centre
-   straight away (a wider box than on the tabs; on phones its own full row, with no button to find first) */
+/* a cover page: the tabs wait until they head in, and the search takes their row, so anyone can look up a centre
+   straight away (on phones too, where the other tabs keep it behind a button) */
 body[data-tab="welcome"] .tabs,body[data-tab="welcome"] .hs-btn{display:none}
-.wl-first .board .hs,body[data-tab="welcome"] .board .hs{display:flex;flex:1 1 300px;max-width:520px}
-.wl-first .board #hsQ,body[data-tab="welcome"] .board #hsQ{font-size:16px;padding-top:10px;padding-bottom:10px}
-body[data-tab="welcome"] .hs-pop{width:100%;min-width:min(460px,calc(100vw - 28px))}
-@media (max-width:720px){
-  .wl-first .board .hs,body[data-tab="welcome"] .board .hs{flex:1 1 100%;max-width:none;margin-bottom:0}
-  body[data-tab="welcome"] .hs-pop{min-width:0}
-}
+.wl-first .board .hs,body[data-tab="welcome"] .board .hs{display:flex;order:5;flex:1 1 100%;margin:0}
+.wl-first .board #hsQ,body[data-tab="welcome"] .board #hsQ{max-width:640px;font-size:16px;padding-top:10px;padding-bottom:10px}
+body[data-tab="welcome"] .hs-pop{left:0;right:auto;width:100%;max-width:640px}
 @media print{.wl-first .board .hs,body[data-tab="welcome"] .board .hs{display:none}}
 body[data-tab="welcome"] .board{padding-bottom:14px}
 .wl-first .tabs,.wl-first .hs-btn{display:none}
