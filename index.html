@@ -1471,8 +1471,9 @@ td.sn{color:var(--muted);font-variant-numeric:tabular-nums;width:44px}
    straight away (on phones too, where the other tabs keep it behind a button) */
 body[data-tab="welcome"] .tabs,body[data-tab="welcome"] .hs-btn{display:none}
 .wl-first .board .hs,body[data-tab="welcome"] .board .hs{display:flex;order:5;flex:1 1 100%;margin:0}
-.wl-first .board #hsQ,body[data-tab="welcome"] .board #hsQ{max-width:640px;font-size:16px;padding-top:10px;padding-bottom:10px}
-body[data-tab="welcome"] .hs-pop{left:0;right:auto;width:100%;max-width:640px}
+.wl-first .board #hsQ,body[data-tab="welcome"] .board #hsQ{max-width:min(360px,max(285px,78%))}
+body[data-tab="welcome"] .hs-pop{left:0;right:auto;width:100%;max-width:460px}
+@media (max-width:720px){body[data-tab="welcome"] #hsQ{font-size:16px}}   /* 16px: phones don't zoom in on tap */
 @media print{.wl-first .board .hs,body[data-tab="welcome"] .board .hs{display:none}}
 .wl-first .board,body[data-tab="welcome"] .board{padding-bottom:14px}
 .wl-first .tabs,.wl-first .hs-btn{display:none}
