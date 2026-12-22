@@ -5903,6 +5903,8 @@ select(state.sel);
 renderWelcome();
 // the bare link always opens the welcome page; any #link opens where it points
 setTab((location.hash||'').slice(1) || 'welcome', 'load');
+// the search box shows on the welcome page before the ratings have loaded: anything typed by now is looked up
+if(hsQ.value.trim() && document.activeElement===hsQ) hsRun();
 
 /* ---------- Hawker passport ---------- */
 // One stamp per centre she has rated, in the order she visited (her sheet's visit dates), then a faint ring for each centre
