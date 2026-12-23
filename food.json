@@ -1,4 +1,4 @@
-{"updated":"2026-11-08T07:10:02+00:00","src":"https://docs.google.com/spreadsheets/d/1YlQEw3d4N5i54ooPmlTU5X9K27IdhFfYmvWX7k8ZVgY/edit","dishes":[
+{"updated":"2026-12-23T11:52:51+00:00","src":"https://docs.google.com/spreadsheets/d/1YlQEw3d4N5i54ooPmlTU5X9K27IdhFfYmvWX7k8ZVgY/edit","dishes":[
 {"n":[86],"h":"Red Hill Food Centre","st":"Redhill Pork Porridge #01-46","d":"Pork Porridge","p":4.0,"pt":"$4.00","no":"","w":["q5oVUrCQcs8",295]},
 {"n":[86],"h":"Red Hill Food Centre","st":"西得利 (Xi De Li) #01-14","d":"Youtiao","p":1.1,"pt":"$1.10","no":"","w":["q5oVUrCQcs8",392]},
 {"n":[86],"h":"Red Hill Food Centre","st":"Eng Kee Chicken Wings #01-19","d":"Beehoon with cabbage, chicken wing and ngoh hiang","p":4.8,"pt":"$4.80","no":"","w":["q5oVUrCQcs8",530]},
@@ -46,11 +46,11 @@
 {"n":[68],"h":"Hougang Hainanese Village Centre","st":"Blue Star Fried Hokkien Mee 藍星馳名福建面 #02-26","d":"Hokkien Mee","p":5.0,"pt":"$5.00","no":"","w":["r9ZLGm--2Ss",612]},
 {"n":[68],"h":"Hougang Hainanese Village Centre","st":"Bedok Chwee Kueh 大水粿 (Lorong Ah Soo) #02-45","d":"Chwee Kueh","p":4.8,"pt":"$4.80","no":"","w":["r9ZLGm--2Ss",811]},
 {"n":[68],"h":"Hougang Hainanese Village Centre","st":"聚名香潮州糜 (Ju Ming Xiang Teochew Porridge) #02-50","d":"Teochew Porridge + fish cake + cabbage + meat chunks","p":5.5,"pt":"$5.50","no":"","w":["r9ZLGm--2Ss",744]},
-{"n":[52],"h":"Chinatown Complex","st":"168 CMY Satay #02-168","d":"Chicken Satay (10 sticks)","p":8.0,"pt":"$8.00","no":""},
-{"n":[52],"h":"Chinatown Complex","st":"Ann Chin Popiah #02-112","d":"Popiah","p":2.4,"pt":"$2.40","no":""},
-{"n":[52],"h":"Chinatown Complex","st":"Cha Mulan #02-124","d":"Radiant Mulan","p":4.9,"pt":"$4.90","no":""},
-{"n":[52],"h":"Chinatown Complex","st":"Kazan Cuisine KL Traditional Chilli Ban Mian #02-001","d":"Ban Mian (Soup)","p":5.5,"pt":"$5.50","no":""},
-{"n":[52],"h":"Chinatown Complex","st":"","d":"Chee Cheong Fun & Siew Mai","p":null,"pt":"??","no":""},
+{"n":[52],"h":"Chinatown Complex","st":"168 CMY Satay #02-168","d":"Chicken Satay (10 sticks)","p":8.0,"pt":"$8.00","no":"","w":["E04iOfLcTUI",336]},
+{"n":[52],"h":"Chinatown Complex","st":"Ann Chin Popiah #02-112","d":"Popiah","p":2.4,"pt":"$2.40","no":"","w":["E04iOfLcTUI",421]},
+{"n":[52],"h":"Chinatown Complex","st":"Cha Mulan #02-124","d":"Radiant Mulan","p":4.9,"pt":"$4.90","no":"","w":["E04iOfLcTUI",305]},
+{"n":[52],"h":"Chinatown Complex","st":"Kazan Cuisine KL Traditional Chilli Ban Mian #02-001","d":"Ban Mian (Soup)","p":5.5,"pt":"$5.50","no":"","w":["E04iOfLcTUI",502]},
+{"n":[52],"h":"Chinatown Complex","st":"","d":"Chee Cheong Fun & Siew Mai","p":null,"pt":"??","no":"","w":["E04iOfLcTUI",721]},
 {"n":[19],"h":"Newton Food Centre","st":"Alliance Seafood #01-27","d":"Chilli Crab (700g) with Mantou","p":61.0,"pt":"$61.00","no":""},
 {"n":[19],"h":"Newton Food Centre","st":"R&B Express #01-76","d":"Chicken Wings (3 Pieces)","p":5.4,"pt":"$5.40","no":""},
 {"n":[19],"h":"Newton Food Centre","st":"","d":"Sugarcane Juice (Big Cup)","p":4.2,"pt":"$4.20","no":""},
