@@ -29,6 +29,8 @@ All scores, notes and visit dates come from Zumi's own spreadsheet. The site is 
   - "Made possible by", crediting her sheet, Maskedsound, 4everhugging and her stream community;
   - one small line at the end crediting the photographers and the video stills, which opens the licence list.
 
+  "▶ Relive the quest" in the opener plays her visits back as a movie on a map (full screen, with play, pause, skip and a slider): the trail draws itself to each centre in date order, the map glides in, the photo stands on its spot and the grade is stamped; it pulls back at the end of each month and shows the whole island at the end. It reads `data.json`, `geo.json`, `food.json`, `videos.json`, `stills.json` and `photos.json`, so new visits join by themselves. Same-day visits follow the order her videos went up, then the order inside a video; with no video, her S/N. Past 32 stops only the first, the newest and her best get a full card, so it stays about three minutes. With reduced motion it steps from stop to stop with no gliding. `pin` on a still in `stills.json` picks that photo and its round crop. The coastline is `assets/sg-outline.json`, © OpenStreetMap contributors (ODbL).
+
   Sections after the opener rise gently into view as you scroll. With reduced motion, nothing moves and everything shows at once.
 
   `#welcome`, `#about` (and the older `#pitch`), the logo and the 🏠 Home tab (first in the tab bar on every other tab) open it too. A link to any other tab (`#dashboard`, `#map`, `#food`, …) skips it.
