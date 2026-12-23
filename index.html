@@ -1929,6 +1929,79 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .pp-nav button{border:0;border-radius:99px;padding:8px 16px;background:var(--paper);color:var(--ink);font:700 15px var(--fb);cursor:pointer}
 .pp-nav button:disabled{opacity:.45;cursor:default}
 .pp-foot{margin:10px 2px 0;color:var(--muted);font-size:13px}
+/* ---------- Relive the quest: her visits played back on a map, full screen ---------- */
+.wl-go.rq{background:var(--kaya);color:#1b1300;box-shadow:0 3px 0 #B07B08}
+#rqBox{--sea:#C4D9D4;--cream:#FBF6EA;--edge:#E4D4C0;--rqink:#262C2A;--rqmut:#6F6657;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'%3E%3Cpath fill='%23FBF6EA' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23DAE6DE' d='M40 0h40v40H40z'/%3E%3Cg id='a'%3E%3Cpath fill='%23186862' d='M0 0h12A12 12 0 0 1 0 12zM40 0v12A12 12 0 0 1 28 0zM40 40H28a12 12 0 0 1 12-12zM0 40V28a12 12 0 0 1 12 12z'/%3E%3Cg fill='%23DEA842'%3E%3Ccircle cx='14' cy='14' r='4'/%3E%3Ccircle cx='26' cy='14' r='4'/%3E%3Ccircle cx='14' cy='26' r='4'/%3E%3Ccircle cx='26' cy='26' r='4'/%3E%3C/g%3E%3Cg fill='%23D67A74'%3E%3Ccircle cx='20' cy='11.5' r='4.6'/%3E%3Ccircle cx='20' cy='28.5' r='4.6'/%3E%3Ccircle cx='11.5' cy='20' r='4.6'/%3E%3Ccircle cx='28.5' cy='20' r='4.6'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='4.6' fill='%23BE262C'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23FBF6EA'/%3E%3C/g%3E%3Cuse href='%23a' x='40'/%3E%3Cpath d='M0 0h80M40 0v40M0 0v40' stroke='%23fff'/%3E%3C/svg%3E");
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--sea);color:var(--rqink);font-family:var(--fb);user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+#rqBox.night{--sea:#0C2A2B;--cream:#14302A;--edge:#2F5248;--rqink:#EAF4F0;--rqmut:#9DB5AD}
+#rqBox[open]{display:flex;flex-direction:column}
+#rqBox::backdrop{background:#0B1F1B}
+.rq-top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 16px;background:var(--red);color:#fff}
+.rq-top h2{margin:0;font:900 clamp(25px,6.6vw,38px)/.92 var(--fd);text-transform:uppercase;letter-spacing:.01em}
+.rq-top p{margin:3px 0 0;font-size:12.5px;font-weight:600;color:#FFE4DE}
+.rq-n{margin-left:auto;text-align:right;white-space:nowrap;font-size:11.5px;font-weight:600;color:#FFE4DE}
+.rq-n b{display:block;font:900 32px/.95 'Doto',var(--fd);color:#FFD978}
+.rq-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.2);color:#fff;font-size:18px;font-weight:700}
+.rq-tiles{flex:none;position:relative;z-index:2;height:24px;background:var(--tile) 0 0/48px 24px;box-shadow:0 3px 10px rgba(30,40,35,.18)}
+#rqBox.night .rq-tiles{filter:brightness(.88) saturate(.92)}
+.rq-map{position:relative;flex:1;min-height:0}
+.rq-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rq-osm{position:absolute;right:4px;top:4px;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--cream) 70%,transparent);font-size:10.5px;color:var(--rqmut);text-decoration:none}
+.rq-osm:hover{text-decoration:underline}
+.rq-card,.rq-sum{position:absolute;left:50%;bottom:10px;width:min(420px,calc(100% - 20px));margin:0;translate:-50% 0;will-change:transform;visibility:hidden}
+.rq-card{padding:14px;border-radius:20px;border:3px solid #fff;background:var(--tile) 0 0/36px 18px;box-shadow:0 8px 22px rgba(40,50,42,.28)}
+.rq-in{position:relative;border-radius:10px;background:var(--cream);padding:7px 7px 9px}
+.rq-ph{position:relative;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:var(--edge)}
+.rq-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rq-date{position:absolute;left:8px;top:8px;padding:5px 11px 4px;border-radius:99px;background:var(--red);color:#fff;font:800 16px/1 var(--fd);text-transform:uppercase;letter-spacing:.03em}
+.rq-tx{padding:9px 104px 0 5px;min-height:82px;display:flex;flex-direction:column}
+.rq-tx h3{margin:0;font:900 25px/.95 var(--fd);text-transform:uppercase;text-wrap:balance}
+.rq-d{margin:4px 0 0;font-size:14px;font-weight:700;line-height:1.25;color:var(--red)}
+#rqBox.night .rq-d{color:#FF9C92}
+.rq-q{margin:3px 0 0;font-size:12.5px;line-height:1.3;color:var(--rqmut);font-style:italic;overflow-wrap:anywhere}
+.rq-q:empty,.rq-d:empty{display:none}
+.rq-cr{margin:6px 5px 0;font-size:11px;color:var(--rqmut)}
+.rq-cr a{color:inherit}
+.rq-st{position:absolute;right:0;bottom:12px;width:108px;height:108px;pointer-events:none}
+.rq-st svg{display:block;width:100%;height:100%;overflow:visible}
+.rq-st text{font-family:var(--fd);font-weight:900;text-anchor:middle}
+.rq-sum{padding:16px 18px;border-radius:18px;background:var(--cream);border:3px solid #fff;box-shadow:0 8px 22px rgba(40,50,42,.25);text-align:center}
+#rqBox.night :is(.rq-card,.rq-sum){border-color:#3A5B51}
+.rq-sum h3{margin:0;font:900 34px/.95 var(--fd);text-transform:uppercase}
+.rq-sum p{margin:5px 0 0;font-size:14.5px;font-weight:600;color:var(--rqmut)}
+.rq-sum .bar{height:8px;margin-top:11px;border-radius:8px;background:var(--edge);overflow:hidden}
+.rq-sum .bar i{display:block;height:100%;border-radius:8px;background:var(--red)}
+.rq-gr{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin-top:11px;font-size:14px;font-weight:700}
+.rq-gr span{display:inline-flex;align-items:center;gap:5px}
+.rq-gr .st{width:24px;height:24px;font-size:16px;box-shadow:none}
+.rq-end{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:13px}
+.rq-end button{border:0;border-radius:99px;min-height:44px;padding:8px 18px;font-weight:700;font-size:15px;background:var(--red);color:#fff}
+.rq-end button+button{background:none;box-shadow:inset 0 0 0 2px var(--edge);color:var(--rqink)}
+.rq-ctl{position:relative;z-index:2;display:flex;align-items:center;gap:4px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px)) 8px;background:var(--cream)}
+.rq-ctl button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--rqink)}
+.rq-ctl button svg{width:20px;height:20px;fill:currentColor}
+.rq-ctl .rq-pp{background:var(--red);color:#fff}
+.rq-tr{position:relative;flex:1;min-width:0;height:44px;margin-left:8px}
+.rq-tr .ln{position:absolute;left:0;right:0;top:17px;height:5px;border-radius:5px;background:var(--edge);overflow:hidden}
+.rq-tr .ln i{position:absolute;inset:0;background:var(--red);transform-origin:left}
+.rq-tr .dt{position:absolute;top:15px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--edge)}
+.rq-tr .dt.on{background:var(--c);box-shadow:0 0 0 1.5px var(--cream)}
+.rq-tr .kn{position:absolute;top:10px;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.rq-tr small{position:absolute;bottom:-1px;font-size:11px;font-weight:600;color:var(--rqmut)}
+.rq-tr small+small{right:0}
+.rq-tr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:none}
+.rq-tr:has(input:focus-visible){outline:3px solid var(--kaya);outline-offset:2px;border-radius:6px}
+.rq-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* wide screens: the card sits on the left and the map keeps the rest */
+@media (min-width:860px),(max-height:500px){
+  .rq-card,.rq-sum{left:24px;translate:0 0;bottom:24px}
+  .rq-sum{width:min(400px,44%)}
+  .rq-ctl{padding-inline:20px}
+}
+@media (min-width:860px) and (min-height:620px){.rq-card{width:460px}.rq-tx h3{font-size:30px}.rq-st{width:124px;height:124px}.rq-tx{padding-right:122px}}
+@media (max-height:500px){.rq-top{padding-block:4px}.rq-top p{display:none}.rq-tiles{height:12px;background-size:24px 12px}.rq-card{width:min(300px,42%);padding:7px;bottom:6px;left:8px}.rq-ph{aspect-ratio:21/9}.rq-tx{padding:5px 74px 0 4px;min-height:58px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}}
+/* short phones: a slimmer card, so the map keeps its share */
+@media (max-width:859px) and (min-height:501px) and (max-height:740px){.rq-card{padding:9px;background-size:24px 12px}.rq-ph{aspect-ratio:2/1}.rq-tx{min-height:70px;padding-right:92px}.rq-tx h3{font-size:22px}.rq-d{font-size:13px}.rq-q{display:none}.rq-st{width:92px;height:92px}.rq-cr{margin-top:3px}}
 </style>
 </head>
 <body data-tab="dashboard">
@@ -2186,6 +2259,23 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
   <div class="pb-strip" hidden></div>
 </figure></dialog>
 
+<dialog id="rqBox" aria-label="Relive the quest">
+  <div class="rq-top"><div><h2>Relive the quest</h2><p>Zumi's Makan or Meh, stop by stop</p></div><div class="rq-n" aria-hidden="true"><b></b><span></span></div><button type="button" class="rq-x" aria-label="Close">✕</button></div>
+  <div class="rq-tiles" aria-hidden="true"></div>
+  <div class="rq-map"><canvas aria-hidden="true"></canvas>
+    <a class="rq-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Coastline © OpenStreetMap contributors</a>
+    <figure class="rq-card"><div class="rq-in"><div class="rq-ph"><img alt=""><span class="rq-date"></span></div>
+      <figcaption><div class="rq-tx"><h3></h3><p class="rq-d"></p><p class="rq-q"></p></div><p class="rq-cr"></p></figcaption><div class="rq-st" aria-hidden="true"></div></div></figure>
+    <div class="rq-sum"></div>
+  </div>
+  <div class="rq-ctl">
+    <button type="button" class="rq-prev" aria-label="Previous stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h3v12H3zM17 4v12L7 10z"/></svg></button>
+    <button type="button" class="rq-pp" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path/></svg></button>
+    <button type="button" class="rq-next" aria-label="Next stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h3v12h-3zM3 4v12l10-6z"/></svg></button>
+    <div class="rq-tr"><div class="ln"><i></i></div><div class="dts"></div><span class="kn"></span><small></small><small></small><input type="range" min="0" max="1000" step="1" value="0" aria-label="Where in the quest"></div>
+  </div>
+  <p class="rq-live" aria-live="polite"></p>
+</dialog>
 <script>
 const SNAPSHOT = {"updated":"2026-09-23T12:45:20+00:00","centres":[{"n":1,"name":"Adam Food Centre","addr":"2, Adam Road, S(289876)"},{"n":2,"name":"Amoy Street Food Centre","addr":"National Development Building, Annex B, Telok Ayer Street, S(069111)"},{"n":3,"name":"Bedok Food Centre","addr":"1, Bedok Road, S(469572)"},{"n":4,"name":"Beo Crescent Market","addr":"38A, Beo Crescent, S(169982)","s":[6,7.5,10,9,5],"t":37.5,"rk":"B","best":"AM to 5pm","note":"DYSON DRYER IN TOILET - WOW","d":"2026-04-20"},{"n":5,"name":"Berseh Food Centre","addr":"166, Jalan Besar, S(208877)"},{"n":6,"name":"Bukit Timah Market","addr":"Closed for redevelopment till 2029 (tentative)"},{"n":7,"name":"Chomp Chomp Food Centre","addr":"20, Kensington Park Road, S(557269)"},{"n":8,"name":"Commonwealth Crescent Market","addr":"31, Commonwealth Crescent, S(149644)"},{"n":9,"name":"Dunman Food Centre","addr":"271, Onan Road, S(424768)"},{"n":10,"name":"East Coast Lagoon Food Village","addr":"1220, East Coast Parkway, S(468960)"},{"n":11,"name":"Geylang Serai Market","addr":"Geylang Serai, S(402001)"},{"n":12,"name":"Golden Mile Food Centre","addr":"505, Beach Road, S(199583)","s":[10,8,7.5,8,8],"t":41.5,"rk":"A","best":"morning + lunch","note":"huge variety! highly recommend to visit","d":"2026-07-23"},{"n":13,"name":"Holland Village Market & Food Centre","addr":"1, Lorong Mambong, S(277700)"},{"n":14,"name":"Old Airport Road Food Centre","addr":"17, Old Airport Road, S(397972)","s":[10,9,8,8.5,6.5],"t":42.0,"rk":"A","best":"All Day","note":"Salt chicken wings BOMB #01-128 · Cho Kee Noodles #01-04 - SPINACH Noodles was yum","d":"2026-09-02"},{"n":15,"name":"Margaret Drive Hawker Centre","addr":"38A, Margaret Drive, S(142038)"},{"n":16,"name":"Market Street Hawker Centre","addr":"86, Market Street, CapitaSpring Building, S(048947)"},{"n":17,"name":"Marsiling Mall Hawker Centre","addr":"4, Woodlands Street 12, S(738623)"},{"n":18,"name":"Maxwell Food Centre","addr":"1, Kadayanallur Street, S(069184)","s":[9,9,6,6,6.5],"t":36.5,"rk":"B","best":"All Day","note":"Great for people visiting Singapore","d":"2026-04-20"},{"n":19,"name":"Newton Food Centre","addr":"500, Clemenceau Ave North, S(229495)","s":[5,8,4.5,8,8],"t":33.5,"rk":"C","best":"6 pm onwards","note":"Expensive but food quality is good and nice night vibe","d":"2026-07-16"},{"n":20,"name":"North Bridge Road Market & Food Centre","addr":"861, North Bridge Road, S(198783)","s":[6,5.5,5.5,9,6.5],"t":32.5,"rk":"C","best":"Open 24/7 but best in morning till lunch","note":"Great toilet. Food was mid but it might be cuz i went at 3 pm, lots of stalls were closed","d":"2026-08-06"},{"n":21,"name":"Pasir Panjang Food Centre","addr":"121, Pasir Panjang Road, S(118543)"},{"n":22,"name":"Sembawang Hills Food Centre","addr":"590, Upper Thomson Road, S(574419)"},{"n":23,"name":"Serangoon Garden Market","addr":"49A, Serangoon Garden Way, S(555945)"},{"n":24,"name":"Taman Jurong Market & Food Centre","addr":"3, Yung Sheng Road, S(618499)"},{"n":25,"name":"Tanglin Halt Market","addr":"48A, Tanglin Halt Road, S(148813)","s":[6.5,7,8,7.5,5],"t":34.0,"rk":"C","best":"Morning (6 am onwards)","note":"very neighbourhood hawker, food is average BUT the laksa man has aura and super friendly","d":"2026-09-09"},{"n":26,"name":"Tiong Bahru Market","addr":"30, Seng Poh Road, S(168898)","s":[6.5,9,7.5,9,8],"t":40.0,"rk":"A","best":"Morning","note":"My fav hawker :D","d":"2026-06-03"},{"n":27,"name":"Zion Riverside Food Centre","addr":"70, Zion Road, S(247792)"},{"n":28,"name":"ABC Brickworks Market & Food Centre","addr":"Blk 6, Jalan Bukit Merah, S(150006)"},{"n":29,"name":"Albert Centre Market & Food Centre","addr":"Blk 270, Queen Street, S(180270)"},{"n":30,"name":"Alexandra Village Food Centre","addr":"Blk 120, Bukit Merah Lane 1, S(150120)"},{"n":31,"name":"Blk 117 Aljunied Ave 2","addr":"Blk 117, Aljunied Ave 2, S(380117)"},{"n":32,"name":"Blk 226D Ang Mo Kio Ave 1","addr":"Blk 226D, Ang Mo Kio Ave 1, S(564226)"},{"n":33,"name":"Blk 341 Ang Mo Kio Ave 1","addr":"Blk 341, Ang Mo Kio Ave 1, S(560341)"},{"n":34,"name":"Mayflower Market & Food Centre","addr":"Blks 160/162, Ang Mo Kio Ave 4, S(560160/560162)"},{"n":35,"name":"Ang Mo Kio 628","addr":"Blk 628, Ang Mo Kio Ave 4, S(560628)","s":[4.5,9.5,7.5,7.5,5.5],"t":34.5,"rk":"C","best":"Morning till 2 pm","note":"BEST Peanut Pancake, i regret giving 4.5 for variation - should be 6.5 :c","d":"2026-06-09"},{"n":36,"name":"Ang Mo Kio Central Market & Food Center","addr":"Blk 724, Ang Mo Kio Ave 6, S(560724)"},{"n":37,"name":"Blk 409 Ang Mo Kio Ave 10","addr":"Blk 409, Ang Mo Kio Ave 10, S(560409)"},{"n":38,"name":"Chong Boon Market & Food Centre","addr":"Blk 453A, Ang Mo Kio Ave 10, S(561453)","s":[5.5,7.5,7,6.5,5],"t":31.5,"rk":"C","best":"Best to go for lunch - Stalls open till 7 pm","note":"Good Mee Rebeus","d":"2026-06-09"},{"n":39,"name":"Blk 527 Ang Mo Kio Ave 10","addr":"Blk 527, Ang Mo Kio Ave 10, S(560527)"},{"n":40,"name":"Blk 226H Ang Mo Kio Street 22","addr":"Blk 226H, Ang Mo Kio Street 22, S(568226)"},{"n":41,"name":"Blk 216 Bedok North Street 1","addr":"Blk 216, Bedok North Street 1, S(460216)"},{"n":42,"name":"Blk 511 Bedok North Street 3","addr":"Blk 511, Bedok North Street 3, S(460511)"},{"n":43,"name":"Blk 538 Bedok North Street 3","addr":"Blk 538, Bedok North Street 3, S(460538)"},{"n":44,"name":"Blk 85 Bedok North Street 4","addr":"Blk 85, Bedok North Street 4, S(460085)"},{"n":45,"name":"Blk 630 Bedok Reservoir Road","addr":"Blk 630, Bedok Reservoir Road, S(470630)"},{"n":46,"name":"Blk 16 Bedok South Road","addr":"Blk 16, Bedok South Road, S(460016)"},{"n":47,"name":"Bendemeer Market & Food Centre","addr":"Blk 29, Bendemeer Road, S(330029)","s":[6,8.5,7,7,6.5],"t":35.0,"rk":"B","best":"morning + lunch","note":"generation coffee was good","d":"2026-05-26"},{"n":48,"name":"Blks 221A/B Boon Lay Place","addr":"Blks 221A/B, Boon Lay Place, S(641221/642221)"},{"n":49,"name":"Blk 163 Bukit Merah Central","addr":"Blk 163, Bukit Merah Central, S(150163)"},{"n":50,"name":"Blk 115 Bukit Merah View","addr":"Blk 115, Bukit Merah View, S(151115)"},{"n":51,"name":"Changi Village Hawker Centre","addr":"Blks 2/3, Changi Village Road, S(500002/500003)","s":[6,5.5,8,6,7.5],"t":33.0,"rk":"C","best":"Everything closes by 9 pm weekdays","note":"cool secluded place but the food quality wasnt worth the distance required to travel","d":"2026-07-30"},{"n":52,"name":"Chinatown Complex Market & Hawker Centre","addr":"Blk 335, Smith Street, S(050335)","s":[5.5,8,10,5,6.5],"t":35.0,"rk":"B","best":"morning + lunch","note":"less stall available after 2 pm. mainly Chinese food","d":"2026-07-16"},{"n":53,"name":"Chong Pang Market & Food Centre","addr":"Blks 104/105, Yishun Ring Road, S(760104/760105)"},{"n":54,"name":"Blks 79/79A Circuit Road","addr":"Blks 79/79A, Circuit Road, S(370079/371079)"},{"n":55,"name":"Blk 80 Circuit Road","addr":"Blk 80, Circuit Road, S(370080)"},{"n":56,"name":"Blk 89 Circuit Road","addr":"Blk 89, Circuit Road, S(370089)"},{"n":57,"name":"Blk 353 Clementi Ave 2","addr":"Blk 353, Clementi Ave 2, S(120353)"},{"n":58,"name":"Blk 448 Clementi Ave 3","addr":"Blk 448, Clementi Ave 3, S(120448)"},{"n":59,"name":"Blk 726 Clementi West Street 2","addr":"Blk 726, Clementi West Street 2, S(120726)"},{"n":60,"name":"Blk 7 Empress Road","addr":"Blk 7, Empress Road, S(260007)"},{"n":61,"name":"Blk 4A Eunos Crescent","addr":"Blk 4A, Eunos Crescent, S(402004)"},{"n":62,"name":"Geylang Bahru Food Centre","addr":"Blk 69, Geylang Bahru, S(330069)","s":[8,9,9,7,5],"t":38.0,"rk":"B","best":"stalls still open after 3 pm","note":"THE FOOD WAS SO GOOD - THE MICHELLIN RECOMMENDED WORTH IT. BEST DUCK RICE!","d":"2026-09-14"},{"n":63,"name":"Ghim Moh Hawker Centre","addr":"Blk 20, Ghim Moh Road, S(270020)","s":[8,9.5,9,7,6.5],"t":40.0,"rk":"A","best":"Morning + Lunch","note":"Everything I ate was delicious!Not a touristy spot - highly recommend.","d":"2026-08-06"},{"n":64,"name":"Blks 13/14 Haig Road","addr":"Blks 13/14, Haig Road, S(430013/430014)"},{"n":65,"name":"Havelock Road Cooked Food Center","addr":"Blks 22A/B, Havelock Road, S(161022/162022)"},{"n":66,"name":"Blk 44 Holland Drive","addr":"Blk 44, Holland Drive, S(270044)"},{"n":67,"name":"Hong Lim Market & Food Centre","addr":"Blk 531A, Upper Cross Street, S(051531)"},{"n":68,"name":"Hougang Hainanese Village Center","addr":"Blk 105, Hougang Ave 1, S(530105)","s":[6.5,9,6.5,8.5,7],"t":37.5,"rk":"B","best":"best to go before 2 pm cuz everything close after that","note":"laksa was so good! mainly Chinese food","d":"2026-07-09"},{"n":69,"name":"Blk 4A Jalan Batu","addr":"Blk 4A, Jalan Batu, S(432004)"},{"n":70,"name":"Blk 112 Jalan Bukit Merah","addr":"Blk 112, Jalan Bukit Merah, S(160112)"},{"n":71,"name":"Blk 1 Jalan Kukoh","addr":"Blk 1, Jalan Kukoh, S(161001)"},{"n":72,"name":"Blk 347 Jurong East Ave 1","addr":"Blk 347, Jurong East Ave 1, S(600347)"},{"n":73,"name":"Blk 254 Jurong East Street 24","addr":"Blk 254, Jurong East Street 24, S(600254)"},{"n":74,"name":"Blk 505 Jurong West Street 52","addr":"Blk 505, Jurong West Street 52, S(640505)"},{"n":75,"name":"209 Kovan Market & Food Centre","addr":"Blk 209, Hougang Street 21, S(530209)","s":[6.5,8,9.5,7,6.5],"t":37.5,"rk":"B","best":"Ideal time: 10 am, everything closes by 2pm","note":"Dont eat the Indonesian Stall - was mid","d":"2026-08-13"},{"n":76,"name":"Blk 84 Marine Parade Central","addr":"Blk 84, Marine Parade Central, S(440084)"},{"n":77,"name":"Blk 50A Marine Terrace","addr":"Blk 50A, Marine Terrace, S(441050)"},{"n":78,"name":"Blks 20/21 Marsiling Lane","addr":"Blks 20/21, Marsiling Lane, S(730020/730021)"},{"n":79,"name":"Blk 159 Mei Chin Road","addr":"Blk 159, Mei Chin Road, S(140159)"},{"n":80,"name":"Blk 58 New Upper Changi Road","addr":"Blk 58, New Upper Changi Road, S(461058)"},{"n":81,"name":"Blk 208B New Upper Changi Road","addr":"Blk 208B, New Upper Changi Road, S(462208)"},{"n":82,"name":"Blk 51 Old Airport Road","addr":"Blk 51, Old Airport Road, S(390051)"},{"n":83,"name":"Pek Kio Market & Food Centre","addr":"Blk 41A, Cambridge Road, S(211041)"},{"n":84,"name":"People's Park Complex Food Centre","addr":"Blk 32, New Market Road, S(050032)","s":[6,8,9.5,7.5,7.5],"t":38.5,"rk":"B","best":"Lunch & Dinner","note":"Duck rice is famous (didnt try) very affordable place","d":"2026-07-23"},{"n":85,"name":"Redhill Market","addr":"Blk 79, Redhill Lane, S(150079)","s":[4,6.5,6.5,6,4],"t":27.0,"rk":"D","best":"AM to 2 pm","note":"Feels like a kopitiam rather than hawker","d":"2026-04-20"},{"n":86,"name":"Redhill Food Center","addr":"Blk 85, Redhill Lane, S(150085)","s":[9,9,8,8,6],"t":40.0,"rk":"A","best":"AM to 2 pm","note":"Great place overall","d":"2026-04-20"},{"n":87,"name":"Blk 320 Shunfu Road","addr":"Blk 320, Shunfu Road, S(570320)"},{"n":88,"name":"Blk 49 Sims Place","addr":"Blk 49, Sims Place, S(380049)"},{"n":89,"name":"Blk 137 Tampines Street 11","addr":"Blk 137, Tampines Street 11, S(521137)"},{"n":90,"name":"Blk 6 Tanjong Pagar Plaza","addr":"Blk 6, Tanjong Pagar Plaza, S(081006)"},{"n":91,"name":"Blk 37A Teban Gardens Road","addr":"Blk 37A, Teban Gardens Road, S(601037)"},{"n":92,"name":"Tekka Market","addr":"Blk 665, Buffalo Road, S(210665)"},{"n":93,"name":"Blk 11 Telok Blangah Crescent","addr":"Blk 11, Telok Blangah Crescent, S(090011)"},{"n":94,"name":"Blk 79 Telok Blangah Drive","addr":"Blk 79, Telok Blangah Drive, S(100079)"},{"n":95,"name":"Blk 82 Telok Blangah Drive","addr":"Blk 82, Telok Blangah Drive, S(100082)"},{"n":96,"name":"Blk 36 Telok Blangah Rise","addr":"Blk 36, Telok Blangah Rise, S(090036)"},{"n":97,"name":"Blk 127 Toa Payoh Lorong 1","addr":"Blk 127, Lorong 1 Toa Payoh, S(310127)"},{"n":98,"name":"Blk 74 Toa Payoh Lorong 4","addr":"Blk 74, Lorong 4 Toa Payoh, S(310074)"},{"n":99,"name":"Blk 93 Toa Payoh Lorong 4","addr":"Blk 93, Lorong 4 Toa Payoh, S(310093)"},{"n":100,"name":"Blk 75 Toa Payoh Lorong 5","addr":"Blk 75, Lorong 5 Toa Payoh, S(310075)"},{"n":101,"name":"Blk 22 Toa Payoh Lorong 7","addr":"Blk 22, Lorong 7 Toa Payoh, S(310022)"},{"n":102,"name":"Toa Payoh Lorong 8","addr":"Blk 210, Lorong 8 Toa Payoh, S(310210)","s":[7.5,9,8.5,7,6],"t":38.0,"rk":"B","best":"Morning + Lunch","note":"East Seafood White Meehoon #01-06 stall is worth it","d":"2026-07-30"},{"n":103,"name":"Blk 17 Upper Boon Keng Road","addr":"Blk 17, Upper Boon Keng Road, S(380017)"},{"n":104,"name":"Blk 502 West Coast Drive","addr":"Blk 502, West Coast Drive, S(120502)"},{"n":105,"name":"Blk 503 West Coast Drive","addr":"Blk 503, West Coast Drive, S(120503)"},{"n":106,"name":"Whampoa Food Centre","addr":"Blk 90, Whampoa Drive, S(320090)","s":[6,6.5,5.5,5,6],"t":29.0,"rk":"D","best":"Morning (although half the stall was closed when i went at 9 am)","note":"did both whampoa together","d":"2026-07-09"},{"n":107,"name":"Blks 91/92 Whampoa Drive","addr":"Blks 91/92, Whampoa Drive, S(320091/320092)","s":[6,6.5,5.5,5,6],"t":29.0,"rk":"D","best":"Afternoon","note":"was better in the past, nothing really impressed me","d":"2026-07-09"},{"n":108,"name":"Ci Yuan Hawker Centre","addr":"51, Hougang Ave 9, S(538776)"},{"n":109,"name":"Bukit Panjang Hawker Centre & Market","addr":"2, Bukit Panjang Ring Road, S(679947)"},{"n":110,"name":"Hawker Centre @ Our Tampines Hub","addr":"1 Tampines Walk, S(528523)"},{"n":111,"name":"Kampung Admiralty Hawker Centre","addr":"Blk 676, Woodlands Drive 71, #02-44, S(730676)"},{"n":112,"name":"Yishun Park Hawker Centre","addr":"51, Yishun Avenue 11, S(768867)"},{"n":113,"name":"Jurong West Hawker Centre","addr":"50, Jurong West Street 61, S(648202)"},{"n":114,"name":"Pasir Ris Central Hawker Centre","addr":"110, Pasir Ris Central, S(519641)"},{"n":115,"name":"Fernvale Hawker Centre and Market","addr":"21, Sengkang West Avenue, S(797650)"},{"n":116,"name":"One Punggol Hawker Centre","addr":"1, Punggol Drive, S(828629)"},{"n":117,"name":"Senja Hawker Centre","addr":"2, Senja Close, S(677632)"},{"n":118,"name":"Bukit Canberra Hawker Centre","addr":"21, Canberra Link, S(756973)"},{"n":119,"name":"Buangkok Hawker Centre","addr":"70, Compassvale Bow, S(544692)"},{"n":120,"name":"Anchorvale Village Hawker Centre","addr":"339, Anchorvale Road, S(540339)"},{"n":121,"name":"Woodleigh Village Hawker Centre","addr":"202C, Woodleigh Link, S(363202)"},{"n":122,"name":"Bukit Batok West Hawker Centre","addr":"Blk 469, Bukit Batok West Ave 9, S(650469)"},{"n":123,"name":"Punggol Coast Hawker Centre","addr":"84 Punggol Way, S(829911)"}]};
 (async function(){
@@ -2529,6 +2619,7 @@ function renderWelcome(calm){
       </div>
       <div class="wl-acts wl-in" style="--i:5">
         <button type="button" class="wl-go" data-wgo="dashboard">Explore the ratings →</button>
+        ${R.filter(d=>d.d && geoOf(d)).length>2 ? '<button type="button" class="wl-go rq" data-rqgo>▶ Relive the quest</button>' : ''}
         ${wlAlbums.length ? `<button type="button" class="wl-go alt wl-go-ph" data-wgo="photos">📸 See the photos <span class="wl-new">New</span></button>` : ''}
         ${vids.length ? `<button type="button" class="wl-go alt" data-wto="wlVids">▶ Watch the visits</button>` : ''}
       </div>
@@ -5906,6 +5997,297 @@ renderWelcome();
 setTab((location.hash||'').slice(1) || 'welcome', 'load');
 // the search box shows on the welcome page before the ratings have loaded: anything typed by now is looked up
 if(hsQ.value.trim() && document.activeElement===hsQ) hsRun();
+
+/* ---------- Relive the quest ---------- */
+// Her visits as a little movie on a map. Everything comes from the site's own data, so a new visit joins by itself.
+// The whole movie is a list of timed parts (rq.segs) and rqDraw(t) paints any moment of it, so play, skip and the
+// slider all just change t. With reduced motion, t snaps to the settled moment of each part and nothing glides.
+const rqBox = document.getElementById('rqBox'), rqQ = s => rqBox.querySelector(s);
+const rq = {t:0, on:false, land:null, imgs:{}, cap:2.25, slow:0, fr:0};
+// Order: visit date, then (same day) the order her videos went up and the order inside one video. Same-day visits with
+// no video have no known order, so they follow by her S/N.
+function rqStops(){
+  const when = d => { const v = VIDS.filter(v=>v.n.includes(d.n)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))[0]; if(!v) return null;
+    const ws = FOOD.filter(x=>x.n.includes(d.n) && x.w && x.w[0]===v.id).map(x=>x.w[1]);
+    return {at:v.at||'', s:(v.s||{})[d.n] ?? (ws.length ? Math.min(...ws) : 0)}; };
+  return R.filter(d=>d.d).map(d=>({d, v:when(d)})).sort((a,b)=>a.d.d.localeCompare(b.d.d) || !a.v - !b.v
+    || (a.v && b.v ? a.v.at.localeCompare(b.v.at) || a.v.s-b.v.s : 0) || a.d.n-b.d.n).map(({d})=>{
+    const g = geoOf(d); return {d, p: g ? rqXY(g.lng, g.lat) : null, pic: rqPic(d)}; });
+}
+const rqXY = (lng,lat) => [(lng-103.82)*1000, (1.35-lat)*1000];   // map units: a thousandth of a degree, about 111 m
+const rqPin = s => Array.isArray(s.pin) && s.pin.length===3 && s.pin.every(v=>typeof v==='number' && v>0 && v<=100) ? s.pin.map(v=>v/100) : null;
+// the photo for a stop, only ever of that centre: a dish of hers there, else a scene from that part of the visit's
+// video marked for this, else the centre's own photo, else any scene from the visit
+function rqPic(d){
+  const still = (s,x) => { const p = /(\d+)% +(\d+)%/.exec(s.pos||''); return {src:s.src, small:thumbOf(s.src), pin:rqPin(s) || [p ? p[1]/100 : .5, p ? p[2]/100 : .5, .6], pos:s.pos, x, credit:`Still: ${esc(s.credit)}`}; };
+  const ds = FOOD.filter(x=>x.n.includes(d.n)).map(x=>({x, s:dishStill(x)})).filter(o=>o.s);
+  const pick = ds.find(o=>rqPin(o.s)) || ds.find(o=>o.s.home===true) || ds.find(o=>o.x.w) || ds[0];
+  if(pick) return still(pick.s, pick.x);
+  const sc = Object.entries(STILLS).filter(([k,s])=>{ const [id,sec] = k.split('@'), v = VIDS.find(v=>v.id===id); return s.kind==='scene' && v && v.n.includes(d.n) && centreAt(v,+sec)===d.n; }).map(e=>e[1]);
+  const mark = sc.find(rqPin); if(mark) return still(mark);
+  const ph = PHOTOS[d.n];
+  if(ph){ const p = /(\d+)% +(\d+)%/.exec(ph.pos||''); return {src:ph.src, small:ph.src, pin:[p ? p[1]/100 : .5, p ? p[2]/100 : .5, .8], pos:ph.pos, light:okLight(ph.light) ? ph.light : 0,
+    credit:`Photo: <a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.credit)}</a>, ${esc(ph.licence)}`}; }
+  return sc[0] ? still(sc[0]) : null;
+}
+const rqDist = (a,b) => a && b ? Math.hypot(a[0]-b[0], a[1]-b[1]) : 0;
+function rqBuild(){
+  const st = rq.stops = rqStops(), n = st.length, segs = rq.segs = [];
+  // a short list gets a card at every stop. A long one keeps the card for its highlights (the first, the newest and
+  // her best) and hurries through the rest, so the movie stays about three minutes however far she gets
+  const long = n>32, top = new Set(long ? [0, n-1, ...[...st.keys()].sort((a,b)=>st[b].d.t-st[a].d.t).slice(0,16)] : st.keys());
+  const stay = n>14 ? 2.6 : 3.2; let t = 0, from = -1;
+  const add = (k,dur,o) => { segs.push({k, t0:t, dur, ...o}); t += dur; };
+  add('intro', 2.4, {cam:'all'});
+  st.forEach((s,i)=>{
+    s.full = top.has(i);
+    const prev = i ? st[i-1] : null;
+    s.leg = prev && prev.p && s.p ? rqLeg(prev.p, s.p, i%2 ? 1 : -1) : null;
+    add('go', s.full ? 1.15 + Math.min(1, rqDist(prev && prev.p, s.p)/180) : .4, {i});
+    s.at = t; add('stay', s.full ? stay : .4, {i});
+    const m = s.d.d.slice(0,7), next = st[i+1];
+    if(next && next.d.d.slice(0,7)!==m){ add('month', long ? 1.7 : 2.5, {i, m, k0:from+1, cam:'mid'}); from = i; }
+  });
+  add('end', 3.4, {i:n-1, cam:'all'});
+  rq.total = t;
+}
+// one leg of the trail: a gentle curve, sampled with its running length
+function rqLeg(a,b,side){
+  const k = .17*side, q = [(a[0]+b[0])/2-(b[1]-a[1])*k, (a[1]+b[1])/2+(b[0]-a[0])*k], pts = []; let L = 0, last = a;
+  for(let i=0;i<=48;i++){ const u=i/48, w=1-u, p=[w*w*a[0]+2*u*w*q[0]+u*u*b[0], w*w*a[1]+2*u*w*q[1]+u*u*b[1]];
+    L += Math.hypot(p[0]-last[0],p[1]-last[1]); pts.push([p[0],p[1],L]); last = p; }
+  return {pts, L};
+}
+const rqAlong = (leg,s) => { const p = leg.pts; let i = 1; while(i<p.length-1 && p[i][2]<s) i++;
+  const a = p[i-1], b = p[i], u = b[2]>a[2] ? Math.min(1,(s-a[2])/(b[2]-a[2])) : 0; return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u]; };
+const rqC = v => Math.max(0, Math.min(1, v)), rqEase = u => u<.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2, rqOut = u => 1-Math.pow(1-u,3);
+const rqBack = u => 1+2.4*Math.pow(u-1,3)+1.4*Math.pow(u-1,2);
+const rqMix = (a,b,u) => a+(b-a)*u;
+// where the camera rests: x and y on the map, px per map unit (as a log, so zooming feels even), and the spot on screen
+// it centres on (the middle of whatever the header, card and controls leave free)
+function rqLayout(){
+  const c = rqQ('canvas'), W = c.clientWidth, H = c.clientHeight, side = matchMedia('(min-width:860px),(max-height:500px)').matches;
+  const cw = rqQ('.rq-card').offsetWidth; let ch = 0; rq.card = -1;
+  rq.stops.forEach(s=>{ if(s.full){ rqWords(s); ch = Math.max(ch, rqQ('.rq-card').offsetHeight); } });   // room for the tallest card
+  const fit = (x0,y0,x1,y1,w,h) => Math.log(Math.min(w/(x1-x0), h/(y1-y0)));
+  const ps = ON_MAP.map(d=>{ const g=geoOf(d); return rqXY(g.lng,g.lat); }), xs = ps.map(p=>p[0]), ys = ps.map(p=>p[1]);
+  const b = [Math.min(...xs)-8, Math.min(...ys)-10, Math.max(...xs)+8, Math.max(...ys)+8], all = [-212,-126,226,148];
+  const sumH = side ? 0 : 190, free = side ? {x:cw+24+(W-cw-24)/2, y:H/2+30, w:W-cw-24, h:H} : {x:W/2, y:(H-ch-10)/2, w:W, h:H-ch-10};
+  const over = side ? {x:Math.min(400,W*.44)+24, w:W-Math.min(400,W*.44)-24, h:H} : {x:0, w:W, h:H-sumH};
+  const wide = q => ({x:(q[0]+q[2])/2, y:(q[1]+q[3])/2, z:fit(...q, over.w-24, over.h-30), sx:over.x+over.w/2, sy:over.h/2});
+  rq.view = {W, H, side, r: Math.max(26, Math.min(side ? 56 : 46, free.h*.17)), all:wide(all), mid:wide(b), free,
+    near: Math.log(Math.max(3.2, Math.min(9, Math.min(free.w,free.h*1.25)/78)))};
+  rq.view.crowd = rq.view.mid.z;
+}
+function rqCam(seg){
+  const V = rq.view; if(seg.cam) return V[seg.cam];
+  const s = rq.stops[seg.i]; if(!s.p) return {...V.mid};
+  if(!s.full) return {x:rqMix(V.mid.x,s.p[0],.45), y:rqMix(V.mid.y,s.p[1],.45), z:V.mid.z+.55, sx:V.W/2+(V.side?V.free.x-V.W/2:0)*.6, sy:V.H/2};
+  return {x:s.p[0], y:s.p[1], z:V.near, sx:V.free.x, sy:Math.max(V.free.y+V.r*.95, 2*V.r+44)};
+}
+// the moment t, worked out from scratch
+function rqAt(t){
+  const S = rq.segs; let k = S.length-1; while(k && S[k].t0>t) k--;
+  let seg = S[k], e = t-seg.t0;
+  if(REDUCED){ if(seg.k==='go') seg = S[++k]; e = seg.dur; }   // settled: no travel, no landing
+  const u = rqC(e/seg.dur), A = rqCam(S[Math.max(0,k-1)]), B = rqCam(seg);
+  let m, dip = 0;
+  if(seg.k==='go'){ m = rqEase(u); const s = rq.stops[seg.i], far = S[k-1].k==='stay' ? Math.log(1+rqDist(s.p, seg.i ? rq.stops[seg.i-1].p : null)/60) : 0; dip = s.full ? Math.min(far, 1.5)*Math.sin(Math.PI*m) : 0; }
+  else m = seg.k==='stay' ? 1 : rqEase(rqC(e/Math.min(1.5, seg.dur*.62)));
+  const cam = {}; ['x','y','z','sx','sy'].forEach(q=>cam[q] = rqMix(A[q],B[q],m));
+  cam.z = Math.max(Math.min(cam.z, rq.view.all.z), cam.z-dip);
+  if(seg.k==='stay' && rq.stops[seg.i].full && !REDUCED) cam.z += .05*u;   // a slow drift in, so a stop is never frozen
+  else if(!REDUCED && k && S[k-1].k==='stay' && rq.stops[S[k-1].i].full) cam.z += .05*(1-m);
+  return {seg, k, e, u, m, cam};
+}
+function rqLand(){   // the coastline, once: rounded paths in map units
+  const J = rq.land, path = rings => { const P = new Path2D(); rings.forEach(r=>{ const q=[]; for(let i=0;i<r.length;i+=2) q.push(rqXY(103+r[i]/1e4, r[i+1]/1e4));
+    if(q.length<3) return; const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2], s=mid(q[q.length-1],q[0]); P.moveTo(...s);
+    q.forEach((p,i)=>P.quadraticCurveTo(...p, ...mid(p,q[(i+1)%q.length]))); P.closePath(); }); return P; };
+  rq.sg = path(J.sg); rq.near = path(J.near); rq.water = path(J.water);
+}
+const RQ_DAY = {sea:'#C4D9D4', shoal:'#B3CCC6', shoal2:'#A6C1BA', wave:'#B0C9C3', land:'#F4ECD8', near:'#E3DFCB', edge:'#93A498', grid:'#EADFC8', ring:'#A39678', hole:'#FBF6EA', text:'#9C9078', trail:'#BE262C', tag:'#262C2A', halo:'#F4ECD8'};
+const RQ_NIGHT = {sea:'#0C2A2B', shoal:'#103535', shoal2:'#143F3D', wave:'#1A4543', land:'#1F3D35', near:'#17302B', edge:'#3F665A', grid:'#274840', ring:'#6E8F84', hole:'#1F3D35', text:'#7C9A90', trail:'#E5695F', tag:'#EAF4F0', halo:'#1F3D35'};
+function rqImg(src){ let i = rq.imgs[src]; if(!i){ i = rq.imgs[src] = new Image(); i.decoding = 'async'; i.onload = ()=>{ if(rqBox.open && !rq.on) rqDraw(); }; i.src = src; } return i; }
+function rqDraw(){
+  const V = rq.view, c = rqQ('canvas'), g = c.getContext('2d'), P = rq.pal, now = rqAt(rq.t), {seg, cam, e, u, m} = now, st = rq.stops, n = st.length, s = Math.exp(cam.z);
+  const X = p => (p[0]-cam.x)*s+cam.sx, Y = p => (p[1]-cam.y)*s+cam.sy, seen = (x,y,r) => x>-r && y>-r && x<V.W+r && y<V.H+r;
+  g.setTransform(rq.k,0,0,rq.k,0,0); g.globalAlpha = 1; g.fillStyle = P.sea; g.fillRect(0,0,V.W,V.H);
+  const x0 = cam.x-cam.sx/s, y0 = cam.y-cam.sy/s, x1 = x0+V.W/s, y1 = y0+V.H/s;
+  // waves and grid keep their place on the map; as it zooms, every second one fades in or out
+  const lv = Math.log2(74/s), step = 2**Math.floor(lv), fade = lv-Math.floor(lv);
+  g.strokeStyle = P.wave; g.lineWidth = 1.5; g.lineCap = 'round';
+  for(let j=Math.floor(y0/step*2); j<=y1/step*2; j++) for(let i=Math.floor(x0/step); i<=x1/step; i++){
+    const odd = (i&1)||(j&1); g.globalAlpha = odd ? 1-fade : 1; if(g.globalAlpha<.05) continue;
+    const x = X([(i+(j&1?.5:0))*step,0]), y = Y([0,j*step/2]); g.beginPath(); g.arc(x-6,y,6,.35,2.8); g.moveTo(x+11.6,y+2); g.arc(x+6,y,6,.35,2.8); g.stroke(); }
+  g.globalAlpha = 1;
+  if(rq.land){
+    g.save(); g.setTransform(rq.k*s,0,0,rq.k*s,rq.k*X([0,0]),rq.k*Y([0,0])); g.lineJoin = 'round';
+    const line = (p,col,w) => { g.strokeStyle = col; g.lineWidth = w/s; g.stroke(p); };
+    [rq.near,rq.sg].forEach(p=>{ line(p,P.shoal,24); }); [rq.near,rq.sg].forEach(p=>{ line(p,P.shoal2,11); });
+    g.fillStyle = P.near; g.fill(rq.near); g.fillStyle = P.land; line(rq.sg,P.edge,2.6); g.fill(rq.sg);
+    g.clip(rq.sg); g.lineWidth = 1/s; g.strokeStyle = P.grid;
+    for(const [o,a] of [[0,1],[1,1-fade]]){ g.globalAlpha = a; g.beginPath();
+      for(let i=Math.floor(x0/step); i<=x1/step; i++) if((i&1)===o){ g.moveTo(i*step,y0); g.lineTo(i*step,y1); }
+      for(let j=Math.floor(y0/step); j<=y1/step; j++) if((j&1)===o){ g.moveTo(x0,j*step); g.lineTo(x1,j*step); } g.stroke(); }
+    g.restore(); g.save(); g.setTransform(rq.k*s,0,0,rq.k*s,rq.k*X([0,0]),rq.k*Y([0,0])); line(rq.water,P.edge,1.6); g.fillStyle = P.shoal; g.fill(rq.water); g.restore();
+  }
+  const cur = seg.i ?? -1, done = seg.k==='go' ? cur-1 : cur;   // the last stop she has reached
+  const over = seg.k==='month' || seg.k==='end' ? m : seg.k==='go' && now.k && rq.segs[now.k-1].k==='month' ? 1-m : 0;   // 1 when pulled back
+  // every centre she hasn't reached yet: a small open ring
+  const got = new Set(st.slice(0,done+1).map(x=>x.d.n)), rr = Math.max(2, Math.min(5, 1.2+s*.75));
+  g.lineWidth = 1.4; g.strokeStyle = P.ring; g.fillStyle = P.hole;
+  rq.dots.forEach(o=>{ if(got.has(o.n)) return; const x=X(o.p), y=Y(o.p); if(!seen(x,y,9)) return; g.beginPath(); g.arc(x,y,rr,0,7); g.fill(); g.stroke(); });
+  // the trail: round dots at a fixed spacing on the map. The newest leg is bold; older ones fade back
+  const trail = (leg,to,a) => { const l = Math.log2(10/s), f = l-Math.floor(l), gap = 2**Math.floor(l); g.fillStyle = P.trail;
+    for(let i=0;i*gap<=to;i++){ const al = a*(i&1 ? 1-f : 1); if(al<.04) continue; const q = rqAlong(leg,i*gap), x=X(q), y=Y(q); if(!seen(x,y,4)) continue; g.globalAlpha = al; g.beginPath(); g.arc(x,y,2.5,0,7); g.fill(); } g.globalAlpha = 1; };
+  const last = Math.max(1, done-9);
+  for(let i=seg.k==='end' && n<=40 ? 1 : last; i<=done; i++) if(st[i].leg){
+    const age = done-i+(seg.k==='go' ? m : 0), a = Math.max(.14, .85-age*.3), inM = seg.k==='month' && i>=seg.k0 ? .85 : seg.k==='end' ? .4 : 0;
+    trail(st[i].leg, st[i].leg.L, Math.max(a*(seg.k==='end' ? 1-m : 1), inM*m)); }
+  // area names, quietly, once there is room for them
+  const an = rqC((s-2.4)/1.4); const boxes = [];
+  const label = (t,x,y,font,col,a,halo) => { g.font = font; const w = g.measureText(t).width/2+5, b=[x-w,y-9,x+w,y+9];
+    if(x-w<4 || x+w>V.W-4 || y<26 || boxes.some(q=>b[0]<q[2] && b[2]>q[0] && b[1]<q[3] && b[3]>q[1])) return; boxes.push(b);
+    g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; if(halo){ g.strokeStyle = P.halo; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeText(t,x,y); } g.fillStyle = col; g.fillText(t,x,y); g.globalAlpha = 1; };
+  const R0 = V.r, pinS = i => { const q = st[i]; if(!q || !q.p) return 0;   // how big the photo of stop i is right now, 0 to 1
+    if(seg.i===i && seg.k==='stay'){ const w = rqC(e/(q.full ? .45 : .16)); return REDUCED ? 1 : Math.max(0, rqBack(w)); }
+    if((seg.k==='go' && i===seg.i-1 && rq.segs[now.k-1].k==='stay') || (seg.i===i && (seg.k==='month' || seg.k==='end'))) return REDUCED ? 0 : 1-rqEase(rqC(e/Math.min(.5, seg.dur*.8)));
+    return 0; };
+  const big = i => R0*(st[i].full ? 1 : .8);
+  // stops she has rated: a dot in its grade's colour, with the letter when there is room
+  const act = [done, done-1].filter(i=>i>=0 && pinS(i)>.02);
+  act.forEach(i=>{ const k = pinS(i), r = big(i)*k, x=X(st[i].p), y=Y(st[i].p); boxes.push([x-r-4,y-2*r-24,x+r+4,y+12]); });
+  const dr = Math.max(4.2, Math.min(11, (n>60 ? 2.6 : 3.8)+s*1.25)), lim = Math.min(1, .55+.45*24/Math.max(24,done+1));
+  for(let i=0;i<=done;i++){ const q=st[i]; if(!q.p) continue; const x=X(q.p), y=Y(q.p); if(!seen(x,y,14)) continue; const under = act.includes(i) && pinS(i)>.5, r = under ? 5.5 : dr*(s>3 ? 1 : lim);
+    g.beginPath(); g.arc(x,y,r,0,7); g.fillStyle = rq.col[q.d.rk]||'#777'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = '#fff'; g.stroke();
+    if(r>8){ g.fillStyle = '#fff'; g.font = `900 ${r*1.45}px 'Big Shoulders Display',sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(q.d.rk,x,y+r*.08); } boxes.push([x-r,y-r,x+r,y+r]); }
+  if(an>0 && !over) for(let i=done;i>=0;i--){ const q=st[i]; if(!q.p) continue; const x=X(q.p), y=Y(q.p); if(seen(x,y,0) && !(act.includes(i) && st[i].full)) label(q.d.sh,x,y+dr+11,"600 12px 'Instrument Sans',sans-serif",P.tag,an*.9,true); }
+  if(an>0) rq.areas.forEach(o=>{ const x=X(o.p), y=Y(o.p), w=o.t.length*4+4; if(!seen(x,y,0)) return;
+    const clear = dy=>!rq.dots.some(q=>{ const a=X(q.p)-x, b=Y(q.p)-y-dy; return Math.abs(a)<w+rr && Math.abs(b)<9+rr; }), dy = [0,-18,18,-34,34,-50,50].find(clear);   // beside the rings, not over them
+    if(dy!==undefined) label(o.t,x,y+dy,"800 15px 'Big Shoulders Display',sans-serif",P.text,an*.8,true); });
+  // the leg being walked, with a marker at its head
+  if(seg.k==='go' && st[cur].p){ const leg = st[cur].leg; if(leg){ const L = leg.L*m, q = rqAlong(leg,L), x=X(q), y=Y(q); trail(leg,L,1); g.beginPath(); g.arc(x,y,7,0,7); g.fillStyle=P.trail; g.fill(); g.lineWidth=2.5; g.strokeStyle='#fff'; g.stroke(); } }
+  if(seg.k==='stay' && st[cur].p && st[cur].full && e<.7 && !REDUCED){ const w = e/.7; g.globalAlpha = 1-w; g.beginPath(); g.arc(X(st[cur].p),Y(st[cur].p),8+26*rqOut(w),0,7); g.lineWidth = 3; g.strokeStyle = P.trail; g.stroke(); g.globalAlpha = 1; }
+  if(seg.k==='stay' && !st[cur].full && st[cur].p){ boxes.length = 0; label(st[cur].d.sh, X(st[cur].p), Y(st[cur].p)+20, "700 14px 'Instrument Sans',sans-serif", P.tag, 1, true); }   // a quick stop still says where it is
+  // the photo, standing on its spot
+  act.slice().reverse().forEach(i=>{ const q=st[i], k=pinS(i), r=big(i)*k, x=X(q.p), py=Y(q.p), y=py-(r+15*k), ph=q.pic;
+    g.fillStyle='rgba(50,45,35,.2)'; g.beginPath(); g.ellipse(x,py+2,r*.42,r*.13,0,0,7); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.moveTo(x-9*k,y+r-1); g.lineTo(x+9*k,y+r-1); g.lineTo(x,py-1); g.fill(); g.beginPath(); g.arc(x,y,r+4*k,0,7); g.fill();
+    g.save(); g.beginPath(); g.arc(x,y,r,0,7); g.clip(); g.fillStyle=rq.col[q.d.rk]; g.fillRect(x-r,y-r,2*r,2*r);
+    const im = ph && rqImg(ph.small);
+    if(im && im.naturalWidth){ const w=im.naturalWidth, h=im.naturalHeight, d=Math.min(h*ph.pin[2],w,h), sx=Math.max(0,Math.min(w-d,w*ph.pin[0]-d/2)), sy=Math.max(0,Math.min(h-d,h*ph.pin[1]-d/2)); g.imageSmoothingQuality='high'; g.drawImage(im,sx,sy,d,d,x-r,y-r,2*r,2*r); }
+    g.restore();
+    if(!ph){ g.fillStyle='#fff'; g.font=`900 ${r*1.35}px 'Big Shoulders Display',sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(q.d.rk,x,y+r*.07); return; }
+    const b = q.full && seg.k==='stay' && i===cur && !REDUCED ? rqBack(rqC((e-.75)/.25)) : 1;
+    if(b>0 && !(q.full && seg.k==='stay' && i===cur && !REDUCED && e<.75)){ const br=r*.36*b, bx=x+r*.74, by=y+r*.68; g.beginPath(); g.arc(bx,by,br,0,7); g.fillStyle=rq.col[q.d.rk]; g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke(); g.fillStyle='#fff'; g.font=`900 ${br*1.4}px 'Big Shoulders Display',sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(q.d.rk,bx,by+br*.08); }
+  });
+  rqUi(now, done);
+}
+// everything that isn't the map: the card, the month and closing panels, the counter and the slider
+function rqUi(now, done){
+  const {seg, e} = now, st = rq.stops, n = st.length, card = rqQ('.rq-card'), sum = rqQ('.rq-sum');
+  let ci = -1, y = 1;   // which stop's card, and how far off screen it is
+  if(seg.k==='stay' && st[seg.i].full){ ci = seg.i; y = REDUCED ? 0 : 1-rqOut(rqC((e-.12)/.42)); }
+  else if(!REDUCED && now.k && rq.segs[now.k-1].k==='stay' && st[rq.segs[now.k-1].i].full && e<.32){ ci = rq.segs[now.k-1].i; y = Math.pow(e/.32,2); }
+  if(ci>=0){
+    if(rq.card!==ci){ rq.card = ci; rqCard(st[ci]); }
+    const L = seg.k==='stay' && !REDUCED ? rqC((e-.62)/.2) : 1, thud = L===1 && seg.k==='stay' && !REDUCED ? Math.max(0,1-(e-.82)/.16)*3 : 0, S = rqQ('.rq-st');
+    card.style.transform = `translateY(${(y*(card.offsetHeight+24)+thud).toFixed(1)}px)`;
+    S.style.opacity = L; S.style.transform = `rotate(${-11+(1-L)*14}deg) scale(${(1+(1-L)*(1-L)*1.1).toFixed(3)})`;
+  }
+  card.style.visibility = ci>=0 && y<1 ? 'visible' : 'hidden';
+  const sk = seg.k==='month' ? seg.m : seg.k==='end' ? 'end' : seg.k==='intro' ? 'intro' : '', o = !sk ? 0 : REDUCED ? 1 : seg.k==='intro' ? Math.min(rqC(e/.4), rqC((seg.dur-e)/.4)) : seg.k==='end' ? rqC((e-1)/.4) : Math.min(rqC((e-.45)/.35), rqC((seg.dur-e)/.3));
+  if(sk && rq.sum!==sk){ rq.sum = sk; rqSum(seg, sk, done); }
+  sum.style.visibility = o>0 ? 'visible' : 'hidden'; sum.style.opacity = o; sum.style.transform = `translateY(${((1-rqOut(o))*24).toFixed(1)}px)`;
+  const num = String(Math.max(0,done+1)).padStart(String(n).length<2 ? 2 : String(n).length,'0'), nb = rqQ('.rq-n b');
+  if(nb.textContent!==num){ nb.textContent = num; rqBox.querySelectorAll('.rq-tr .dt').forEach((x,i)=>x.classList.toggle('on', i<=done)); }
+  const p = rqC(rq.t/rq.total); rqQ('.rq-tr .ln i').style.transform = `scaleX(${p})`; rqQ('.rq-tr .kn').style.left = p*100+'%';
+  const inp = rqQ('.rq-tr input'); if(!rq.drag) inp.value = Math.round(p*1000);
+  const say = seg.k==='stay' ? `Stop ${seg.i+1} of ${n}: ${st[seg.i].d.name}, ${fmtD(st[seg.i].d.d)}. ${st[seg.i].d.rk}, ${f1(st[seg.i].d.t)} out of 50` : '';
+  if(say && rq.said!==seg.i){ rq.said = seg.i; inp.setAttribute('aria-valuetext', say); if(st[seg.i].full) rqQ('.rq-live').textContent = say; }
+}
+function rqWords(s){
+  const d = s.d, ph = s.pic, x = ph && ph.x, ate = FOOD.filter(x=>x.n.includes(d.n)).length;
+  rqQ('.rq-date').textContent = fmtD(d.d); rqQ('.rq-tx h3').textContent = d.name;
+  rqQ('.rq-d').textContent = x ? x.d + (/\d/.test(x.pt) ? `, ${x.pt}` : '') : ate ? `${ate} dish${ate>1?'es':''} tried` : '';
+  const q = String(d.note||'').trim(); rqQ('.rq-q').textContent = q && q.length<=95 ? `“${q}”` : '';
+  rqQ('.rq-cr').innerHTML = ph ? ph.credit : '';
+}
+function rqCard(s){
+  const d = s.d, ph = s.pic, im = rqQ('.rq-ph img');
+  im.style.visibility = ph ? '' : 'hidden'; if(ph){ im.src = ph.src; im.style.objectPosition = okPos(ph.pos) ? ph.pos : ''; im.style.filter = ph.light ? `brightness(${ph.light}) saturate(1.1)` : ''; }
+  rqWords(s);
+  const N = 18, pts = Array.from({length:N*8},(_,i)=>{ const a=i*2*Math.PI/(N*8), r=46.5+2.6*Math.cos(a*N); return `${(50+r*Math.cos(a)).toFixed(1)},${(50+r*Math.sin(a)).toFixed(1)}`; }).join(' '), col = rq.col[d.rk];
+  rqQ('.rq-st').innerHTML = `<svg viewBox="0 0 100 100"><polygon points="${pts}" fill="${col}"/><circle cx="50" cy="50" r="41" fill="#FBF6EA"/><circle cx="50" cy="50" r="37.5" fill="none" stroke="${col}" stroke-width="1.3"/><text x="50" y="59" font-size="50" style="fill:${col}">${esc(d.rk)}</text><text x="50" y="76" font-size="14" style="fill:${col}">${f1(d.t)} / 50</text></svg>`;
+}
+function rqSum(seg, sk, done){
+  const el = rqQ('.rq-sum'), pl = (n,w) => `${n} ${w}${n===1?'':'s'}`, bar = n => `<div class="bar"><i style="width:${(100*n/TOTAL).toFixed(1)}%"></i></div>`;
+  if(sk==='intro'){ const f = rq.stops[0].d; el.innerHTML = `<h3>The quest begins</h3><p>${fmtD(f.d)}, ${esc(f.name)}</p>`; return; }
+  if(sk==='end'){
+    const more = [...new Set(R)].length;
+    el.innerHTML = `<h3>${LEFT ? `${more} down, ${LEFT} to go` : 'Quest complete'}</h3>${bar(more)}<div class="rq-gr">${TIERS.filter(([t])=>TC[t]).map(([t])=>`<span><i class="st t${t}" style="font-style:normal">${t}</i>${TC[t]}</span>`).join('')}</div>
+      <p>${more} of ${TOTAL} centres rated${CLOSED?`, ${CLOSED} closed`:''}</p><div class="rq-end"><button type="button" data-rq="again">Play it again</button><button type="button" data-rq="rate">See the ratings</button></div>`; return; }
+  const k = done-seg.k0+1; el.innerHTML = `<h3>${MONL[+sk.slice(5)-1]} ${sk.slice(0,4)}</h3><p>${pl(k,'stop')} this month, ${done+1} of ${TOTAL} centres so far</p>${bar(done+1)}`;
+}
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function rqFrame(ts){
+  if(!rq.on || !rqBox.open) return;
+  const gap = rq.ts ? ts-rq.ts : 0;
+  rq.t = Math.min(rq.total, rq.t + Math.min(.1, gap/1000)); rq.ts = ts; rqDraw();
+  // a phone that can't keep up gets a slightly softer map instead of a jerky one
+  if(gap && gap<500){ rq.slow += gap; if(++rq.fr===24){ if(rq.slow/24>30 && rq.k>1.1){ rq.cap = Math.max(1, rq.k*.72); rqSize(); } rq.slow = rq.fr = 0; } }
+  const k = rq.stops[rqAt(rq.t).seg.i ?? 0] ? (rqAt(rq.t).seg.i ?? 0) : 0;   // the next photos load ahead of their stop
+  if(rq.pre!==k){ rq.pre = k; rq.stops.slice(k,k+4).forEach(s=>{ if(s.pic){ rqImg(s.pic.small); if(s.full) rqImg(s.pic.src); } }); }
+  if(rq.t>=rq.total) rqPlay(false); else requestAnimationFrame(rqFrame);
+}
+function rqPlay(on){
+  if(on && rq.t>=rq.total) rq.t = 0;
+  const was = rq.on; rq.on = on; rq.ts = 0; const b = rqQ('.rq-pp'); b.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  b.querySelector('path').setAttribute('d', on ? 'M5 3h4v14H5zM11 3h4v14h-4z' : 'M5 3v14l12-7z'); if(on && !was) requestAnimationFrame(rqFrame);
+}
+function rqSeek(t){ rq.t = Math.max(0, Math.min(rq.total, t)); rqDraw(); }
+function rqStep(dir){
+  const {seg} = rqAt(rq.t), ats = rq.stops.map(s=>s.at+(rq.on ? 0 : Math.min(1.2, s.full ? 1.2 : .3)));
+  if(dir>0){ const k = ats.findIndex(a=>a>rq.t+.01); rqSeek(k<0 ? rq.total-(rq.on ? 3.4 : 0) : ats[k]); }
+  else { const b = ats.filter(a=>a<rq.t-(rq.on ? 1 : .01)); rqSeek(b.length ? b[b.length-1] : 0); }
+}
+function rqSize(){
+  const c = rqQ('canvas'); if(!rqBox.open || !c.clientWidth) return;
+  rq.k = Math.min(rq.cap, (devicePixelRatio||1)*pageZoom()); c.width = Math.round(c.clientWidth*rq.k); c.height = Math.round(c.clientHeight*rq.k); rqLayout(); rqDraw();
+}
+async function rqOpen(){
+  rqBuild(); if(!rq.stops.length) return;
+  stopListVideos();
+  const cs = getComputedStyle(root), night = darkNow(); rqBox.classList.toggle('night', night); rq.pal = night ? RQ_NIGHT : RQ_DAY;
+  rq.col = Object.fromEntries(TIERS.map(([t])=>[t, cs.getPropertyValue('--t'+t).trim()])); if(night) Object.assign(rq.col, {S:'#8757C6',A:'#12836A',B:'#2A7DB4',C:'#C98A0C',D:'#D8453C',F:'#6E807B'});   // white letters stay readable
+  rq.dots = ON_MAP.map(d=>{ const g=geoOf(d); return {n:d.n, p:rqXY(g.lng,g.lat), a:g.area}; });
+  const by = {}; rq.dots.forEach(o=>{ if(o.a) (by[o.a] ||= []).push(o.p); });
+  rq.areas = Object.entries(by).map(([t,ps])=>({t:t.toUpperCase(), p:[0,1].map(k=>ps.reduce((a,p)=>a+p[k],0)/ps.length), w:ps.length})).sort((a,b)=>b.w-a.w);
+  rq.t = 0; rq.card = rq.pre = rq.said = -1; rq.sum = ''; rq.drag = false;
+  const n = rq.stops.length, small = rqBox.querySelectorAll('.rq-tr small'), a = rq.stops[0].d.d, z = rq.stops[n-1].d.d;
+  rqQ('.rq-n b').textContent = ''; rqQ('.rq-n span').textContent = `of ${n} stops`;
+  small[0].textContent = `${MON[+a.slice(5,7)-1]} ${a.slice(0,4)}`; small[1].textContent = `${MON[+z.slice(5,7)-1]} ${z.slice(0,4)}`;
+  rqQ('.dts').innerHTML = n>40 ? '' : rq.stops.map(s=>`<i class="dt" style="left:${(100*s.at/rq.total).toFixed(2)}%;--c:${rq.col[s.d.rk]}"></i>`).join('');
+  document.documentElement.style.overflow = 'hidden'; rqBox.showModal(); rqSize(); rqPlay(true);
+  if(!rq.land) try{ const r = await fetch('assets/sg-outline.json'); if(r.ok){ rq.land = await r.json(); rqLand(); } }catch(err){}   // without it the trail and photos still play
+  if(document.fonts) document.fonts.ready.then(()=>{ if(rqBox.open) rqSize(); });
+  rqDraw();
+}
+rqBox.addEventListener('close', ()=>{ rqPlay(false); document.documentElement.style.overflow = ''; });
+rqQ('.rq-x').onclick = ()=>rqBox.close();
+rqQ('.rq-pp').onclick = ()=>rqPlay(!rq.on);
+rqQ('.rq-prev').onclick = ()=>rqStep(-1); rqQ('.rq-next').onclick = ()=>rqStep(1);
+rqQ('.rq-tr input').addEventListener('input', e=>{ if(!rq.drag){ rq.drag = true; rq.back = rq.on; rqPlay(false); } rqSeek(e.target.value/1000*rq.total); });
+rqQ('.rq-tr input').addEventListener('change', ()=>{ rq.drag = false; if(rq.back && rq.t<rq.total) rqPlay(true); });
+rqBox.addEventListener('click', e=>{ const b = e.target.closest('[data-rq]'); if(!b) return;
+  if(b.dataset.rq==='again'){ rqSeek(0); rqPlay(true); } else { rqBox.close(); setTab('dashboard'); } });
+rqBox.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ e.preventDefault(); rqStep(e.key==='ArrowRight' ? 1 : -1); }
+  else if(e.key===' ' && !e.target.closest('button,a')){ e.preventDefault(); rqPlay(!rq.on); }
+  e.stopPropagation(); });
+document.getElementById('wl').addEventListener('click', e=>{ if(e.target.closest('[data-rqgo]')) rqOpen(); });
+new ResizeObserver(rqSize).observe(rqQ('canvas'));
 
 /* ---------- Hawker passport ---------- */
 // One stamp per centre she has rated, in the order she visited (her sheet's visit dates), then a faint ring for each centre
