@@ -6013,14 +6013,16 @@ if(hsQ.value.trim() && document.activeElement===hsQ) hsRun();
 // slider all just change t. With reduced motion, t snaps to the settled moment of each part and nothing glides.
 const rqBox = document.getElementById('rqBox'), rqQ = s => rqBox.querySelector(s);
 const rq = {t:0, on:false, land:null, imgs:{}, cap:2.25, slow:0, fr:0};
-// Order: visit date, then (same day) the order her videos went up and the order inside one video. Same-day visits with
-// no video have no known order, so they follow by her S/N.
+// Order: visit date. Within a day: if every centre that day has a video, the order the videos went up, then the order
+// inside one video; if not, the order of Maskedsound's dish sheet, which runs visit by visit; then her S/N.
 function rqStops(){
-  const when = d => { const v = VIDS.filter(v=>v.n.includes(d.n)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))[0]; if(!v) return null;
+  const film = d => { const v = VIDS.filter(v=>v.n.includes(d.n)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))[0]; if(!v) return null;
     const ws = FOOD.filter(x=>x.n.includes(d.n) && x.w && x.w[0]===v.id).map(x=>x.w[1]);
     return {at:v.at||'', s:(v.s||{})[d.n] ?? (ws.length ? Math.min(...ws) : 0)}; };
-  return R.filter(d=>d.d).map(d=>({d, v:when(d)})).sort((a,b)=>a.d.d.localeCompare(b.d.d) || !a.v - !b.v
-    || (a.v && b.v ? a.v.at.localeCompare(b.v.at) || a.v.s-b.v.s : 0) || a.d.n-b.d.n).map(({d})=>{
+  const row = d => { const k = FOOD.findIndex(x=>x.n.includes(d.n)); return k<0 ? Infinity : k; }, byRow = (a,b) => { const x = row(a), y = row(b); return x===y ? a.n-b.n : x-y; };
+  const days = {}; R.forEach(d=>{ if(d.d) (days[d.d] ||= []).push(d); });
+  return Object.keys(days).sort().flatMap(k=>{ const ds = days[k], f = new Map(ds.map(d=>[d,film(d)])), all = ds.every(d=>f.get(d));
+    return ds.sort((a,b)=>all ? f.get(a).at.localeCompare(f.get(b).at) || f.get(a).s-f.get(b).s || byRow(a,b) : byRow(a,b)); }).map(d=>{
     const g = geoOf(d); return {d, p: g ? rqXY(g.lng, g.lat) : null, pic: rqPic(d)}; });
 }
 const rqXY = (lng,lat) => [(lng-103.82)*1000, (1.35-lat)*1000];   // map units: a thousandth of a degree, about 111 m
