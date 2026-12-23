@@ -16,10 +16,11 @@ main{padding:14px 14px 28px;display:grid;gap:12px}
 .c button:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red2)}.c button svg{width:30px;height:30px;fill:currentColor}
 .c button:focus-visible{outline:3px solid var(--kaya);outline-offset:3px}
 h2{margin:0;font:900 25px/.95 var(--fd);text-transform:uppercase}.c p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+details{display:grid;gap:12px}summary{padding:14px 4px;font-weight:700;color:var(--red);cursor:pointer}details .c{margin-bottom:12px}
 canvas{grid-column:1/-1;width:100%;height:76px;display:block;border-radius:10px;background:var(--cream)}
 .err{margin:0;padding:10px 14px;border-radius:12px;background:#fff;font-weight:600}
 </style></head><body>
-<header><div><h1>Pick a tune</h1><p>For Relive the quest. Each clip has the hops, a landing and a grade stamp.</p></div></header><div class="tiles" aria-hidden="true"></div>
+<header><div><h1>Makan or meh, the tune</h1><p>For Relive the quest. Listen for the bounce, the wok on each landing, a happy A and a droopy D.</p></div></header><div class="tiles" aria-hidden="true"></div>
 <main></main>
 <script>
 // Five short tunes, all original and played note by note by the browser (no recordings). A clip is a list of
@@ -45,7 +46,66 @@ const hz = m => 440*2**((m-69)/12), PLAY = 'M6 3.5v17l14-8.5z', STOP = 'M5 5h14v
 // hops (three before each landing), landings and stamps, in each tune's own sound
 const moves = (st, hop, land, stamp) => st.flatMap(([L]) => [...[3,2,1].map((k,i)=>[L-k, hop, 60+i*2, .22]), [L, land, 0, .5], [L+1.5, stamp, 0, .5]]);
 const each = (from, to, step, f) => { const o = []; for(let b=from; b<to-.001; b+=step) o.push(...f(b, Math.round((b-from)/step))); return o; };
+// ---- "Makan or meh": a tune cooked for the show. The drum kit is a hawker stall (chopsticks, chopping board, cups, ladle,
+// wok, sizzle), the bass bounces with the marker, an A gets a bright "ma-KAN!" and a D a droopy, friendly "meh".
+const swing = b => { const h = Math.floor(b*2+1e-6)/2, r = b-h; return h+(Math.abs(r-.25)<.01 ? .292 : r); };   // the in-between notes sit a little late
+function cook(big){
+  const G = 43, o = [], add = (b,k,f,v,l=.25,p=0) => o.push([swing(b),k,f,v,l,p]), L = [3,11], lead = big ? 'brass' : 'clav';
+  const say = (b0, list, v, up=0) => list.forEach(([b,m,l])=>{ add(b0+b,lead,m+up,v,l,-.12); if(!big) add(b0+b,'pop',m+up,v*.75,l,.18); else add(b0+b,'brass',m+up-(m%12===7 ? 5 : 3)-(m%12===2 ? 2 : 0),v*.55,l,.3); });
+  // the hops: a springy bass swings up as the marker leaves, and something lands on the beat as it touches down
+  L.forEach((l,j)=>{ [0,1,2].forEach(h=>{ const b = l-3+h; add(b,'spring',G+[0,3,7][h]+(j ? 5 : 0),big ? .5 : .46,.9); add(b,'stick',0,.2,.1,-.3); if(h){ add(b,'cup',[0,3][h-1],.17,.3,.35); add(b,'board',0,.26); } add(b+.5,'stick',1,.13,.1,.3); });
+    say(l-3, [[0,j ? 72 : 67,.3],[.75,j ? 75 : 70,.2],[1,j ? 76 : 71,.4],[1.75,j ? 78 : 73,.2],[2,j ? 79 : 74,.45],[2.5,j ? 77 : 76,.2],[2.75,j ? 78 : 77,.2]], big ? .11 : .15); });
+  // the hook, on G7 then C7
+  say(3, [[0,79,.35],[.5,74,.2],[.75,76,.2],[1,79,.3]], big ? .15 : .19); say(3, [[3,82,.2],[3.25,83,.45],[3.75,79,.2],[4,77,.2],[4.25,76,.2],[4.5,74,.35]], big ? .14 : .18);
+  say(11, [[0,84,.35],[.5,79,.2],[.75,81,.2],[1,82,.3]], big ? .15 : .19); say(11, [[3.5,74,.2],[3.75,77,.2],[4,79,.3],[4.5,82,.2],[4.75,83,.2],[5,79,.6]], big ? .15 : .19);
+  // the groove: landings hit the wok
+  L.forEach((l,j)=>{ const r = G+(j ? 5 : 0), end = j ? 5 : 5;
+    add(l,'wok',0,big ? .42 : .34,.8,.1); add(l,'sizzle',0,big ? .17 : .15,1.6,-.1); add(l,'kick',0,.8);
+    [[0,0,.35],[.75,12,.15],[1.25,10,.15],[1.5,0,.3],[2,7,.2],[2.5,3,.2],[2.75,4,.2],[3,7,.35],[3.75,10,.15],[4,0,.3],[4.5,12,.15],[4.75,10,.15]].forEach(([b,n,k])=>{ if(!(j && b>4)) add(l+b,'funk',(j && b>=3.5 ? G : r)+n,.5,k); });
+    for(let b=0;b<end;b+=.25){ const s = Math.round(b*4)%8; add(l+b,'stick',s%3===0 ? 1 : 0,[.17,.05,.1,.13,.06,.12,.15,.08][s],.1,s%2 ? .35 : -.35); if(big && s%2===0) add(l+b,'pan',0,s%4===2 ? .1 : .05,.08,.25); }
+    [1,3].forEach(b=>{ add(l+b,'board',0,.42); add(l+b,'clap',0,big ? .34 : .2,.1,.05); }); [1.5,2.75,4].forEach(b=>add(l+b,'kick',0,b===2.75 ? .5 : .68)); if(big) add(l+3.5,'kick',0,.5);
+    add(l+2.5,'scrape',0,.16,.2,-.3); add(l+3.75,'cup',2,.13,.3,.4); [.5,2.5,3.5].forEach(b=>add(l+b,'chika',[r+16,r+22,r+26],big ? .1 : .075,.12,-.35)); });
+  // the grades: "ma-KAN!" for an A, "meh" for a D
+  const A = 4.5, D = 12.5; add(A,'stamp',0,.5); add(A,big ? 'brass' : 'pop',74,.16,.2); add(A+.5,'wok',2,.12,.5,.2);
+  [71,74,79,83].forEach((m,i)=>add(A+.5,'brass',m,big ? .085 : .06,.75,(i-1.5)*.25)); [86,91,95].forEach((m,i)=>add(A+.5+i*.125,'glass',m,.085,.7,.3-i*.3));
+  add(D,'stamp',0,.45); add(D,'meh',65,big ? .24 : .22,.42,-.05); add(D+.55,'meh',63,big ? .26 : .24,.95,.05); add(D+1.3,'spoon',0,.12,.4,.3);
+  // the last hit
+  add(16,'wok',0,.4,.9,.1); add(16,'sizzle',0,.16,1.6); add(16,'kick',0,.85); add(16,'board',0,.35); add(16,'funk',G,.55,.9); [67,71,77,82].forEach((m,i)=>add(16,'brass',m,big ? .09 : .06,.45,(i-1.5)*.25)); add(16.5,'cup',3,.18,.4,.3);
+  let s = 9; const rnd = ()=>(s = s*16807%2147483647)/2147483647-.5; return o.map(([b,k,f,v,l,p])=>[b+(k==='kick' || k==='wok' || k==='stamp' ? 0 : rnd()*.014),k,f,v*(1+rnd()*.16),l,p]);   // a cook isn't a machine
+}
+function stall(x, bus, [b,k,f,v,l,p], t, B){
+  const len = l*B, pan = x.createStereoPanner(); pan.pan.value = p||0; pan.connect(bus.dry); const send = x.createGain(); send.gain.value = {kick:.02,funk:.03,spring:.08,sizzle:.12,stick:.2}[k] ?? .26; pan.connect(send).connect(bus.room);
+  const amp = (peak,a,d,hold=0,to=pan) => { const g = x.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+a); if(hold>0) g.gain.setValueAtTime(peak,t+a+hold); g.gain.exponentialRampToValueAtTime(.0004,t+a+Math.max(0,hold)+d); g.connect(to); return g; };
+  const filt = (type,fr,q,to) => { const n = x.createBiquadFilter(); n.type = type; n.frequency.value = fr; n.Q.value = q; n.connect(to); return n; };
+  const osc = (type,fr,to,end,cents=0) => { const o = x.createOscillator(); o.type = type; o.frequency.setValueAtTime(fr,t); o.detune.value = cents; o.connect(to); o.start(t); o.stop(t+end+.05); return o; };
+  const hiss = (to,end,at=0) => { if(!x.hush){ const h = x.hush = x.createBuffer(1,x.sampleRate*2,x.sampleRate), c = h.getChannelData(0); let s = 3; for(let i=0;i<c.length;i++){ s = s*16807%2147483647; c[i] = s/1073741823.5-1; } } const o = x.createBufferSource(); o.buffer = x.hush; o.loop = true; o.connect(to); o.start(t,((t*7.3)%1.5)+at); o.stop(t+end+.05); return o; };
+  const metal = (list,peak) => list.forEach(([fr,g,d])=>osc('sine',fr,amp(peak*g,.001,d),d));
+  if(k==='kick'){ osc('sine',150,amp(v*.75,.002,.2),.22).frequency.exponentialRampToValueAtTime(47,t+.09); osc('triangle',320,amp(v*.18,.001,.03),.04).frequency.exponentialRampToValueAtTime(110,t+.03); }
+  else if(k==='board'){ osc('triangle',235,amp(v*.6,.001,.07),.09).frequency.exponentialRampToValueAtTime(165,t+.05); hiss(filt('bandpass',2100,.9,amp(v*1.1,.001,.035)),.05); hiss(filt('lowpass',650,.7,amp(v*.8,.001,.06)),.08); }
+  else if(k==='clap'){ [0,.012,.025].forEach((d,i)=>{ const T=t; t=T+d; hiss(filt('bandpass',1450,1.3,amp(v*1.5,.001,i===2 ? .12 : .012)),.14,.2*i); t=T; }); }
+  else if(k==='stick'){ const fr = f ? 2350 : 1850; osc('sine',fr,amp(v*.7,.0008,.022),.03); osc('triangle',fr*.53,amp(v*.45,.0008,.03),.04); hiss(filt('bandpass',4200,1.5,amp(v*.5,.0008,.012)),.02); }
+  else if(k==='pan'){ hiss(filt('highpass',7200,.8,amp(v,.001,.035)),.05); }
+  else if(k==='cup'){ const m = 2093*2**([0,2,4,7][f]/12); metal([[m,.55,.2],[m*2.32,.35,.13],[m*3.86,.16,.07]],v); hiss(filt('highpass',6000,.7,amp(v*.3,.0008,.008)),.02); }
+  else if(k==='glass') metal([[hz(f),.8,.55],[hz(f)*2.76,.14,.2]],v);
+  else if(k==='spoon') [0,.07,.12,.155,.18].forEach((d,i)=>{ const T=t; t=T+d; metal([[2900+i*140,.5,.06],[5100+i*90,.35,.04]],v*(1-i*.14)); t=T; });
+  else if(k==='wok'){ const m = f ? 1.35 : 1; metal([[318*m,.5,.42],[521*m,.42,.5],[797*m,.34,.36],[1163*m,.3,.3],[1688*m,.22,.22],[2461*m,.18,.15],[3702*m,.12,.09]],v*.72); hiss(filt('bandpass',3000,.8,amp(v*.9,.0008,.03)),.05); }
+  else if(k==='sizzle'){ const g = amp(v,.03,Math.max(.3,len)); hiss(filt('highpass',4200,.6,g),len+.1); let s = 13+Math.round(t*50); for(let i=0;i<l*11;i++){ s = s*16807%2147483647; const u = s/2147483647, T=t; t = T+u*u*len; hiss(filt('bandpass',3500+(s%3500),4,amp(v*1.7*(1-u*.8),.0008,.006)),.012,u); t=T; } }   // oil spitting
+  else if(k==='scrape'){ const q = filt('bandpass',1700,3.5,amp(v*1.7,.03,.08,.05)); q.frequency.setValueAtTime(1700,t); q.frequency.exponentialRampToValueAtTime(4600,t+.13); hiss(q,.2); }
+  else if(k==='stamp'){ osc('sine',210,amp(v*.75,.001,.12),.14).frequency.exponentialRampToValueAtTime(72,t+.08); hiss(filt('bandpass',1200,.8,amp(v*1.1,.001,.045)),.06); }
+  else if(k==='funk'){ const lp = filt('lowpass',300,5,amp(v*.62,.004,.07,Math.max(.02,len-.03))); lp.frequency.setValueAtTime(260,t); lp.frequency.exponentialRampToValueAtTime(1500,t+.035); lp.frequency.exponentialRampToValueAtTime(340,t+.2); osc('sawtooth',hz(f),lp,len+.1); osc('square',hz(f),lp,len+.1,6); osc('sine',hz(f-12),amp(v*.5,.005,.06,Math.max(.02,len-.03)),len+.1); }
+  else if(k==='spring'){ const n = hz(f), lp = filt('lowpass',900,3,amp(v*.5,.004,.3,len*.35)), a = osc('triangle',n,lp,len+.1), c = osc('sawtooth',n,filt('lowpass',620,2,amp(v*.2,.004,.25,len*.3)),len+.1), s = osc('sine',n*2,amp(v*.12,.004,.3,len*.3),len+.1);
+    [[a,1],[c,1],[s,2]].forEach(([w,m])=>{ const q = w.frequency; q.setValueAtTime(n*m*.8,t); q.exponentialRampToValueAtTime(n*m*1.5,t+len*.42); q.exponentialRampToValueAtTime(n*m*.98,t+len*.95); }); const w = x.createOscillator(), wg = x.createGain(); w.frequency.value = 17; wg.gain.setValueAtTime(55,t); wg.gain.linearRampToValueAtTime(0,t+len*.6); w.connect(wg); [a,c,s].forEach(q=>wg.connect(q.detune)); w.start(t); w.stop(t+len); }   // up and over, with a wobble, like a spring
+  else if(k==='clav'){ const lp = filt('lowpass',3400,3,amp(v,.002,.1,Math.max(.01,len*.55))); lp.frequency.setValueAtTime(3800,t); lp.frequency.exponentialRampToValueAtTime(900,t+.16); osc('square',hz(f-12),lp,len+.15); osc('sawtooth',hz(f),filt('highpass',500,.7,lp),len+.15,5); }
+  else if(k==='pop'){ osc('sine',hz(f),amp(v,.006,.09,Math.max(.01,len*.6)),len+.15); osc('sine',hz(f)*3,amp(v*.18,.004,.06),.1); osc('triangle',hz(f),amp(v*.3,.006,.09,Math.max(.01,len*.6)),len+.15,8); }
+  else if(k==='brass'){ const g = amp(v,.018,.08,Math.max(.02,len-.03)), lp = filt('lowpass',700,1.2,g); lp.frequency.setValueAtTime(600,t); lp.frequency.exponentialRampToValueAtTime(3600,t+.05); lp.frequency.exponentialRampToValueAtTime(1700,t+.05+len); [-9,0,10].forEach(c=>{ const o = osc('sawtooth',hz(f),lp,len+.15,c); o.frequency.setValueAtTime(hz(f)*.97,t); o.frequency.exponentialRampToValueAtTime(hz(f),t+.03); }); }
+  else if(k==='chika'){ f.forEach(m=>osc('sawtooth',hz(m),filt('bandpass',1500,1.6,amp(v,.002,.06)),.09)); hiss(filt('bandpass',2600,1.2,amp(v*.9,.001,.03)),.05); }
+  else if(k==='meh'){ const g = amp(v,.03,.14,Math.max(.02,len-.06)), w = filt('bandpass',420,2.6,g), body = filt('lowpass',800,.7,amp(v*.5,.03,.14,Math.max(.02,len-.06)));   // a muted horn that opens, then sags
+    w.frequency.setValueAtTime(380,t); w.frequency.exponentialRampToValueAtTime(1350,t+len*.3); w.frequency.exponentialRampToValueAtTime(330,t+len+.08); [[w,-6],[w,7],[body,0]].forEach(([to,c])=>{ const o = osc('sawtooth',hz(f),to,len+.2,c); o.frequency.setValueAtTime(hz(f),t+len*.35); o.frequency.exponentialRampToValueAtTime(hz(f-(l>.6 ? 5 : 1.5)),t+len+.1); if(l>.6){ const v2 = x.createOscillator(), vg = x.createGain(); v2.frequency.value = 5.2; vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(28,t+len*.6); v2.connect(vg).connect(o.detune); v2.start(t); v2.stop(t+len+.2); } }); }
+}
+function room(x){ const n = Math.floor(x.sampleRate*.75), b = x.createBuffer(2,n,x.sampleRate); let s = 21; for(let c=0;c<2;c++){ const d = b.getChannelData(c); let lp = 0; for(let i=0;i<n;i++){ s = s*16807%2147483647; lp += ((s/1073741823.5-1)-lp)*.45; d[i] = lp*Math.pow(1-i/n,3.2)*(i<x.sampleRate*.008 ? 0 : 1); } } return b; }   // a small, tiled room
 const TUNES = [
+ {n:'Makan or meh', d:'Playful. Kitchen sounds for drums, a bouncy bass and a cheeky hook.', B:60/116, st:[[3,'A'],[11,'D']], len:18, food:true, g:1, make:()=>cook(false)},
+ {n:'Makan or meh, extra spicy', d:'The same tune with more punch: faster, bigger claps and a horn section.', B:60/124, st:[[3,'A'],[11,'D']], len:18.6, food:true, g:1, make:()=>cook(true)},
  {n:'Kopitiam morning', d:'Light ukulele and a whistle. Sunny and bouncy.', B:.505, st:[[3,'B'],[11,'A']], len:16, g:1, make(){
    const sw = .66, C = [[0,[55,59,62,65],43],[3,[55,60,64,69],48],[7,[55,61,64,69],45],[8,[57,62,65,69],50],[9.5,[55,59,65,69],43],[11,[55,60,64,69],48],[13,[55,59,62,65],43],[14,[60,64,67,72],48]], at = b => C.filter(c=>c[0]<=b+.01).pop();
    const mel = [[0,74,.6],[sw,76,.3],[1,77,.6],[1+sw,78,.3],[2,79,.9],[3,84,1],[4,81,.6],[4+sw,79,.3],[5,76,.9],[6,79,.6],[6+sw,76,.3],[7,73,.9],[8,74,.6],[8+sw,77,.3],[9,81,.6],[9+sw,79,.3],[10,77,.6],[10+sw,74,.3],[11,76,.9],[12,79,.6],[12+sw,81,.3],[13,83,.6],[13+sw,79,.3],[14,84,1.7]];
@@ -105,20 +165,22 @@ function render(x, dest, T, t0){   // plays a whole clip into "dest", starting a
   const inn = x.createGain(), out = x.createGain(), d = x.createDelay(1), w = x.createGain(), c = x.createDynamicsCompressor(), z = x.createGain();
   inn.gain.value = T.g; d.delayTime.value = T.B*.75; w.gain.value = T.raw ? .16 : .1; c.threshold.value = -9; c.ratio.value = 8; c.attack.value = .0005; c.release.value = .12; z.gain.value = .8;
   inn.connect(out); inn.connect(d); d.connect(w).connect(out); out.connect(c).connect(z).connect(dest);
-  if(T.raw) CUR.ev.forEach(([b,k,f,v])=>rqNote(x, inn, {k,f,v}, t0+b*T.B)); else T.make().forEach(n=>voice(x, inn, n, t0+n[0]*T.B, T.B));
+  if(T.food){ const dry = x.createGain(), rm = x.createGain(), cv = x.createConvolver(), wet = x.createGain(); w.gain.value = 0; cv.buffer = x.roomy ||= room(x); wet.gain.value = .55; dry.connect(inn); rm.connect(cv).connect(wet).connect(inn); T.make().forEach(n=>stall(x, {dry, room:rm}, n, t0+n[0]*T.B, T.B)); }
+  else if(T.raw) CUR.ev.forEach(([b,k,f,v])=>rqNote(x, inn, {k,f,v}, t0+b*T.B)); else T.make().forEach(n=>voice(x, inn, n, t0+n[0]*T.B, T.B));
   return {out, z};
 }
-const GAIN = [0.77,0.77,1.2,0.71,1.18]; TUNES.forEach((T,i)=>T.g = GAIN[i]);
+const GAIN = [0.52,0.52,0.77,0.77,1.2,0.71,1.18]; TUNES.forEach((T,i)=>T.g = GAIN[i]);
 // ---- the page
 const main = document.querySelector('main'), COL = {A:'#12836A',B:'#2A7DB4',C:'#D9960E',D:'#D8453C',S:'#8757C6'};
-main.innerHTML = TUNES.map((T,i)=>`<section class="c"><button type="button" aria-label="Play ${i+1}, ${T.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PLAY}"/></svg></button><div><h2>${i+1}. ${T.n}</h2><p>${T.d}</p></div><canvas aria-hidden="true"></canvas></section>`).join('');
+const card = (T,i)=>`<section class="c"><button type="button" aria-label="Play ${i+1}, ${T.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PLAY}"/></svg></button><div><h2>${i+1}. ${T.n}</h2><p>${T.d}</p></div><canvas aria-hidden="true"></canvas></section>`;
+main.innerHTML = TUNES.slice(0,2).map(card).join('')+`<details><summary>The five earlier tunes</summary>${TUNES.slice(2).map((T,i)=>card(T,i+2)).join('')}</details>`; main.querySelector('details').addEventListener('toggle',()=>cards.forEach((c,i)=>{ if(!now || now.i!==i) draw(i,-1); }));
 const cards = [...main.querySelectorAll('.c')]; let ctx, now = null;
 function draw(i, b){   // the marker hopping from stop to stop, as in the movie
   const T = TUNES[i], c = cards[i].querySelector('canvas'), k = Math.min(3, devicePixelRatio||1), W = c.clientWidth, H = c.clientHeight; if(c.width!==Math.round(W*k)){ c.width = Math.round(W*k); c.height = Math.round(H*k); }
   const g = c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,W,H); const n = T.st.length, X = j => 22+(W-60)*j/n, y = H-16;
   g.fillStyle = 'rgba(190,38,44,.28)'; for(let x=22;x<=X(n);x+=9){ g.beginPath(); g.arc(x,y,2.2,0,7); g.fill(); }
   T.st.forEach(([L,r],j)=>{ const x = X(j+1), e = b-L; g.fillStyle = e>=0 ? COL[r] : '#fff'; g.strokeStyle = e>=0 ? '#fff' : '#A39678'; g.lineWidth = 2; g.beginPath(); g.arc(x,y,6,0,7); g.fill(); g.stroke();
-    const p = Math.max(0,Math.min(1,(e-1.5)*T.B/.2)); if(p>0){ const s = 1+(1-p)*(1-p)*1.2; g.save(); g.translate(x,y-32); g.rotate(-.18); g.scale(s,s); g.globalAlpha = p; g.fillStyle = COL[r]; g.beginPath(); g.arc(0,0,17,0,7); g.fill(); g.fillStyle = '#FBF6EA'; g.beginPath(); g.arc(0,0,13.5,0,7); g.fill(); g.fillStyle = COL[r]; g.font = "900 20px 'Big Shoulders Display',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r,0,1.5); g.restore(); } });
+    if(e>=0 && e<.8){ g.globalAlpha = 1-e/.8; g.strokeStyle = '#BE262C'; g.beginPath(); g.arc(x,y,8+16*e,0,7); g.stroke(); g.globalAlpha = 1; } const p = Math.max(0,Math.min(1,(e-1.5)*T.B/.2)); if(p>0){ const s = 1+(1-p)*(1-p)*1.2; g.save(); g.translate(x,y-32); g.rotate(-.18); g.scale(s,s); g.globalAlpha = p; g.fillStyle = COL[r]; g.beginPath(); g.arc(0,0,17,0,7); g.fill(); g.fillStyle = '#FBF6EA'; g.beginPath(); g.arc(0,0,13.5,0,7); g.fill(); g.fillStyle = COL[r]; g.font = "900 20px 'Big Shoulders Display',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r,0,1.5); g.restore(); } });
   let x = X(0), h = 0; T.st.forEach(([L],j)=>{ if(b>=L) x = X(j+1); else if(b>L-3){ const u = (b-L+3)/3; x = X(j)+(X(j+1)-X(j))*u; h = 17*Math.abs(Math.sin(Math.PI*(b-L+3))); } });
   g.fillStyle = 'rgba(50,45,35,.25)'; g.beginPath(); g.ellipse(x,y+4,7-h*.15,2.4,0,0,7); g.fill(); g.fillStyle = '#BE262C'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(x,y-h,7.5,0,7); g.fill(); g.stroke();
 }
