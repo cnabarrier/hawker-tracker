@@ -6046,21 +6046,25 @@ function rqBuild(){
   // a short list gets a card at every stop. A long one keeps the card for its highlights (the first, the newest and
   // her best) and hurries through the rest, so the movie stays a few minutes however far she gets
   const long = n>32, top = new Set(long ? [0, n-1, ...[...st.keys()].sort((a,b)=>st[b].d.t-st[a].d.t).slice(0,16)] : st.keys());
-  // every part lasts a whole number of beats, and each landing falls on the first beat of a bar, so the music (rqScore)
-  // and the picture always meet. With reduced motion there is no travel: its beats go to the part before it
-  const B = rq.beat = long ? .46 : 60/112, trip = s => s ? s.full ? 3 : 1 : 0, wait = s => REDUCED ? trip(s) : 0; let t = 0, from = -1;
-  const add = (k,beats,o) => { segs.push({k, t0:t, dur:beats*B, ...o}); t += beats*B; };
-  st.forEach((s,i)=>{ s.full = top.has(i); });
-  add('intro', 5+wait(st[0]), {cam:'all'});
-  st.forEach((s,i)=>{
-    const prev = i ? st[i-1] : null, next = st[i+1], m = s.d.d.slice(0,7), turn = next && next.d.d.slice(0,7)!==m;
-    s.leg = prev && prev.p && s.p ? rqLeg(prev.p, s.p, i%2 ? 1 : -1) : null;
-    add('go', REDUCED ? 0 : trip(s), {i});
-    s.at = t; add('stay', (s.full ? 5 : 1)+(turn ? 0 : wait(next)), {i});
-    if(turn){ add('month', 4+wait(next), {i, m, k0:from+1, cam:'mid'}); from = i; }
-  });
-  add('end', 9, {i:n-1, cam:'all'});
-  rq.total = t; rq.score = rqScore();
+  st.forEach((s,i)=>{ const prev = i ? st[i-1] : null; s.full = top.has(i); s.leg = prev && prev.p && s.p ? rqLeg(prev.p, s.p, i%2 ? 1 : -1) : null; s.turn = i<n-1 && st[i+1].d.d.slice(0,7)!==s.d.d.slice(0,7); s.lv = 0; });
+  // the movie is cut to the song (RQ_SONG): it opens with it and ends with it. Every stop lands on one of the song's own
+  // clap beats, two beats apart (quick stops may use the beats between), so whatever is planned here stays in step
+  const S = RQ_SONG, B = rq.beat = S.beat, q = n>60 ? .5 : 1;
+  const plan = () => { const L = [{k:'intro', b:4, cam:'all'}]; let t = 4, from = -1;
+    st.forEach((s,i)=>{ const far = !i || st[i-1].turn, go = !s.full ? q : far || s.lv ? 2 : 1, stay = !s.full ? q : far ? 4+2*Math.max(0,s.lv-1) : [3,4,6][s.lv], u = s.full ? 2 : 1, pad = Math.ceil((t+go)/u-1e-6)*u-t-go;
+      L[L.length-1].b += pad; t += pad+go; L.push({k:'go', b:go, i}); L.push({k:'stay', b:stay, i}); t += stay;
+      if(s.turn){ L.push({k:'month', b:2, i, m:s.d.d.slice(0,7), k0:from+1, cam:'mid'}); t += 2; from = i; } });
+    return {L, t}; };
+  // the short stops first get a longer look where the hop is long or the grade is high, then her best get longer still. More
+  // visits than the song has room for: it goes round its second half once more, 46 seconds at a time
+  const far = Math.max(1, ...st.map(s=>s.leg ? s.leg.L : 0)), score = s => s.d.t/50+(s.leg ? s.leg.L/far : 0), order = [...st.keys()].filter(i=>st[i].full).sort((a,b)=>score(st[b])-score(st[a])), short = order.filter(i=>i && !st[i-1].turn);
+  for(rq.rounds=1;; rq.rounds++){ const room = S.beats+S.back*(rq.rounds-1)-8, last = rq.rounds>=20; if(plan().t>room && !last) continue; let k = 0; st.forEach(s=>s.lv = 0);
+    for(const [list,lv] of [[short,1],[order,2]]) for(const i of list){ const was = st[i].lv; st[i].lv = lv; if(plan().t>room) st[i].lv = was; else if(lv===1) k++; }
+    if(k>=short.length/2 || last) break; }
+  const P = plan(); P.L.push({k:'end', b:S.beats+S.back*(rq.rounds-1)-P.t, i:n-1, cam:'all'});
+  // with reduced motion there is no travel: its beats go to the part before it
+  let t = 0; P.L.forEach((x,j)=>{ const nx = P.L[j+1], b = REDUCED ? x.k==='go' ? 0 : x.b+(nx && nx.k==='go' ? nx.b : 0) : x.b; if(x.k==='stay') st[x.i].at = t*B; segs.push({...x, t0:t*B, dur:b*B}); t += b; });
+  rq.total = t*B;
 }
 // one leg of the trail: a gentle curve, sampled with its running length
 function rqLeg(a,b,side){
@@ -6104,7 +6108,7 @@ function rqAt(t){
   const u = rqC(e/seg.dur), A = rqCam(S[Math.max(0,k-1)]), B = rqCam(seg);
   let m, dip = 0;
   if(seg.k==='go'){ m = rqEase(u); const s = rq.stops[seg.i], far = S[k-1].k==='stay' ? Math.log(1+rqDist(s.p, seg.i ? rq.stops[seg.i-1].p : null)/60) : 0; dip = s.full ? Math.min(far, 1.5)*Math.sin(Math.PI*m) : 0; }
-  else m = seg.k==='stay' ? 1 : rqEase(rqC(e/(3*rq.beat)));
+  else m = seg.k==='stay' ? 1 : rqEase(rqC(e/Math.min(2.2, seg.dur)));
   const cam = {}; ['x','y','z','sx','sy'].forEach(q=>cam[q] = rqMix(A[q],B[q],m));
   cam.z = Math.max(Math.min(cam.z, rq.view.all.z), cam.z-dip);
   if(seg.k==='stay' && rq.stops[seg.i].full && !REDUCED) cam.z += .05*u;   // a slow drift in, so a stop is never frozen
@@ -6180,7 +6184,7 @@ function rqDraw(){
     if(dy!==undefined) label(o.t,x,y+dy,"800 15px 'Big Shoulders Display',sans-serif",P.text,an*.8,true); });
   // the leg being walked, with a marker at its head
   if(seg.k==='go' && st[cur].p){ const leg = st[cur].leg; if(leg){ const L = leg.L*m, q = rqAlong(leg,L), x=X(q), y=Y(q); trail(leg,L,1);
-    const hop = (st[cur].full ? 15 : 9)*Math.abs(Math.sin(Math.PI*e/rq.beat));   // it hops along, one hop to a beat
+    const hop = (st[cur].full ? 15 : 9)*Math.abs(Math.sin(Math.PI*u*Math.max(1,Math.round(seg.dur/rq.beat))));   // it hops along, one hop to a beat
     g.fillStyle='rgba(50,45,35,.28)'; g.beginPath(); g.ellipse(x,y+3,7-hop*.2,2.6-hop*.07,0,0,7); g.fill(); g.beginPath(); g.arc(x,y-hop,7,0,7); g.fillStyle=P.trail; g.fill(); g.lineWidth=2.5; g.strokeStyle='#fff'; g.stroke(); } }
   if(seg.k==='stay' && st[cur].p && st[cur].full && e<.7 && !REDUCED){ const w = e/.7; g.globalAlpha = 1-w; g.beginPath(); g.arc(X(st[cur].p),Y(st[cur].p),8+26*rqOut(w),0,7); g.lineWidth = 3; g.strokeStyle = P.trail; g.stroke(); g.globalAlpha = 1; }
   if(seg.k==='stay' && !st[cur].full && st[cur].p){ boxes.length = 0; label(st[cur].d.sh, X(st[cur].p), Y(st[cur].p)+20, "700 14px 'Instrument Sans',sans-serif", P.tag, 1, true); }   // a quick stop still says where it is
@@ -6198,8 +6202,8 @@ function rqDraw(){
     if(b>0){ const br=V.r*.34*k*b, bx=x+w/2-1, by=y+h/2-4*k; g.beginPath(); g.arc(bx,by,br,0,7); g.fillStyle=rq.col[q.d.rk]; g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke(); g.fillStyle='#fff'; g.font=`900 ${br*1.4}px 'Big Shoulders Display',sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(q.d.rk,bx,by+br*.08); }
   });
   // the clap: hands that pop up as the marker lands, on the same beat as the sound
-  if(seg.k==='stay' && !REDUCED && st[cur].p && e<1.4*rq.beat){ const q = st[cur], b = e/rq.beat, p = Math.min(1,pinS(cur)), [w,h] = rqFrameOf(q,p), z = V.r*(q.full ? .95 : .6), x = X(q.p)+(q.full ? w/2-z*.1*p : w/2+z*.35), y = Y(q.p)-15*p-h+(q.full ? z*(.12*p-.75*(1-p)) : z*.5*p), f = Math.min(1,b*2.6);
-    g.save(); g.translate(x,y); g.globalAlpha = rqC((1.4-b)*5); g.strokeStyle = '#D9960E'; g.lineWidth = Math.max(2,z*.07); g.lineCap = 'round';
+  if(seg.k==='stay' && !REDUCED && st[cur].p && e<1.2*rq.beat){ const q = st[cur], b = e/rq.beat, p = Math.min(1,pinS(cur)), [w,h] = rqFrameOf(q,p), z = V.r*(q.full ? .95 : .6), x = X(q.p)+(q.full ? w/2-z*.1*p : w/2+z*.35), y = Y(q.p)-15*p-h+(q.full ? z*(.12*p-.75*(1-p)) : z*.5*p), f = Math.min(1,b*2.6);
+    g.save(); g.translate(x,y); g.globalAlpha = rqC((1.2-b)*5); g.strokeStyle = '#D9960E'; g.lineWidth = Math.max(2,z*.07); g.lineCap = 'round';
     if(f<1) for(let j=0;j<7;j++){ const a = Math.PI*(1.12+j*.145), r1 = z*(.62+.34*f), r2 = r1+z*.3*(1-f); g.beginPath(); g.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); g.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); g.stroke(); }
     const k = 1+.5*Math.exp(-b*7); g.scale(k,k); g.font = `${z*.86}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('\u{1F44F}',0,z*.04); g.restore(); }
   rqUi(now, done);
@@ -6217,8 +6221,9 @@ function rqUi(now, done){
     S.style.opacity = L; S.style.transform = `rotate(${-11+(1-L)*14}deg) scale(${(1+(1-L)*(1-L)*1.1).toFixed(3)})`;
   }
   card.style.visibility = ci>=0 && y<1 ? 'visible' : 'hidden';
-  const sk = seg.k==='month' ? seg.m : seg.k==='end' ? 'end' : seg.k==='intro' ? 'intro' : '', o = !sk ? 0 : REDUCED ? 1 : seg.k==='intro' ? Math.min(rqC(e/.4), rqC((seg.dur-e)/.4)) : seg.k==='end' ? rqC((e-1)/.4) : Math.min(rqC((e-.45)/.35), rqC((seg.dur-e)/.3));
-  if(sk && rq.sum!==sk){ rq.sum = sk; rqSum(seg, sk, done); }
+  const pm = seg.k==='go' && !REDUCED && rq.segs[now.k-1].k==='month' ? rq.segs[now.k-1] : 0;   // the month's panel stays up a moment as the next hop begins
+  const sk = pm ? pm.m : seg.k==='month' ? seg.m : seg.k==='end' ? 'end' : seg.k==='intro' ? 'intro' : '', o = !sk ? 0 : REDUCED ? 1 : seg.k==='intro' ? Math.min(rqC(e/.4), rqC((seg.dur-e)/.4)) : seg.k==='end' ? rqC((e-1)/.4) : pm ? 1-rqC((e-.35)/.3) : rqC((e-.15)/.3);
+  if(sk && rq.sum!==sk){ rq.sum = sk; rqSum(pm || seg, sk, done); }
   sum.style.visibility = o>0 ? 'visible' : 'hidden'; sum.style.opacity = o; sum.style.transform = `translateY(${((1-rqOut(o))*24).toFixed(1)}px)`;
   const num = String(Math.max(0,done+1)).padStart(String(n).length<2 ? 2 : String(n).length,'0'), nb = rqQ('.rq-n b');
   if(nb.textContent!==num){ nb.textContent = num; rqBox.querySelectorAll('.rq-tr .dt').forEach((x,i)=>x.classList.toggle('on', i<=done)); }
@@ -6247,104 +6252,55 @@ function rqSum(seg, sk, done){
   if(sk==='end'){
     const more = [...new Set(R)].length;
     el.innerHTML = `<h3>${LEFT ? `${more} down, ${LEFT} to go` : 'Quest complete'}</h3>${bar(more)}<div class="rq-gr">${TIERS.filter(([t])=>TC[t]).map(([t])=>`<span><i class="st t${t}" style="font-style:normal">${t}</i>${TC[t]}</span>`).join('')}</div>
-      <p>${more} of ${TOTAL} centres rated${CLOSED?`, ${CLOSED} closed`:''}</p><div class="rq-end"><button type="button" data-rq="again">Play it again</button><button type="button" data-rq="rate">See the ratings</button></div><p class="rq-mc">Instruments: Fluid R3 by Frank Wen, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>`; return; }
+      <p>${more} of ${TOTAL} centres rated${CLOSED?`, ${CLOSED} closed`:''}</p><div class="rq-end"><button type="button" data-rq="again">Play it again</button><button type="button" data-rq="rate">See the ratings</button></div><p class="rq-mc">Song made with Google Gemini. Claps: Fluid R3 by Frank Wen, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>`; return; }
   const k = done-seg.k0+1; el.innerHTML = `<h3>${MONL[+sk.slice(5)-1]} ${sk.slice(0,4)}</h3><p>${pl(k,'stop')} this month, ${done+1} of ${TOTAL} centres so far</p>${bar(done+1)}`;
 }
 const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-// ---- the music: an original tune ("Kopitiam morning") written from the movie's own parts, so it always fits and grows
-// with new visits. Clarinet, strummed guitar, double bass and light taps, played from short recordings of the real
-// instruments (assets/quest-band.json). At each stop: three hops, a clap as the marker lands, a held breath while the
-// food is judged, then the verdict: warm for an A or S, content for a B, so-so for a C, wry and unfinished for a D or F.
-const RQ_SW = .66, RQ_ST = 1+RQ_SW;   // the swing, and how many beats after the landing the grade is stamped
-const RQ_CH = {G7:[59,62,65,67], Gs:[60,62,65,67], C6:[60,64,67,69], A7:[61,64,67,69], Dm:[60,62,65,69], Fm:[60,62,65,68], F6:[60,62,65,69], E7:[59,62,64,68], Am:[60,64,67,69], D7:[60,62,66,69]};
-const RQ_BS = {G7:[43,47], Gs:[43,43], C6:[48,43], A7:[45,49], Dm:[50,45], Fm:[41,48], F6:[41,48], E7:[40,47], Am:[45,40], D7:[50,45]};
-// four phrases, one per stop in turn. land: the held note. warm: the answer to a good grade. tail: beats 2.66 to 5 after
-// the landing, hop: the three hops into the next stop, as [beat, note, length]; "ch" gives the chord for each beat from 3
-const RQ_PH = [
-  {land:83, warm:84, tail:[[2.66,79,.3],[3,81,.55],[3.66,79,.3],[4,76,.5],[4.66,73,.3]], hop:[[0,74,.6],[.66,77,.3],[1,81,.6],[1.66,80,.3],[2,79,.6],[2.66,78,.3]], ch:['A7','A7','Dm','Dm','G7']},
-  {land:77, warm:76, tail:[[2.66,77,.3],[3,81,.55],[3.66,77,.3],[4,79,.5],[4.66,76,.3]], hop:[[0,73,.6],[.66,76,.3],[1,77,.6],[1.66,79,.3],[2,81,.6],[2.66,82,.3]], ch:['F6','C6','A7','Dm','G7']},
-  {land:83, warm:84, tail:[[2.66,79,.3],[3,80,.55],[3.66,83,.3],[4,81,.5],[4.66,76,.3]], hop:[[0,78,.6],[.66,81,.3],[1,78,.6],[1.66,76,.3],[2,74,.6],[2.66,75,.3]], ch:['E7','Am','D7','D7','G7']},
-  {land:76, warm:79, tail:[[2.66,72,.3],[3,74,.55],[3.66,76,.3],[4,77,.5],[4.66,75,.3]], hop:[[0,77,.6],[.66,76,.3],[1,74,.6],[1.66,72,.3],[2,74,.6],[2.66,81,.3]], ch:['C6','C6','F6','Fm','G7']}];
-const RQ_IN = [[0,74,.6],[.66,76,.3],[1,77,.6],[1.66,78,.3],[2,79,.6],[2.66,81,.3]];   // the hops into the very first stop
-const RQ_RUN = [['C6',[76,79],[84,79]],['A7',[81,76],[73,76]],['Dm',[77,81],[77,74]],['G7',[79,77],[71,74]]];   // quick stops: two to a chord
-function rqScore(){
-  const st = rq.stops, B = rq.beat, out = [], S = RQ_SW, keyOf = i => [0,2,4,2][Math.floor(i/8)%4]-5;   // in G, with a small lift every eight stops
-  let key = -5;
-  const put = (t,k,m,v,l=.5,p=0) => out.push({t:Math.max(0,t), k, m:k==='perc' ? m : m+key+(k==='bass' && m<41 ? 12 : 0), v, l:l*B, p});
-  const tune = (t,ns,v=.26) => ns.forEach(([b,m,l])=>put(t+b*B,'cla',m,v,l,.12));
-  const down = (t,c,v,l=.5) => RQ_CH[c].forEach((m,i)=>put(t+i*.014,'gtr',m,v,l,-.2)), up = (t,c,v,l=.25) => [...RQ_CH[c]].reverse().slice(0,3).forEach((m,i)=>put(t+i*.01,'gtr',m,v,l,-.2));
-  // everyone claps as the marker lands: a handful of hands, a hair apart, spread left to right
-  const clap = (t,v=1) => [[0,.42,0],[.006,.34,-.5],[.011,.34,.5],[.018,.26,-.25],[.024,.22,.3]].forEach(([d,g,p])=>put(t+d,'perc',39,g*v,.3,p));
-  const beat = (t,j,c,soft) => { down(t,c,j%2 ? .3 : .24,j%2 ? .22 : .5); up(t+S*B,c,.17); put(t,'bass',RQ_BS[c][j%2],.6,.7);   // one beat of the groove
-    put(t,'perc',70,.12,.2,.35); put(t+S*B,'perc',82,.13,.2,.35); if(soft) return; put(t+S*B,'perc',76,.05,.2,-.4); if(j%2) put(t,'perc',39,.13,.2,.05); else put(t,'perc',37,.1,.2,-.25); };
-  const hold = (t,c,l,v=.3) => { down(t,c,v,l); put(t,'bass',RQ_BS[c][0],.7,l); };
-  const lead = i => { const s = st[i]; if(!s) return; key = keyOf(i); if(!s.full) return;   // the hops into stop i
-    const P = i ? RQ_PH[(i-1)%4] : 0, t = s.at-3*B, c = P ? P.ch.slice(2) : ['Dm','Dm','G7']; tune(t, P ? P.hop : RQ_IN); c.forEach((x,j)=>beat(t+j*B,j,x,i<2)); };
-  let run = 0;
-  rq.segs.forEach((g,k)=>{
-    const next = st[(g.i ?? -1)+1], nx = rq.segs[k+1];
-    if(g.k==='intro'){ key = keyOf(0); tune(g.t0,[[0,79,.6],[S,76,.3],[1,72,.6],[1+S,74,.3],[2,76,1.2],[3+S,79,.3],[4,77,.6],[4+S,76,.3]],.22); hold(g.t0,'C6',1.8,.24); hold(g.t0+2*B,'A7',1.6,.22); down(g.t0+4*B,'G7',.22,.6); [3,4].forEach(b=>put(g.t0+b*B,'perc',76,.12,.2,-.3)); lead(0); }
-    if(g.k==='stay'){
-      const s = st[g.i], P = RQ_PH[g.i%4], r = s.d.rk, V = s.at+RQ_ST*B, end = (nx.k==='go' ? next.at : nx.t0)-s.at; key = keyOf(g.i);
-      if(s.full){
-        run = 0; put(s.at,'thump',0,.4); clap(s.at); put(s.at,'perc',36,.4); hold(s.at,'Gs',1.5); tune(s.at,[[0,P.land,1.5]]); put(s.at+S*B,'perc',76,.12,.2,-.35); put(s.at+B,'perc',77,.12,.2,-.35);   // land, and wait
-        put(V,'stamp',0,.4);   // the verdict
-        const good = r==='S' || r==='A', low = r==='D' || r==='F';
-        if(low){ hold(V,'Fm',1.2,.27); put(V,'perc',77,.2,.3,.2); tune(V,[[0,75,.5],[1,74,.28],[1.34,72,.45],[2,71,1.2]]); hold(V+2*B,'G7',1.2,.2); put(V+2*B,'perc',37,.1,.2,-.25); }
-        else if(r==='C'){ hold(V,'Am',1.2,.28); put(V,'perc',37,.18,.3,.2); tune(V,[[0,76,.45],[.67,74,.35],[1.34,72,.6]]); beat(s.at+4*B,0,P.ch[1]); tune(s.at,[P.tail[4]]); }
-        else { hold(V,'C6',good ? 1 : .9,good ? .36 : .28); if(good){ put(V,'perc',80,.12,.4,.25); clap(V,.4); } if(r==='S') [76,79].forEach((m,j)=>put(V+(j+1)*.05,'cla',m,.14,.8,j ? .4 : -.3));
-          tune(V,[[0,good ? P.warm : 76,.85]],good ? .28 : .22); tune(s.at,P.tail,good ? .26 : .23); [0,1].forEach(j=>beat(s.at+(3+j)*B,j+1,P.ch[j])); }
-        // whatever is left before the next part starts: keep the groove ticking over
-        for(let b=5; b<end/B-(next && next.full && nx.k==='go' ? 3 : 0)-.01; b++) beat(s.at+b*B,b,'G7',true);
-      } else {
-        const [c,...ns] = RQ_RUN[(run>>1)%4], [a,z] = ns[run%2]; put(s.at,'thump',0,.3); clap(s.at,.5); put(s.at,'perc',36,.3); tune(s.at,[[0,a,.55],[1,z,.55],[1+S,z+(run%2 ? 1 : 2),.28]].filter(n=>n[0]<end/B-.01));
-        for(let b=0; b<end/B-(next && next.full && nx.k==='go' ? 3 : 0)-.01; b++) beat(s.at+b*B,b,c); run++;
-      }
-      if(nx.k==='go' || (nx.k==='stay' && next)) lead(g.i+1);
-    }
-    if(g.k==='month'){ run = 0; key = keyOf(g.i); tune(g.t0,[[0,72,.55],[S,74,.28],[1,76,.55],[1+S,77,.28],[2,79,.55],[2+S,81,.28],[3,82,.8]],.22); hold(g.t0,'F6',1.8,.28); hold(g.t0+2*B,'G7',1.8,.28); [0,1,2,3].forEach(b=>{ put(g.t0+b*B,'perc',70,.12,.2,.35); put(g.t0+(b+S)*B,'perc',82,.12,.2,.35); }); lead(g.i+1); }
-    if(g.k==='end'){ key = keyOf(g.i); const D = g.t0+3*B; tune(g.t0,[[0,74,.55],[S,76,.28],[1,77,.55],[1+S,78,.28],[2,79,.55],[2+S,82,.28]]); ['F6','F6','G7'].forEach((c,j)=>beat(g.t0+j*B,j,c));
-      put(D,'thump',0,.4); clap(D); put(D,'perc',36,.4); hold(D,'C6',1.4,.36); tune(D,[[0,83,.4],[.45,84,1],[1+S,79,.3],[2,81,.55],[2+S,79,.3],[3,76,.55],[3+S,83,.3],[4,84,1.7]],.28); ['A7','G7'].forEach((c,j)=>beat(D+(2+j)*B,j,c));
-      clap(D+4*B,.9); put(D+4*B,'stamp',0,.4); put(D+4*B,'perc',36,.4); hold(D+4*B,'C6',1.8,.38); }
-  });
-  return out.sort((a,b)=>a.t-b.t);
-}
-// ---- the players: short recordings, fetched when the movie first opens
+// ---- the music: the movie's song (assets/quest-song.mp3), made for it with Google Gemini. It keeps a steady beat, so the
+// movie is planned on its beats (rqBuild) and its clock keeps the picture in step (rqClock). Over it, each landing gets a
+// clap of its own and each verdict a soft stamp.
+// beat: seconds. off: where beat 0 falls in the file; the song claps on every even beat. start: its first sound. beats: how
+// much of it the movie uses. jump, back: to go on longer, at beat "jump" it returns "back" beats (16 bars), where both match
+const RQ_SONG = {beat:.722953, off:.007, start:.578, beats:158, jump:137, back:64, vol:.56}, RQ_ST = 1;   // RQ_ST: beats from the landing to the stamp
 let rqBuf = null, rqBufAsk = null;
-function rqBand(){ return rqBufAsk ||= (async()=>{ const r = await fetch('assets/quest-band.json'); if(!r.ok) throw 0; const J = (await r.json()).notes, x = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1,1,44100), B = {};
-  await Promise.all(Object.entries(J).flatMap(([k,set])=>Object.entries(set).map(async ([m,s])=>{ const b = await x.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer), d = b.getChannelData(0); let pk = 0, i = 0;
-    for(const v of d) pk = Math.max(pk,Math.abs(v)); while(i<d.length && Math.abs(d[i])<pk*.04) i++; (B[k] ||= {})[m] = {b, at:Math.max(0,i/b.sampleRate-.003), g:.8/pk}; }))); rqBuf = B; })().catch(()=>{ rqBufAsk = null; }); }   // no recordings: the movie plays without music
-// one note, played into the desk at time t: the nearest recorded pitch, nudged to the right one
-function rqNote(x, desk, n, t){
-  if(n.k==='thump' || n.k==='stamp'){ const o = x.createOscillator(), g = x.createGain(), a = n.k==='stamp' ? 210 : 150; o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(a*.4,t+.08); g.gain.setValueAtTime(n.v,t); g.gain.exponentialRampToValueAtTime(.0004,t+.13); o.connect(g).connect(desk.dry); o.start(t); o.stop(t+.15); return; }   // the soft knock under a clap or a stamp
-  const set = rqBuf && rqBuf[n.k]; if(!set) return;
-  const near = Object.keys(set).reduce((a,c)=>Math.abs(c-n.m)<Math.abs(a-n.m) ? c : a), s = set[near], b = x.createBufferSource(), g = x.createGain(), pan = x.createStereoPanner(), send = x.createGain();
-  const r = Math.sin(n.t*91.7+n.m)*43758.5453, u = r-Math.floor(r)-.5, wind = n.k==='cla', vol = n.v*s.g*(1+u*.14)*({gtr:.75, cla:1.75, bass:.95, perc:1.9})[n.k]*(n.k!=='perc' ? 1 : n.m===39 ? 1.3 : [37,76,77,80].includes(n.m) ? .5 : 1);
-  t += n.k==='perc' && n.m===39 ? 0 : Math.max(0,u*.01); b.buffer = s.b; b.playbackRate.value = 2**((n.m-near)/12); pan.pan.value = n.p; send.gain.value = n.k==='bass' ? .04 : wind ? .3 : .22;   // players, not a machine
-  g.gain.setValueAtTime(wind ? 0 : vol,t); if(wind) g.gain.linearRampToValueAtTime(vol,t+.03); if(n.k!=='perc'){ const e = t+Math.max(.04,n.l); g.gain.setValueAtTime(vol,e); g.gain.setTargetAtTime(0,e,wind ? .035 : .06); }
-  b.connect(g).connect(pan); pan.connect(desk.dry); pan.connect(send).connect(desk.room); b.start(t,s.at); b.stop(t+n.l+.7);
+function rqBand(){ return rqBufAsk ||= (async()=>{ const x = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1,1,44100), get = async u => { const r = await fetch(u); if(!r.ok) throw 0; return x.decodeAudioData(await r.arrayBuffer()); };
+  const [song, clap] = await Promise.all(['assets/quest-song.mp3','assets/quest-clap.mp3'].map(get)), first = (b,k) => { const d = b.getChannelData(0); let pk = 0, i = 0; for(const v of d) pk = Math.max(pk,Math.abs(v)); while(i<d.length && Math.abs(d[i])<pk*k) i++; return [i/b.sampleRate, pk]; };
+  const [c, pk] = first(clap,.04); rqBuf = {song, late:Math.max(-.1, Math.min(.1, first(song,.02)[0]-RQ_SONG.start)), clap, at:Math.max(0,c-.003), g:.8/pk};   // late: browsers differ by a few hundredths in where an MP3 starts
+  rqSong(); })().catch(()=>{ rqBufAsk = null; }); }   // no song: the movie plays without music
+// the song from the movie's present moment, one source per round, each handing over to the next just before the beat
+function rqSong(){
+  const r = rqSnd.run, x = rqSnd.x, S = RQ_SONG, B = S.beat; if(!r || !rqBuf || r.base===undefined || r.song) return; r.song = [];
+  const t = Math.max(x.currentTime+.02-r.base, rq.t);   // the movie's time as it comes in
+  for(let k=0;k<rq.rounds;k++){ const from = k ? (S.jump+(k-1)*S.back)*B-.012 : 0, to = k<rq.rounds-1 ? (S.jump+k*S.back)*B-.012 : Infinity; if(to<=t) continue;
+    const a = Math.max(from,t), b = x.createBufferSource(), g = x.createGain(), at = r.base+a; b.buffer = rqBuf.song; b.connect(g).connect(r.song0);
+    g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(1,at+(a===from && k ? .012 : .03)); b.start(at, Math.max(0, a-k*S.back*B+S.off+rqBuf.late));
+    if(to<Infinity){ g.gain.setValueAtTime(1,r.base+to); g.gain.linearRampToValueAtTime(0,r.base+to+.02); b.stop(r.base+to+.05); } r.song.push(b); }
 }
-function rqDesk(x, dest){   // the notes go in; a small, tiled room and a gentle limiter come out
-  if(!x.rqRoom){ const n = Math.floor(x.sampleRate*.75), b = x.rqRoom = x.createBuffer(2,n,x.sampleRate); let s = 21; for(let c=0;c<2;c++){ const d = b.getChannelData(c); let lp = 0; for(let i=0;i<n;i++){ s = s*16807%2147483647; lp += ((s/1073741823.5-1)-lp)*.45; d[i] = i<x.sampleRate*.008 ? 0 : lp*Math.pow(1-i/n,3.2); } } }
-  const dry = x.createGain(), room = x.createGain(), cv = x.createConvolver(), wet = x.createGain(), out = x.createGain(), c = x.createDynamicsCompressor(), z = x.createGain();
-  dry.gain.value = .74; wet.gain.value = .4; cv.buffer = x.rqRoom; c.threshold.value = -9; c.ratio.value = 8; c.attack.value = .0005; c.release.value = .12; z.gain.value = .74;
-  dry.connect(out); room.connect(cv).connect(wet).connect(out); out.connect(c).connect(z).connect(dest); return {dry, room, out, c:z};
+function rqHits(){ const o = []; rq.stops.forEach(s=>{ o.push({t:s.at, v:s.full ? 1 : .55}); if(s.full) o.push({t:s.at+RQ_ST*rq.beat, st:1}); }); return o.sort((a,b)=>a.t-b.t); }   // the landings and the verdicts
+function rqHit(x, r, n, t){
+  const o = x.createOscillator(), g = x.createGain(), f = n.st ? 210 : 150; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.4,t+.08); g.gain.setValueAtTime(n.st ? .3 : .4*n.v,t); g.gain.exponentialRampToValueAtTime(.0004,t+.13); o.connect(g).connect(r.out); o.start(t); o.stop(t+.15);   // a soft knock
+  if(n.st || !rqBuf) return;
+  [[0,1,0],[.006,.8,-.5],[.011,.8,.5],[.018,.6,-.25]].forEach(([d,k,p])=>{ const b = x.createBufferSource(), g = x.createGain(), a = x.createStereoPanner(); b.buffer = rqBuf.clap; b.playbackRate.value = 1+p*.06; g.gain.value = 1.05*k*n.v*rqBuf.g; a.pan.value = p; b.connect(g).connect(a).connect(r.out); b.start(t+d, rqBuf.at); });   // a few pairs of hands
+}
+function rqDesk(x, dest){   // everything meets here, with a gentle limiter at the end
+  const song0 = x.createGain(), out = x.createGain(), c = x.createDynamicsCompressor(), z = x.createGain(); song0.gain.value = RQ_SONG.vol;
+  c.threshold.value = -6; c.ratio.value = 8; c.attack.value = .001; c.release.value = .12; z.gain.value = .85; song0.connect(out); out.connect(c).connect(z).connect(dest); return {song0, out, c:z};
 }
 const rqSnd = {x:null, run:null, tail:null, mute:load('hk-rq-mute')==='1'};
 function rqSndStart(){
   rqSndStop(); if(rqSnd.mute || !rq.on) return; rqBand();
   try{
     const x = rqSnd.x ||= new (window.AudioContext || window.webkitAudioContext)(); if(x.state!=='running') x.resume().catch(()=>{});
-    const r = rqSnd.run = {...rqDesk(x, x.destination)}; rqSndRebase(); r.timer = setInterval(rqPump, 90); rqPump();
+    const r = rqSnd.run = {...rqDesk(x, x.destination), hits:rqHits()}; rqSndRebase(); r.timer = setInterval(rqPump, 90); rqPump();
   }catch(err){ rqSnd.run = null; }   // no sound here: the movie still plays
 }
-function rqSndRebase(){ const r = rqSnd.run; if(!r || rqSnd.x.state==='running' && r.base!==undefined) return;   // while the sound is still waking up, keep it lined up with the picture
-  r.base = rqSnd.x.currentTime+.08-rq.t; r.i = rq.score.findIndex(n=>n.t>=rq.t-.02); if(r.i<0) r.i = rq.score.length; }
-function rqPump(){ const r = rqSnd.run, x = rqSnd.x; if(!r || x.state!=='running') return; const now = x.currentTime;
-  for(; r.i<rq.score.length && rq.score[r.i].t+r.base<now+.45; r.i++){ const t = rq.score[r.i].t+r.base; if(t>now-.08) rqNote(x, r, rq.score[r.i], Math.max(now,t)); } }
-function rqClock(){ const r = rqSnd.run, x = rqSnd.x; return r && x.state==='running' ? x.currentTime-r.base-Math.min(.4, x.outputLatency||0) : null; }   // what is being heard now, earphones' delay included
+function rqSndRebase(){ const r = rqSnd.run; if(!r || r.base!==undefined || rqSnd.x.state!=='running') return;   // while the sound is still waking up, the picture runs on by itself
+  r.base = rqSnd.x.currentTime+.08-rq.t; const at = r.hits.findIndex(n=>n.t>=rq.t-.02); r.i = at<0 ? r.hits.length : at; rqSong(); }
+function rqPump(){ const r = rqSnd.run, x = rqSnd.x; if(!r || r.base===undefined || x.state!=='running') return; const now = x.currentTime;
+  for(; r.i<r.hits.length && r.hits[r.i].t+r.base<now+.45; r.i++){ const t = r.hits[r.i].t+r.base; if(t>now-.08) rqHit(x, r, r.hits[r.i], Math.max(now,t)); } }
+function rqClock(){ const r = rqSnd.run, x = rqSnd.x; return r && r.base!==undefined && x.state==='running' ? x.currentTime-r.base-Math.min(.4, x.outputLatency||0) : null; }   // what is being heard now, earphones' delay included
 function rqSndStop(ring){   // ring: the movie reached its end, so the last chord may fade by itself
-  const hush = r => { const t = rqSnd.x.currentTime; r.out.gain.setValueAtTime(1,t); r.out.gain.linearRampToValueAtTime(0,t+.05); setTimeout(()=>{ try{ r.c.disconnect(); r.out.disconnect(); }catch(e){} }, 160); };
+  const hush = r => { const t = rqSnd.x.currentTime; r.out.gain.setValueAtTime(1,t); r.out.gain.linearRampToValueAtTime(0,t+.05); setTimeout(()=>{ try{ (r.song||[]).forEach(b=>b.stop()); r.c.disconnect(); r.out.disconnect(); }catch(e){} }, 160); };
   if(rqSnd.tail){ hush(rqSnd.tail); rqSnd.tail = null; }
   const r = rqSnd.run; rqSnd.run = null; if(r){ clearInterval(r.timer); if(ring) rqSnd.tail = r; else hush(r); }
   clearTimeout(rqSnd.rest); if(rqSnd.x) rqSnd.rest = setTimeout(()=>{ if(!rq.on){ if(rqSnd.tail){ hush(rqSnd.tail); rqSnd.tail = null; } rqSnd.x.suspend().catch(()=>{}); } }, ring ? 3000 : 250);
@@ -6390,9 +6346,9 @@ async function rqOpen(){
   small[0].textContent = `${MON[+a.slice(5,7)-1]} ${a.slice(0,4)}`; small[1].textContent = `${MON[+z.slice(5,7)-1]} ${z.slice(0,4)}`;
   rqQ('.dts').innerHTML = n>40 ? '' : rq.stops.map(s=>`<i class="dt" style="left:${(100*s.at/rq.total).toFixed(2)}%;--c:${rq.col[s.d.rk]}"></i>`).join('');
   document.documentElement.style.overflow = 'hidden'; rqBox.showModal(); rqSize();
-  if(!rqBuf && !rqSnd.mute){   // the first time, give the recordings a moment to arrive, so the opening bars are heard
+  if(!rqBuf && !rqSnd.mute){   // the first time, give the song a moment to arrive, so its opening is heard
     try{ const x = rqSnd.x ||= new (window.AudioContext || window.webkitAudioContext)(); x.resume().catch(()=>{}); }catch(err){}   // while the tap still counts as one
-    await Promise.race([rqBand(), new Promise(r=>setTimeout(r,1500))]); if(!rqBox.open) return;
+    await Promise.race([rqBand(), new Promise(r=>setTimeout(r,3500))]); if(!rqBox.open) return;
   }
   if(!rq.on && !rq.t) rqPlay(true);
   if(!rq.land) try{ const r = await fetch('assets/sg-outline.json'); if(r.ok){ rq.land = await r.json(); rqLand(); } }catch(err){}   // without it the trail and photos still play
