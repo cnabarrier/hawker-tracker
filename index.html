@@ -1931,7 +1931,7 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .pp-foot{margin:10px 2px 0;color:var(--muted);font-size:13px}
 /* ---------- Relive the quest: her visits played back on a map, full screen ---------- */
 .wl-go.rq{background:var(--kaya);color:#1b1300;box-shadow:0 3px 0 #B07B08}
-#rqBox{--sea:#C4D9D4;--cream:#FBF6EA;--edge:#E4D4C0;--rqink:#262C2A;--rqmut:#6F6657;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 40'%3E%3Cpath fill='%23FBF6EA' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23DAE6DE' d='M40 0h40v40H40z'/%3E%3Cg id='a'%3E%3Cpath fill='%23186862' d='M0 0h12A12 12 0 0 1 0 12zM40 0v12A12 12 0 0 1 28 0zM40 40H28a12 12 0 0 1 12-12zM0 40V28a12 12 0 0 1 12 12z'/%3E%3Cg fill='%23DEA842'%3E%3Ccircle cx='14' cy='14' r='4'/%3E%3Ccircle cx='26' cy='14' r='4'/%3E%3Ccircle cx='14' cy='26' r='4'/%3E%3Ccircle cx='26' cy='26' r='4'/%3E%3C/g%3E%3Cg fill='%23D67A74'%3E%3Ccircle cx='20' cy='11.5' r='4.6'/%3E%3Ccircle cx='20' cy='28.5' r='4.6'/%3E%3Ccircle cx='11.5' cy='20' r='4.6'/%3E%3Ccircle cx='28.5' cy='20' r='4.6'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='4.6' fill='%23BE262C'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23FBF6EA'/%3E%3C/g%3E%3Cuse href='%23a' x='40'/%3E%3Cpath d='M0 0h80M40 0v40M0 0v40' stroke='%23fff'/%3E%3C/svg%3E");
+#rqBox{--sea:#3F8583;--cream:#FBF6EA;--edge:#E4D4C0;--rqink:#262C2A;--rqmut:#6F6657;
   position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--sea);color:var(--rqink);font-family:var(--fb);user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
 #rqBox.night{--sea:#0C2A2B;--cream:#14302A;--edge:#2F5248;--rqink:#EAF4F0;--rqmut:#9DB5AD}
 #rqBox[open]{display:flex;flex-direction:column}
@@ -1942,14 +1942,13 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .rq-n{margin-left:auto;text-align:right;white-space:nowrap;font-size:11.5px;font-weight:600;color:#FFE4DE}
 .rq-n b{display:block;font:900 32px/.95 'Doto',var(--fd);color:#FFD978}
 .rq-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.2);color:#fff;font-size:18px;font-weight:700}
-.rq-tiles{flex:none;position:relative;z-index:2;height:24px;background:var(--tile) 0 0/48px 24px;box-shadow:0 3px 10px rgba(30,40,35,.18)}
-#rqBox.night .rq-tiles{filter:brightness(.88) saturate(.92)}
+.rq-tiles{flex:none;position:relative;z-index:2;height:4px;background:var(--kaya);box-shadow:0 3px 10px rgba(30,40,35,.18)}
 .rq-map{position:relative;flex:1;min-height:0}
 .rq-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rq-osm{position:absolute;right:4px;top:4px;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--cream) 70%,transparent);font-size:10.5px;color:var(--rqmut);text-decoration:none}
 .rq-osm:hover{text-decoration:underline}
 .rq-card,.rq-sum{position:absolute;left:50%;bottom:10px;width:min(420px,calc(100% - 20px));margin:0;translate:-50% 0;will-change:transform;visibility:hidden}
-.rq-card{padding:14px;border-radius:20px;border:3px solid #fff;background:var(--tile) 0 0/36px 18px;box-shadow:0 8px 22px rgba(40,50,42,.28)}
+.rq-card{padding:14px;border-radius:20px;border:3px solid #fff;background:#fff;box-shadow:0 8px 22px rgba(40,50,42,.28)}
 .rq-in{position:relative;border-radius:10px;background:var(--cream);padding:7px 7px 9px}
 .rq-ph{position:relative;aspect-ratio:16/9;border-radius:7px;overflow:hidden;background:var(--edge)}
 .rq-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}   /* the whole photo; its own blur fills the sides */
@@ -1971,6 +1970,7 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .rq-st text{font-family:var(--fd);font-weight:900;text-anchor:middle}
 .rq-sum{padding:16px 18px;border-radius:18px;background:var(--cream);border:3px solid #fff;box-shadow:0 8px 22px rgba(40,50,42,.25);text-align:center}
 #rqBox.night :is(.rq-card,.rq-sum){border-color:#3A5B51}
+#rqBox.night .rq-card{background:#3A5B51}
 .rq-sum h3{margin:0;font:900 34px/.95 var(--fd);text-transform:uppercase}
 .rq-sum p{margin:5px 0 0;font-size:14.5px;font-weight:600;color:var(--rqmut)}
 .rq-sum .rq-mc{margin-top:9px;font-size:11.5px;font-weight:500}.rq-mc a{color:inherit}
@@ -2022,9 +2022,9 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
   .rq-mk{left:calc(50% + 210px);top:46%}.rq-mk b{font-size:clamp(84px,14vw,190px)}
 }
 @media (min-width:860px) and (min-height:620px){.rq-card{width:460px}.rq-tx h3{font-size:30px}.rq-st{width:124px;height:124px}.rq-tx{padding-right:122px}}
-@media (max-height:500px){.rq-ly{height:28px;flex-direction:row;gap:14px;align-items:center;padding-block:0}.rq-mk{left:72%}.rq-mk b{font-size:min(84px,12vw)}.rq-top{padding-block:4px}.rq-top p{display:none}.rq-tiles{height:12px;background-size:24px 12px}.rq-card{width:min(300px,42%);padding:7px;bottom:6px;left:8px}.rq-ph{aspect-ratio:3/1}.rq-tx{padding:5px 74px 0 4px;min-height:50px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}.rq-sum{bottom:6px;left:8px;padding:8px 14px}.rq-sum h3{font-size:24px}.rq-sum p{margin-top:2px;font-size:13px}.rq-sum .bar,.rq-gr{margin-top:6px}.rq-gr{font-size:13px}.rq-end{margin-top:6px}.rq-end button{min-height:40px;padding:4px 14px;font-size:14px}.rq-sum .rq-mc{margin-top:5px;font-size:10.5px}}
+@media (max-height:500px){.rq-ly{height:28px;flex-direction:row;gap:14px;align-items:center;padding-block:0}.rq-mk{left:72%}.rq-mk b{font-size:min(84px,12vw)}.rq-top{padding-block:4px}.rq-top p{display:none}.rq-card{width:min(300px,42%);padding:7px;bottom:6px;left:8px}.rq-ph{aspect-ratio:3/1}.rq-tx{padding:5px 74px 0 4px;min-height:50px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}.rq-sum{bottom:6px;left:8px;padding:8px 14px}.rq-sum h3{font-size:24px}.rq-sum p{margin-top:2px;font-size:13px}.rq-sum .bar,.rq-gr{margin-top:6px}.rq-gr{font-size:13px}.rq-end{margin-top:6px}.rq-end button{min-height:40px;padding:4px 14px;font-size:14px}.rq-sum .rq-mc{margin-top:5px;font-size:10.5px}}
 /* short phones: a slimmer card, so the map keeps its share */
-@media (max-width:859px) and (min-height:501px) and (max-height:740px){.rq-card{padding:9px;background-size:24px 12px}.rq-ph{aspect-ratio:2/1}.rq-tx{min-height:70px;padding-right:92px}.rq-tx h3{font-size:22px}.rq-d{font-size:13px}.rq-q{display:none}.rq-st{width:92px;height:92px}.rq-cr{margin-top:3px}}
+@media (max-width:859px) and (min-height:501px) and (max-height:740px){.rq-card{padding:9px}.rq-ph{aspect-ratio:2/1}.rq-tx{min-height:70px;padding-right:92px}.rq-tx h3{font-size:22px}.rq-d{font-size:13px}.rq-q{display:none}.rq-st{width:92px;height:92px}.rq-cr{margin-top:3px}}
 </style>
 </head>
 <body data-tab="dashboard">
@@ -2287,7 +2287,7 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
   <div class="rq-top"><div><h2>Relive the quest</h2><p>Zumi's Makan or Meh, stop by stop</p></div><div class="rq-n" aria-hidden="true"><b></b><span></span></div><button type="button" class="rq-x" aria-label="Close">✕</button></div>
   <div class="rq-tiles" aria-hidden="true"></div>
   <div class="rq-map"><canvas aria-hidden="true"></canvas>
-    <a class="rq-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Coastline © OpenStreetMap contributors</a>
+    <a class="rq-osm" href="https://github.com/cnabarrier/hawker-tracker#map-in-relive-the-quest" target="_blank" rel="noopener">Map © OpenStreetMap, SLA, URA, NParks, kush0511</a>
     <figure class="rq-card"><div class="rq-in"><div class="rq-ph"><img class="rq-bk" alt="" aria-hidden="true"><img alt=""><span class="rq-date"></span></div>
       <figcaption><div class="rq-tx"><h3></h3><p class="rq-d"></p><p class="rq-q"></p></div><p class="rq-cr"></p></figcaption><div class="rq-st" aria-hidden="true"></div></div></figure>
     <div class="rq-mk" aria-hidden="true"><b>Makan!</b></div>
@@ -6031,7 +6031,7 @@ if(hsQ.value.trim() && document.activeElement===hsQ) hsRun();
 // The whole movie is a list of timed parts (rq.segs) and rqDraw(t) paints any moment of it, so play, skip and the
 // slider all just change t. With reduced motion, t snaps to the settled moment of each part and nothing glides.
 const rqBox = document.getElementById('rqBox'), rqQ = s => rqBox.querySelector(s);
-const rq = {t:0, on:false, land:null, imgs:{}, cap:2.25, slow:0, fr:0};
+const rq = {t:0, on:false, imgs:{}, cap:2.25, slow:0, fr:0};
 // Order: visit date. Within a day: if every centre that day has a video, the order the videos went up, then the order
 // inside one video; if not, the order of Maskedsound's dish sheet, which runs visit by visit; then her S/N.
 function rqStops(){
@@ -6133,40 +6133,42 @@ function rqAt(t){
   else if(!REDUCED && k && S[k-1].k==='stay' && rq.stops[S[k-1].i].full) cam.z += .05*(1-m);
   return {seg, k, e, u, m, cam};
 }
-function rqLand(){   // the coastline, once: rounded paths in map units
-  const J = rq.land, path = rings => { const P = new Path2D(); rings.forEach(r=>{ const q=[]; for(let i=0;i<r.length;i+=2) q.push(rqXY(103+r[i]/1e4, r[i+1]/1e4));
-    if(q.length<3) return; const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2], s=mid(q[q.length-1],q[0]); P.moveTo(...s);
-    q.forEach((p,i)=>P.quadraticCurveTo(...p, ...mid(p,q[(i+1)%q.length]))); P.closePath(); }); return P; };
-  rq.sg = path(J.sg); rq.near = path(J.near); rq.water = path(J.water);
+// the map under it all: one drawing of Singapore, cut into pictures at three sizes (assets/quest-map; how it was made and whose
+// data it is: README, "Map in Relive the quest"). a = the whole region, b = the island, c = close up. x, y, w, h in map units
+// (rqXY), u = the size of one picture, px = its pixels per map unit, on = the zoom (screen pixels per map unit) at which it takes over
+const RQ_MAP = [{f:'a', x:-470, y:-370, w:1000, h:770, u:0, on:0}, {f:'b', x:-256, y:-144, w:640, h:384, u:128, on:2.6}, {f:'c', x:-256, y:-144, w:576, h:320, u:64, on:6}];
+const rqTiles = new Map();
+function rqTile(l,i,j){
+  const n = l.u ? `${l.f}-${i}-${j}` : l.f; let o = rqTiles.get(n);
+  if(o){ rqTiles.delete(n); rqTiles.set(n,o); return o; }
+  const im = new Image(); o = {im, ok:false}; rqTiles.set(n,o); im.src = `assets/quest-map/${n}.webp`;
+  im.decode().then(()=>{ o.ok = true; if(rqBox.open && !rq.on) rqDraw(); }).catch(()=>setTimeout(()=>{ if(rqTiles.get(n)===o) rqTiles.delete(n); }, 4000));   // a missed one is asked for again a little later
+  if(rqTiles.size>48) rqTiles.delete(rqTiles.keys().next().value);   // the ones not seen for longest go first
+  return o;
 }
-const RQ_DAY = {sea:'#C4D9D4', shoal:'#B3CCC6', shoal2:'#A6C1BA', wave:'#B0C9C3', land:'#F4ECD8', near:'#E3DFCB', edge:'#93A498', grid:'#EADFC8', ring:'#A39678', hole:'#FBF6EA', text:'#9C9078', trail:'#BE262C', tag:'#262C2A', halo:'#F4ECD8'};
-const RQ_NIGHT = {sea:'#0C2A2B', shoal:'#103535', shoal2:'#143F3D', wave:'#1A4543', land:'#1F3D35', near:'#17302B', edge:'#3F665A', grid:'#274840', ring:'#6E8F84', hole:'#1F3D35', text:'#7C9A90', trail:'#E5695F', tag:'#EAF4F0', halo:'#1F3D35'};
+// every picture of size l that the camera sees (z: a camera's zoom, when it isn't where the movie is now)
+function rqSee(l,cam,fn){
+  const V = rq.view, s = Math.exp(cam.z), x0 = cam.x-cam.sx/s, y0 = cam.y-cam.sy/s, x1 = x0+V.W/s, y1 = y0+V.H/s; if(!l.u) return fn(0,0,l.x,l.y,l.w,l.h);
+  const lo = (v,o) => Math.max(0, Math.floor((v-o)/l.u)), hi = (v,o,m) => Math.min(m/l.u, Math.ceil((v-o)/l.u));
+  for(let j=lo(y0,l.y); j<hi(y1,l.y,l.h); j++) for(let i=lo(x0,l.x); i<hi(x1,l.x,l.w); i++) fn(i,j,l.x+i*l.u,l.y+j*l.u,l.u,l.u);
+}
+const rqFade = (l,z) => l.u ? rqC((Math.exp(z)*rq.k-l.on)/(l.on*.25)) : 1;
+function rqGround(g,cam,P){
+  const V = rq.view, s = Math.exp(cam.z), k = rq.k, X = x => Math.round(((x-cam.x)*s+cam.sx)*k), Y = y => Math.round(((y-cam.y)*s+cam.sy)*k);   // on whole pixels, so no seams show
+  g.setTransform(1,0,0,1,0,0); g.fillStyle = '#2C6F72'; g.fillRect(0,0,V.W*k+1,V.H*k+1); g.imageSmoothingQuality = 'medium';
+  for(const l of RQ_MAP){ const a = rqFade(l,cam.z); if(a) rqSee(l,cam,(i,j,x,y,w,h)=>{ const o = rqTile(l,i,j); if(!o.ok) return; const x0 = X(x), y0 = Y(y); g.globalAlpha = a; g.drawImage(o.im, x0, y0, X(x+w)-x0, Y(y+h)-y0); }); }
+  g.globalAlpha = 1; if(P.dim){ g.globalCompositeOperation = 'multiply'; g.fillStyle = P.dim; g.fillRect(0,0,V.W*k+1,V.H*k+1); g.globalCompositeOperation = 'source-over'; }   // the same map after dark
+  g.setTransform(k,0,0,k,0,0);
+}
+const RQ_DAY = {ring:'#A39678', hole:'#FBF6EA', text:'#5F6A5C', trail:'#BE262C', tag:'#262C2A', halo:'#F4ECD8', sea:'#D3EAE5'};
+const RQ_NIGHT = {dim:'#46656A', ring:'#8FB0A6', hole:'#1F3D35', text:'#C3D6CE', trail:'#E5695F', tag:'#EAF4F0', halo:'#1F3D35', sea:'#8DB3AE'};
 function rqImg(src){ let i = rq.imgs[src]; if(!i){ i = rq.imgs[src] = new Image(); i.decoding = 'async'; i.onload = ()=>{ if(rqBox.open && !rq.on) rqDraw(); }; i.src = src; } return i; }
 // a photo's frame on the map: the photo's own shape, the same area for each (a plain square when there is no photo)
 function rqFrameOf(q,k){ const im = q.pic && rqImg(q.pic.small), a = im && im.naturalWidth ? im.naturalWidth/im.naturalHeight : q.pic ? 16/9 : 1, h = rq.view.r*(q.pic ? 2.5 : 1.7)*(q.full ? 1 : .8)*k/Math.sqrt(a); return [h*a, h]; }
 function rqDraw(){
   const V = rq.view, c = rqQ('canvas'), g = c.getContext('2d'), P = rq.pal, now = rqAt(rq.t), {seg, cam, e, u, m} = now, st = rq.stops, n = st.length, s = Math.exp(cam.z);
   const X = p => (p[0]-cam.x)*s+cam.sx, Y = p => (p[1]-cam.y)*s+cam.sy, seen = (x,y,r) => x>-r && y>-r && x<V.W+r && y<V.H+r;
-  g.setTransform(rq.k,0,0,rq.k,0,0); g.globalAlpha = 1; g.fillStyle = P.sea; g.fillRect(0,0,V.W,V.H);
-  const x0 = cam.x-cam.sx/s, y0 = cam.y-cam.sy/s, x1 = x0+V.W/s, y1 = y0+V.H/s;
-  // waves and grid keep their place on the map; as it zooms, every second one fades in or out
-  const lv = Math.log2(74/s), step = 2**Math.floor(lv), fade = lv-Math.floor(lv);
-  g.strokeStyle = P.wave; g.lineWidth = 1.5; g.lineCap = 'round';
-  for(let j=Math.floor(y0/step*2); j<=y1/step*2; j++) for(let i=Math.floor(x0/step); i<=x1/step; i++){
-    const odd = (i&1)||(j&1); g.globalAlpha = odd ? 1-fade : 1; if(g.globalAlpha<.05) continue;
-    const x = X([(i+(j&1?.5:0))*step,0]), y = Y([0,j*step/2]); g.beginPath(); g.arc(x-6,y,6,.35,2.8); g.moveTo(x+11.6,y+2); g.arc(x+6,y,6,.35,2.8); g.stroke(); }
-  g.globalAlpha = 1;
-  if(rq.land){
-    g.save(); g.setTransform(rq.k*s,0,0,rq.k*s,rq.k*X([0,0]),rq.k*Y([0,0])); g.lineJoin = 'round';
-    const line = (p,col,w) => { g.strokeStyle = col; g.lineWidth = w/s; g.stroke(p); };
-    [rq.near,rq.sg].forEach(p=>{ line(p,P.shoal,24); }); [rq.near,rq.sg].forEach(p=>{ line(p,P.shoal2,11); });
-    g.fillStyle = P.near; g.fill(rq.near); g.fillStyle = P.land; line(rq.sg,P.edge,2.6); g.fill(rq.sg);
-    g.clip(rq.sg); g.lineWidth = 1/s; g.strokeStyle = P.grid;
-    for(const [o,a] of [[0,1],[1,1-fade]]){ g.globalAlpha = a; g.beginPath();
-      for(let i=Math.floor(x0/step); i<=x1/step; i++) if((i&1)===o){ g.moveTo(i*step,y0); g.lineTo(i*step,y1); }
-      for(let j=Math.floor(y0/step); j<=y1/step; j++) if((j&1)===o){ g.moveTo(x0,j*step); g.lineTo(x1,j*step); } g.stroke(); }
-    g.restore(); g.save(); g.setTransform(rq.k*s,0,0,rq.k*s,rq.k*X([0,0]),rq.k*Y([0,0])); line(rq.water,P.edge,1.6); g.fillStyle = P.shoal; g.fill(rq.water); g.restore();
-  }
+  rqGround(g,cam,P);
   const cur = seg.i ?? -1, done = seg.k==='go' ? cur-1 : cur;   // the last stop she has reached
   const over = seg.k==='month' || seg.k==='end' ? m : seg.k==='go' && now.k && rq.segs[now.k-1].k==='month' ? 1-m : 0;   // 1 when pulled back
   // every centre she hasn't reached yet: a small open ring
@@ -6199,7 +6201,8 @@ function rqDraw(){
   if(an>0 && !over) for(let i=done;i>=0;i--){ const q=st[i]; if(!q.p) continue; const x=X(q.p), y=Y(q.p); if(seen(x,y,0) && !(act.includes(i) && st[i].full)) label(q.d.sh,x,y+dr+11,"600 12px 'Instrument Sans',sans-serif",P.tag,an*.9,true); }
   if(an>0) rq.areas.forEach(o=>{ const x=X(o.p), y=Y(o.p), w=o.t.length*4+4; if(!seen(x,y,0)) return;
     const clear = dy=>!rq.dots.some(q=>{ const a=X(q.p)-x, b=Y(q.p)-y-dy; return Math.abs(a)<w+rr && Math.abs(b)<9+rr; }), dy = [0,-18,18,-34,34,-50,50].find(clear);   // beside the rings, not over them
-    if(dy!==undefined) label(o.t,x,y+dy,"800 15px 'Big Shoulders Display',sans-serif",P.text,an*.8,true); });
+    if(dy!==undefined) label(o.t,x,y+dy,"800 15px 'Big Shoulders Display',sans-serif",P.text,an*.95,true); });
+  { const a = rqC((4-s)*2), p = rqXY(103.93,1.235); if(a && !over && seen(X(p),Y(p),-60)){ g.globalAlpha = a*.9; g.fillStyle = P.sea; g.font = "italic 600 14px 'Instrument Sans',sans-serif"; g.textAlign = 'center'; g.fillText('Singapore Strait',X(p),Y(p)); g.globalAlpha = 1; } }
   // the leg being walked, with a marker at its head
   if(seg.k==='go' && st[cur].p){ const leg = st[cur].leg; if(leg){ const L = leg.L*m, q = rqAlong(leg,L), x=X(q), y=Y(q); trail(leg,L,1);
     const hop = (st[cur].full ? 15 : 9)*Math.abs(Math.sin(Math.PI*u*Math.max(1,Math.round(seg.dur/rq.beat))));   // it hops along, one hop to a beat
@@ -6342,6 +6345,8 @@ function rqSndStop(ring){   // ring: the movie reached its end, so the last chor
   clearTimeout(rqSnd.rest); if(rqSnd.x) rqSnd.rest = setTimeout(()=>{ if(!rq.on){ if(rqSnd.tail){ hush(rqSnd.tail); rqSnd.tail = null; } rqSnd.x.suspend().catch(()=>{}); } }, ring ? 3000 : 250);
 }
 function rqMute(m){ rqSnd.mute = m; store('hk-rq-mute', m ? '1' : '0'); const b = rqQ('.rq-mu'); b.setAttribute('aria-pressed', m); b.title = m ? 'Music off' : 'Music on'; if(rq.on) m ? rqSndStop() : rqSndStart(); else if(m) rqSndStop(); }
+// the map for the next stops, asked for before the camera gets there
+function rqAhead(k){ [{cam:'all'}, ...rq.stops.slice(k,k+3).map((_,i)=>({i:k+i}))].forEach(x=>{ const c = rqCam(x); RQ_MAP.forEach(l=>{ if(rqFade(l,c.z)) rqSee(l,c,(i,j)=>rqTile(l,i,j)); }); }); }
 function rqFrame(ts){
   if(!rq.on || !rqBox.open) return;
   const gap = rq.ts ? ts-rq.ts : 0;
@@ -6350,7 +6355,7 @@ function rqFrame(ts){
   // a phone that can't keep up gets a slightly softer map instead of a jerky one
   if(gap && gap<500){ rq.slow += gap; if(++rq.fr===24){ if(rq.slow/24>30 && rq.k>1.1){ rq.cap = Math.max(1, rq.k*.72); rqSize(); } rq.slow = rq.fr = 0; } }
   const k = rq.stops[rqAt(rq.t).seg.i ?? 0] ? (rqAt(rq.t).seg.i ?? 0) : 0;   // the next photos load ahead of their stop
-  if(rq.pre!==k){ rq.pre = k; rq.stops.slice(k,k+4).forEach(s=>{ if(s.pic){ rqImg(s.pic.small); if(s.full) rqImg(s.pic.src); } }); }
+  if(rq.pre!==k){ rq.pre = k; rqAhead(k); rq.stops.slice(k,k+4).forEach(s=>{ if(s.pic){ rqImg(s.pic.small); if(s.full) rqImg(s.pic.src); } }); }
   if(rq.t>=rq.total) rqPlay(false); else requestAnimationFrame(rqFrame);
 }
 function rqPlay(on){
@@ -6382,13 +6387,12 @@ async function rqOpen(){
   rqQ('.rq-n b').textContent = ''; rqQ('.rq-n span').textContent = `of ${n} stops`;
   small[0].textContent = `${MON[+a.slice(5,7)-1]} ${a.slice(0,4)}`; small[1].textContent = `${MON[+z.slice(5,7)-1]} ${z.slice(0,4)}`;
   rqQ('.dts').innerHTML = n>40 ? '' : rq.stops.map(s=>`<i class="dt" style="left:${(100*s.at/rq.total).toFixed(2)}%;--c:${rq.col[s.d.rk]}"></i>`).join('');
-  document.documentElement.style.overflow = 'hidden'; rqBox.showModal(); rqSize();
+  document.documentElement.style.overflow = 'hidden'; rqBox.showModal(); rqSize(); rqAhead(0);
   if(!rqBuf && !rqSnd.mute){   // the first time, give the song a moment to arrive, so its opening is heard
     try{ const x = rqSnd.x ||= new (window.AudioContext || window.webkitAudioContext)(); x.resume().catch(()=>{}); }catch(err){}   // while the tap still counts as one
     await Promise.race([rqBand(), new Promise(r=>setTimeout(r,3500))]); if(!rqBox.open) return;
   }
   if(!rq.on && !rq.t) rqPlay(true);
-  if(!rq.land) try{ const r = await fetch('assets/sg-outline.json'); if(r.ok){ rq.land = await r.json(); rqLand(); } }catch(err){}   // without it the trail and photos still play
   if(document.fonts) document.fonts.ready.then(()=>{ if(rqBox.open) rqSize(); });
   rqDraw();
 }
