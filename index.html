@@ -1982,6 +1982,19 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .rq-end{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:13px}
 .rq-end button{border:0;border-radius:99px;min-height:44px;padding:8px 18px;font-weight:700;font-size:15px;background:var(--red);color:#fff}
 .rq-end button+button{background:none;box-shadow:inset 0 0 0 2px var(--edge);color:var(--rqink)}
+.rq-cc{position:absolute;left:4px;top:4px;width:48px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center}
+.rq-cc span{padding:5px 8px 4px;border-radius:8px;font:800 16px/1 var(--fd);letter-spacing:.05em;background:var(--cream);color:var(--rqmut);box-shadow:0 1px 4px rgba(40,50,42,.3);text-decoration:line-through}
+.rq-cc[aria-pressed="true"] span{background:var(--red);color:#fff;text-decoration:none}
+/* the words of the song, on a strip of their own so they never cover the map or a photo */
+.rq-ly{flex:none;position:relative;z-index:2;height:54px;padding:4px 12px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--cream);border-bottom:1px solid var(--edge);font-weight:600}
+.rq-ly[hidden]{display:none}
+.rq-ly p{margin:0;font-size:min(15.5px,4.2vw);line-height:1.35;white-space:nowrap}
+.rq-ly p:lang(ja){font-family:'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,var(--fb);font-weight:700}
+.rq-ly p+p{font-size:min(14px,3.9vw);color:var(--rqmut)}.rq-ly p+p:empty{display:none}
+/* the last hit */
+.rq-mk{position:absolute;left:50%;top:calc((100% - 270px)/2);translate:-50% -50%;pointer-events:none;visibility:hidden;will-change:transform}
+.rq-mk b{display:block;padding:.09em .2em .05em;border-radius:.14em;background:var(--cream);border:.05em solid var(--red);box-shadow:0 0 0 .05em var(--cream),0 .06em .16em rgba(40,50,42,.4),inset 0 0 0 .035em var(--cream),inset 0 0 0 .055em var(--red);color:var(--red);font:900 clamp(84px,25vw,190px)/.86 var(--fd);text-transform:uppercase;white-space:nowrap}
+#rqBox.night .rq-mk b{color:#FF9C92;border-color:#FF9C92}
 .rq-ctl{position:relative;z-index:2;display:flex;align-items:center;gap:4px;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px)) 8px;background:var(--cream)}
 .rq-ctl button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--rqink)}
 .rq-ctl button svg{width:20px;height:20px;fill:currentColor}
@@ -2005,9 +2018,11 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
   .rq-card,.rq-sum{left:24px;translate:0 0;bottom:24px}
   .rq-sum{width:min(400px,44%)}
   .rq-ctl{padding-inline:20px}
+  .rq-cc{left:auto;right:4px;top:24px}
+  .rq-mk{left:calc(50% + 210px);top:46%}.rq-mk b{font-size:clamp(84px,14vw,190px)}
 }
 @media (min-width:860px) and (min-height:620px){.rq-card{width:460px}.rq-tx h3{font-size:30px}.rq-st{width:124px;height:124px}.rq-tx{padding-right:122px}}
-@media (max-height:500px){.rq-top{padding-block:4px}.rq-top p{display:none}.rq-tiles{height:12px;background-size:24px 12px}.rq-card{width:min(300px,42%);padding:7px;bottom:6px;left:8px}.rq-ph{aspect-ratio:21/9}.rq-tx{padding:5px 74px 0 4px;min-height:58px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}}
+@media (max-height:500px){.rq-ly{height:28px;flex-direction:row;gap:14px;align-items:center;padding-block:0}.rq-mk{left:72%}.rq-mk b{font-size:min(84px,12vw)}.rq-top{padding-block:4px}.rq-top p{display:none}.rq-tiles{height:12px;background-size:24px 12px}.rq-card{width:min(300px,42%);padding:7px;bottom:6px;left:8px}.rq-ph{aspect-ratio:3/1}.rq-tx{padding:5px 74px 0 4px;min-height:50px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}.rq-sum{bottom:6px;left:8px;padding:8px 14px}.rq-sum h3{font-size:24px}.rq-sum p{margin-top:2px;font-size:13px}.rq-sum .bar,.rq-gr{margin-top:6px}.rq-gr{font-size:13px}.rq-end{margin-top:6px}.rq-end button{min-height:40px;padding:4px 14px;font-size:14px}.rq-sum .rq-mc{margin-top:5px;font-size:10.5px}}
 /* short phones: a slimmer card, so the map keeps its share */
 @media (max-width:859px) and (min-height:501px) and (max-height:740px){.rq-card{padding:9px;background-size:24px 12px}.rq-ph{aspect-ratio:2/1}.rq-tx{min-height:70px;padding-right:92px}.rq-tx h3{font-size:22px}.rq-d{font-size:13px}.rq-q{display:none}.rq-st{width:92px;height:92px}.rq-cr{margin-top:3px}}
 </style>
@@ -2275,8 +2290,11 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
     <a class="rq-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Coastline © OpenStreetMap contributors</a>
     <figure class="rq-card"><div class="rq-in"><div class="rq-ph"><img class="rq-bk" alt="" aria-hidden="true"><img alt=""><span class="rq-date"></span></div>
       <figcaption><div class="rq-tx"><h3></h3><p class="rq-d"></p><p class="rq-q"></p></div><p class="rq-cr"></p></figcaption><div class="rq-st" aria-hidden="true"></div></div></figure>
+    <div class="rq-mk" aria-hidden="true"><b>Makan!</b></div>
+    <button type="button" class="rq-cc" aria-pressed="true" aria-label="Song captions"><span>CC</span></button>
     <div class="rq-sum"></div>
   </div>
+  <div class="rq-ly"><p></p><p lang="en"></p></div>
   <div class="rq-ctl">
     <button type="button" class="rq-prev" aria-label="Previous stop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h3v12H3zM17 4v12L7 10z"/></svg></button>
     <button type="button" class="rq-pp" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path/></svg></button>
@@ -6047,18 +6065,18 @@ function rqBuild(){
   // her best) and hurries through the rest, so the movie stays a few minutes however far she gets
   const long = n>32, top = new Set(long ? [0, n-1, ...[...st.keys()].sort((a,b)=>st[b].d.t-st[a].d.t).slice(0,16)] : st.keys());
   st.forEach((s,i)=>{ const prev = i ? st[i-1] : null; s.full = top.has(i); s.leg = prev && prev.p && s.p ? rqLeg(prev.p, s.p, i%2 ? 1 : -1) : null; s.turn = i<n-1 && st[i+1].d.d.slice(0,7)!==s.d.d.slice(0,7); s.lv = 0; });
-  // the movie is cut to the song (RQ_SONG): it opens with it and ends with it. Every stop lands on one of the song's own
-  // clap beats, two beats apart (quick stops may use the beats between), so whatever is planned here stays in step
+  // the movie is cut to the song (RQ_SONG): it opens with it and ends on its last big hit. Every stop lands on one of the
+  // song's own clap beats, the odd ones (quick stops may use the beats between), so whatever is planned here stays in step
   const S = RQ_SONG, B = rq.beat = S.beat, q = n>60 ? .5 : 1;
   const plan = () => { const L = [{k:'intro', b:4, cam:'all'}]; let t = 4, from = -1;
-    st.forEach((s,i)=>{ const far = !i || st[i-1].turn, go = !s.full ? q : far || s.lv ? 2 : 1, stay = !s.full ? q : far ? 4+2*Math.max(0,s.lv-1) : [3,4,6][s.lv], u = s.full ? 2 : 1, pad = Math.ceil((t+go)/u-1e-6)*u-t-go;
+    st.forEach((s,i)=>{ const far = !i || st[i-1].turn, go = !s.full ? q : far || s.lv ? 2 : 1, stay = !s.full ? q : far ? 4+2*Math.max(0,s.lv-1) : [3,4,6][s.lv], pad = (s.full ? Math.ceil((t+go-1)/2-1e-6)*2+1 : Math.ceil(t+go-1e-6))-t-go;
       L[L.length-1].b += pad; t += pad+go; L.push({k:'go', b:go, i}); L.push({k:'stay', b:stay, i}); t += stay;
       if(s.turn){ L.push({k:'month', b:2, i, m:s.d.d.slice(0,7), k0:from+1, cam:'mid'}); t += 2; from = i; } });
     return {L, t}; };
   // the short stops first get a longer look where the hop is long or the grade is high, then her best get longer still. More
-  // visits than the song has room for: it goes round its second half once more, 46 seconds at a time
+  // visits than the song has room for: it goes round its second half once more, 58 seconds at a time
   const far = Math.max(1, ...st.map(s=>s.leg ? s.leg.L : 0)), score = s => s.d.t/50+(s.leg ? s.leg.L/far : 0), order = [...st.keys()].filter(i=>st[i].full).sort((a,b)=>score(st[b])-score(st[a])), short = order.filter(i=>i && !st[i-1].turn);
-  for(rq.rounds=1;; rq.rounds++){ const room = S.beats+S.back*(rq.rounds-1)-8, last = rq.rounds>=20; if(plan().t>room && !last) continue; let k = 0; st.forEach(s=>s.lv = 0);
+  for(rq.rounds=1;; rq.rounds++){ const room = S.jump+S.back*(rq.rounds-1), last = rq.rounds>=20; if(plan().t>room && !last) continue; let k = 0; st.forEach(s=>s.lv = 0);
     for(const [list,lv] of [[short,1],[order,2]]) for(const i of list){ const was = st[i].lv; st[i].lv = lv; if(plan().t>room) st[i].lv = was; else if(lv===1) k++; }
     if(k>=short.length/2 || last) break; }
   const P = plan(); P.L.push({k:'end', b:S.beats+S.back*(rq.rounds-1)-P.t, i:n-1, cam:'all'});
@@ -6206,6 +6224,8 @@ function rqDraw(){
     g.save(); g.translate(x,y); g.globalAlpha = rqC((1.2-b)*5); g.strokeStyle = '#D9960E'; g.lineWidth = Math.max(2,z*.07); g.lineCap = 'round';
     if(f<1) for(let j=0;j<7;j++){ const a = Math.PI*(1.12+j*.145), r1 = z*(.62+.34*f), r2 = r1+z*.3*(1-f); g.beginPath(); g.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); g.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); g.stroke(); }
     const k = 1+.5*Math.exp(-b*7); g.scale(k,k); g.font = `${z*.86}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('\u{1F44F}',0,z*.04); g.restore(); }
+  // the song's last hit: the whole map takes the knock
+  const kick = rq.t-rqHitAt(), kn = !REDUCED && kick>=0 && kick<.5 ? 9*Math.exp(-kick*9) : 0; c.style.transform = kn ? `translate(${(kn*Math.sin(kick*70)).toFixed(1)}px,${(kn*Math.cos(kick*55)).toFixed(1)}px)` : '';
   rqUi(now, done);
 }
 // everything that isn't the map: the card, the month and closing panels, the counter and the slider
@@ -6222,9 +6242,13 @@ function rqUi(now, done){
   }
   card.style.visibility = ci>=0 && y<1 ? 'visible' : 'hidden';
   const pm = seg.k==='go' && !REDUCED && rq.segs[now.k-1].k==='month' ? rq.segs[now.k-1] : 0;   // the month's panel stays up a moment as the next hop begins
-  const sk = pm ? pm.m : seg.k==='month' ? seg.m : seg.k==='end' ? 'end' : seg.k==='intro' ? 'intro' : '', o = !sk ? 0 : REDUCED ? 1 : seg.k==='intro' ? Math.min(rqC(e/.4), rqC((seg.dur-e)/.4)) : seg.k==='end' ? rqC((e-1)/.4) : pm ? 1-rqC((e-.35)/.3) : rqC((e-.15)/.3);
+  const sk = pm ? pm.m : seg.k==='month' ? seg.m : seg.k==='end' && rq.t>=rqHitAt() ? 'end' : seg.k==='intro' ? 'intro' : '', o = !sk ? 0 : REDUCED ? 1 : sk==='end' ? rqC((rq.t-rqHitAt()-1.1)/.4) : seg.k==='intro' ? Math.min(rqC(e/.4), rqC((seg.dur-e)/.4)) : pm ? 1-rqC((e-.35)/.3) : rqC((e-.15)/.3);
   if(sk && rq.sum!==sk){ rq.sum = sk; rqSum(pm || seg, sk, done); }
   sum.style.visibility = o>0 ? 'visible' : 'hidden'; sum.style.opacity = o; sum.style.transform = `translateY(${((1-rqOut(o))*24).toFixed(1)}px)`;
+  // "Makan!": stamped across the map on the song's last hit, and it stays there
+  const mk = rqQ('.rq-mk'), mt = rq.t-rqHitAt(), mv = mt>=(REDUCED ? 0 : -.12); mk.style.visibility = mv ? 'visible' : 'hidden';
+  if(mv){ const w = REDUCED ? 1 : rqC((mt+.12)/.12), sq = REDUCED ? 0 : .07*Math.exp(-Math.max(0,mt)*9)*Math.cos(Math.max(0,mt)*26); mk.style.opacity = w; mk.style.transform = `rotate(-8deg) scale(${(1+1.9*(1-w)*(1-w)-(w===1 ? sq : 0)).toFixed(3)})`; }
+  const ln = rqLine(rq.t); if(rq.line!==ln){ rq.line = ln; const [,a,b] = RQ_WORDS[ln], x = rqQ('.rq-ly').children; x[0].textContent = a; x[0].lang = b ? 'ja' : 'en'; x[1].textContent = b||''; }
   const num = String(Math.max(0,done+1)).padStart(String(n).length<2 ? 2 : String(n).length,'0'), nb = rqQ('.rq-n b');
   if(nb.textContent!==num){ nb.textContent = num; rqBox.querySelectorAll('.rq-tr .dt').forEach((x,i)=>x.classList.toggle('on', i<=done)); }
   const p = rqC(rq.t/rq.total); rqQ('.rq-tr .ln i').style.transform = `scaleX(${p})`; rqQ('.rq-tr .kn').style.left = p*100+'%';
@@ -6259,9 +6283,21 @@ const MONL = ['January','February','March','April','May','June','July','August',
 // ---- the music: the movie's song (assets/quest-song.mp3), made for it with Google Gemini. It keeps a steady beat, so the
 // movie is planned on its beats (rqBuild) and its clock keeps the picture in step (rqClock). Over it, each landing gets a
 // clap of its own and each verdict a soft stamp.
-// beat: seconds. off: where beat 0 falls in the file; the song claps on every even beat. start: its first sound. beats: how
-// much of it the movie uses. jump, back: to go on longer, at beat "jump" it returns "back" beats (16 bars), where both match
-const RQ_SONG = {beat:.722953, off:.007, start:.578, beats:158, jump:137, back:64, vol:.56}, RQ_ST = 1;   // RQ_ST: beats from the landing to the stamp
+// beat: seconds. off: where beat 0 falls in the file; the song claps on every odd beat. start: its first sound. beats: how
+// much of it the movie uses. jump, back: to go on longer, at beat "jump" (the last chorus is over) it returns "back" beats, to
+// the interlude, and sings its second verse and chorus once more. hit: the one big hit it stops on
+const RQ_SONG = {beat:.722865, off:.181, start:.1736, beats:171, jump:160, back:80, hit:167, vol:.56};
+// the words, by the song's own beats: [from beat, as sung, in English]. Written for the song; a line lasts until the next one
+const RQ_WORDS = [[0,'♪'],
+  [16,'朝のコピ、扇風機のとなり','Morning kopi, beside the fan'], [24,'お箸は君、地図は私','You bring the chopsticks, I\'ll bring the map'],
+  [32,'チキンライスに、ラクサの湯気','Chicken rice, and steam rising from the laksa'], [40,'次のホーカー、さあ行こう！','Next hawker centre, let\'s go!'],
+  [48,'Makan or meh, makan or meh!'], [56,'What\'s on your tray today?'], [64,'Issho ni, together, one bite and we\'ll know'], [72,'Makan or meh, come on, let\'s go!'], [80,'♪'],
+  [96,'チャークイティオ、お鍋が踊る','Char kway teow, the wok is dancing'], [104,'甘いチェンドル、島をめぐる','Sweet chendol, all around the island'],
+  [112,'にっこり笑顔、それとも「うーん」','A big smile, or a "hmm..."'], [120,'君と食べれば、もっとおいしい','Everything tastes better when I eat with you'],
+  [128,'Makan or meh, makan or meh!'], [136,'Save me a seat, I\'m on my way'], [144,'Oishii, delicious, wherever we go'], [152,'Makan or meh, now everyone knows!'], [160,'Makan!']];
+function rqLine(t){ const S = RQ_SONG; let b = t/S.beat; b -= S.back*Math.max(0, Math.min(rq.rounds-1, Math.floor((b-S.jump)/S.back)+1)); let k = 0; while(k<RQ_WORDS.length-1 && RQ_WORDS[k+1][0]<=b+.3) k++; return k; }   // the line at this moment, a touch early
+const rqHitAt = () => (RQ_SONG.hit+RQ_SONG.back*(rq.rounds-1))*rq.beat;
+const RQ_ST = 1;   // RQ_ST: beats from the landing to the stamp
 let rqBuf = null, rqBufAsk = null;
 function rqBand(){ return rqBufAsk ||= (async()=>{ const x = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1,1,44100), get = async u => { const r = await fetch(u); if(!r.ok) throw 0; return x.decodeAudioData(await r.arrayBuffer()); };
   const [song, clap] = await Promise.all(['assets/quest-song.mp3','assets/quest-clap.mp3'].map(get)), first = (b,k) => { const d = b.getChannelData(0); let pk = 0, i = 0; for(const v of d) pk = Math.max(pk,Math.abs(v)); while(i<d.length && Math.abs(d[i])<pk*k) i++; return [i/b.sampleRate, pk]; };
@@ -6276,7 +6312,7 @@ function rqSong(){
     g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(1,at+(a===from && k ? .012 : .03)); b.start(at, Math.max(0, a-k*S.back*B+S.off+rqBuf.late));
     if(to<Infinity){ g.gain.setValueAtTime(1,r.base+to); g.gain.linearRampToValueAtTime(0,r.base+to+.02); b.stop(r.base+to+.05); } r.song.push(b); }
 }
-function rqHits(){ const o = []; rq.stops.forEach(s=>{ o.push({t:s.at, v:s.full ? 1 : .55}); if(s.full) o.push({t:s.at+RQ_ST*rq.beat, st:1}); }); return o.sort((a,b)=>a.t-b.t); }   // the landings and the verdicts
+function rqHits(){ const o = []; rq.stops.forEach(s=>{ o.push({t:s.at, v:s.full ? 1 : .55}); if(s.full) o.push({t:s.at+RQ_ST*rq.beat, st:1}); }); o.push({t:rqHitAt(), v:1.15}); return o.sort((a,b)=>a.t-b.t); }   // the landings and the verdicts
 function rqHit(x, r, n, t){
   const o = x.createOscillator(), g = x.createGain(), f = n.st ? 210 : 150; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.4,t+.08); g.gain.setValueAtTime(n.st ? .3 : .4*n.v,t); g.gain.exponentialRampToValueAtTime(.0004,t+.13); o.connect(g).connect(r.out); o.start(t); o.stop(t+.15);   // a soft knock
   if(n.st || !rqBuf) return;
@@ -6328,6 +6364,7 @@ function rqStep(dir){
   if(dir>0){ const k = ats.findIndex(a=>a>rq.t+.01); rqSeek(k<0 ? rq.on ? rq.segs[rq.segs.length-1].t0 : rq.total : ats[k]); }
   else { const b = ats.filter(a=>a<rq.t-(rq.on ? 1 : .01)); rqSeek(b.length ? b[b.length-1] : 0); }
 }
+function rqCap(on){ rqQ('.rq-ly').hidden = !on; const b = rqQ('.rq-cc'); b.setAttribute('aria-pressed', on); b.title = on ? 'Captions on' : 'Captions off'; }
 function rqSize(){
   const c = rqQ('canvas'); if(!rqBox.open || !c.clientWidth) return;
   rq.k = Math.min(rq.cap, (devicePixelRatio||1)*pageZoom()); c.width = Math.round(c.clientWidth*rq.k); c.height = Math.round(c.clientHeight*rq.k); rqLayout(); rqDraw();
@@ -6340,7 +6377,7 @@ async function rqOpen(){
   rq.dots = ON_MAP.map(d=>{ const g=geoOf(d); return {n:d.n, p:rqXY(g.lng,g.lat), a:g.area}; });
   const by = {}; rq.dots.forEach(o=>{ if(o.a) (by[o.a] ||= []).push(o.p); });
   rq.areas = Object.entries(by).map(([t,ps])=>({t:t.toUpperCase(), p:[0,1].map(k=>ps.reduce((a,p)=>a+p[k],0)/ps.length), w:ps.length})).sort((a,b)=>b.w-a.w);
-  rq.t = 0; rq.card = rq.pre = rq.said = -1; rq.sum = ''; rq.drag = false;
+  rq.t = 0; rq.card = rq.pre = rq.said = -1; rq.sum = ''; rq.line = -1; rq.drag = false; rqCap(load('hk-rq-cc')!=='0');
   const n = rq.stops.length, small = rqBox.querySelectorAll('.rq-tr small'), a = rq.stops[0].d.d, z = rq.stops[n-1].d.d;
   rqQ('.rq-n b').textContent = ''; rqQ('.rq-n span').textContent = `of ${n} stops`;
   small[0].textContent = `${MON[+a.slice(5,7)-1]} ${a.slice(0,4)}`; small[1].textContent = `${MON[+z.slice(5,7)-1]} ${z.slice(0,4)}`;
@@ -6370,7 +6407,7 @@ rqBox.addEventListener('keydown', e=>{
   e.stopPropagation(); });
 document.querySelector('main').addEventListener('click', e=>{ if(e.target.closest('[data-rqgo]')) rqOpen(); });   // the Home and Dashboard buttons
 document.getElementById('rqDash').hidden = R.filter(d=>d.d && geoOf(d)).length<3;
-rqQ('.rq-mu').onclick = ()=>rqMute(!rqSnd.mute); rqMute(rqSnd.mute);
+rqQ('.rq-mu').onclick = ()=>rqMute(!rqSnd.mute); rqQ('.rq-cc').onclick = ()=>{ const on = rqQ('.rq-ly').hidden; store('hk-rq-cc', on ? '1' : '0'); rqCap(on); rqSize(); }; rqMute(rqSnd.mute);
 // another tab or app: the movie and its music wait, and pick up again on return
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ if(rq.on){ rq.wake = true; rqPlay(false); } } else if(rq.wake){ rq.wake = false; if(rqBox.open) rqPlay(true); } });
 new ResizeObserver(rqSize).observe(rqQ('canvas'));
