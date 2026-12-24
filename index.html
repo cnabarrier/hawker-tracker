@@ -2022,7 +2022,7 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
   .rq-mk{left:calc(50% + 210px);top:46%}.rq-mk b{font-size:clamp(84px,14vw,190px)}
 }
 @media (min-width:860px) and (min-height:620px){.rq-card{width:460px}.rq-tx h3{font-size:30px}.rq-st{width:124px;height:124px}.rq-tx{padding-right:122px}}
-@media (max-height:500px){.rq-ly{height:28px;flex-direction:row;gap:14px;align-items:center;padding-block:0}.rq-mk{left:72%}.rq-mk b{font-size:min(84px,12vw)}.rq-top{padding-block:4px}.rq-top p{display:none}.rq-card{width:min(300px,42%);padding:7px;bottom:6px;left:8px}.rq-ph{aspect-ratio:3/1}.rq-tx{padding:5px 74px 0 4px;min-height:50px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}.rq-sum{bottom:6px;left:8px;padding:8px 14px}.rq-sum h3{font-size:24px}.rq-sum p{margin-top:2px;font-size:13px}.rq-sum .bar,.rq-gr{margin-top:6px}.rq-gr{font-size:13px}.rq-end{margin-top:6px}.rq-end button{min-height:40px;padding:4px 14px;font-size:14px}.rq-sum .rq-mc{margin-top:5px;font-size:10.5px}}
+@media (max-height:500px){.rq-ly{height:28px;flex-direction:row;gap:14px;align-items:center;padding-block:0}.rq-mk{left:72%}.rq-mk b{font-size:min(84px,12vw)}.rq-top{padding-block:4px}.rq-top p{display:none}.rq-card{width:min(300px,42%);padding:7px;bottom:2px;left:8px}.rq-ph{aspect-ratio:3/1}.rq-tx{padding:5px 74px 0 4px;min-height:50px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}.rq-sum{bottom:6px;left:8px;padding:8px 14px}.rq-sum h3{font-size:24px}.rq-sum p{margin-top:2px;font-size:13px}.rq-sum .bar,.rq-gr{margin-top:6px}.rq-gr{font-size:13px}.rq-end{margin-top:6px}.rq-end button{min-height:40px;padding:4px 14px;font-size:14px}.rq-sum .rq-mc{margin-top:5px;font-size:10.5px}}
 /* short phones: a slimmer card, so the map keeps its share */
 @media (max-width:859px) and (min-height:501px) and (max-height:740px){.rq-card{padding:9px}.rq-ph{aspect-ratio:2/1}.rq-tx{min-height:70px;padding-right:92px}.rq-tx h3{font-size:22px}.rq-d{font-size:13px}.rq-q{display:none}.rq-st{width:92px;height:92px}.rq-cr{margin-top:3px}}
 </style>
@@ -6064,21 +6064,23 @@ function rqBuild(){
   // a short list gets a card at every stop. A long one keeps the card for its highlights (the first, the newest and
   // her best) and hurries through the rest, so the movie stays a few minutes however far she gets
   const long = n>32, top = new Set(long ? [0, n-1, ...[...st.keys()].sort((a,b)=>st[b].d.t-st[a].d.t).slice(0,16)] : st.keys());
-  st.forEach((s,i)=>{ const prev = i ? st[i-1] : null; s.full = top.has(i); s.leg = prev && prev.p && s.p ? rqLeg(prev.p, s.p, i%2 ? 1 : -1) : null; s.turn = i<n-1 && st[i+1].d.d.slice(0,7)!==s.d.d.slice(0,7); s.lv = 0; });
+  st.forEach((s,i)=>{ const prev = i ? st[i-1] : null; s.full = top.has(i); s.leg = prev && prev.p && s.p ? rqLeg(prev.p, s.p, i%2 ? 1 : -1) : null; s.turn = i<n-1 && st[i+1].d.d.slice(0,7)!==s.d.d.slice(0,7); s.lv = s.mb = 0; });
   // the movie is cut to the song (RQ_SONG): it opens with it and ends on its last big hit. Every stop lands on one of the
   // song's own clap beats, the odd ones (quick stops may use the beats between), so whatever is planned here stays in step
   const S = RQ_SONG, B = rq.beat = S.beat, q = n>60 ? .5 : 1;
   const plan = () => { const L = [{k:'intro', b:4, cam:'all'}]; let t = 4, from = -1;
-    st.forEach((s,i)=>{ const far = !i || st[i-1].turn, go = !s.full ? q : far || s.lv ? 2 : 1, stay = !s.full ? q : far ? 4+2*Math.max(0,s.lv-1) : [3,4,6][s.lv], pad = (s.full ? Math.ceil((t+go-1)/2-1e-6)*2+1 : Math.ceil(t+go-1e-6))-t-go;
+    st.forEach((s,i)=>{ const far = !i || st[i-1].turn, go = !s.full ? q : far || s.lv ? 2 : 1, stay = !s.full ? q : far ? 4+2*Math.max(0,s.lv-1) : [3,4,6,8][s.lv], pad = (s.full ? Math.ceil((t+go-1)/2-1e-6)*2+1 : Math.ceil(t+go-1e-6))-t-go;
       L[L.length-1].b += pad; t += pad+go; L.push({k:'go', b:go, i}); L.push({k:'stay', b:stay, i}); t += stay;
-      if(s.turn){ L.push({k:'month', b:2, i, m:s.d.d.slice(0,7), k0:from+1, cam:'mid'}); t += 2; from = i; } });
+      if(s.turn){ L.push({k:'month', b:2+s.mb, i, m:s.d.d.slice(0,7), k0:from+1, cam:'mid'}); t += 2+s.mb; from = i; } });
     return {L, t}; };
-  // the short stops first get a longer look where the hop is long or the grade is high, then her best get longer still. More
-  // visits than the song has room for: it goes round its second half once more, 58 seconds at a time
+  // the short stops first get a longer look where the hop is long or the grade is high, then her best get longer still. The
+  // song goes round its second half once (58 seconds), so every card stays long enough to read, and again when her visits outgrow that
   const far = Math.max(1, ...st.map(s=>s.leg ? s.leg.L : 0)), score = s => s.d.t/50+(s.leg ? s.leg.L/far : 0), order = [...st.keys()].filter(i=>st[i].full).sort((a,b)=>score(st[b])-score(st[a])), short = order.filter(i=>i && !st[i-1].turn);
-  for(rq.rounds=1;; rq.rounds++){ const room = S.jump+S.back*(rq.rounds-1), last = rq.rounds>=20; if(plan().t>room && !last) continue; let k = 0; st.forEach(s=>s.lv = 0);
+  for(rq.rounds=2;; rq.rounds++){ const room = S.jump+S.back*(rq.rounds-1), last = rq.rounds>=20; if(plan().t>room && !last) continue; let k = 0; st.forEach(s=>s.lv = 0);
     for(const [list,lv] of [[short,1],[order,2]]) for(const i of list){ const was = st[i].lv; st[i].lv = lv; if(plan().t>room) st[i].lv = was; else if(lv===1) k++; }
-    if(k>=short.length/2 || last) break; }
+    if(k===short.length || last) break; }
+  // room to spare: the month panels stay a little longer, then her best stops do
+  { const room = S.jump+S.back*(rq.rounds-1); st.filter(s=>s.turn).forEach(s=>{ s.mb = 2; if(plan().t>room) s.mb = 0; }); order.forEach(i=>{ const s = st[i]; if(s.lv<2) return; s.lv = 3; if(plan().t>room) s.lv = 2; }); }
   const P = plan(); P.L.push({k:'end', b:S.beats+S.back*(rq.rounds-1)-P.t, i:n-1, cam:'all'});
   // with reduced motion there is no travel: its beats go to the part before it
   let t = 0; P.L.forEach((x,j)=>{ const nx = P.L[j+1], b = REDUCED ? x.k==='go' ? 0 : x.b+(nx && nx.k==='go' ? nx.b : 0) : x.b; if(x.k==='stay') st[x.i].at = t*B; segs.push({...x, t0:t*B, dur:b*B}); t += b; });
@@ -6251,7 +6253,7 @@ function rqUi(now, done){
   // "Makan!": stamped across the map on the song's last hit, and it stays there
   const mk = rqQ('.rq-mk'), mt = rq.t-rqHitAt(), mv = mt>=(REDUCED ? 0 : -.12); mk.style.visibility = mv ? 'visible' : 'hidden';
   if(mv){ const w = REDUCED ? 1 : rqC((mt+.12)/.12), sq = REDUCED ? 0 : .07*Math.exp(-Math.max(0,mt)*9)*Math.cos(Math.max(0,mt)*26); mk.style.opacity = w; mk.style.transform = `rotate(-8deg) scale(${(1+1.9*(1-w)*(1-w)-(w===1 ? sq : 0)).toFixed(3)})`; }
-  const ln = rqLine(rq.t); if(rq.line!==ln){ rq.line = ln; const [,a,b] = RQ_WORDS[ln], x = rqQ('.rq-ly').children; x[0].textContent = a; x[0].lang = b ? 'ja' : 'en'; x[1].textContent = b||''; }
+  const ln = rqLine(rq.t); if(rq.line!==ln){ rq.line = ln; const [,a,b] = RQ_WORDS[ln], x = rqQ('.rq-ly').children; x[0].textContent = a==='♪' ? a : '♪ '+a; x[0].lang = b ? 'ja' : 'en'; x[1].textContent = b||''; }
   const num = String(Math.max(0,done+1)).padStart(String(n).length<2 ? 2 : String(n).length,'0'), nb = rqQ('.rq-n b');
   if(nb.textContent!==num){ nb.textContent = num; rqBox.querySelectorAll('.rq-tr .dt').forEach((x,i)=>x.classList.toggle('on', i<=done)); }
   const p = rqC(rq.t/rq.total); rqQ('.rq-tr .ln i').style.transform = `scaleX(${p})`; rqQ('.rq-tr .kn').style.left = p*100+'%';
@@ -6298,7 +6300,7 @@ const RQ_WORDS = [[0,'♪'],
   [96,'チャークイティオ、お鍋が踊る','Char kway teow, the wok is dancing'], [104,'甘いチェンドル、島をめぐる','Sweet chendol, all around the island'],
   [112,'にっこり笑顔、それとも「うーん」','A big smile, or a "hmm..."'], [120,'君と食べれば、もっとおいしい','Everything tastes better when I eat with you'],
   [128,'Makan or meh, makan or meh!'], [136,'Save me a seat, I\'m on my way'], [144,'Oishii, delicious, wherever we go'], [152,'Makan or meh, now everyone knows!'], [160,'Makan!']];
-function rqLine(t){ const S = RQ_SONG; let b = t/S.beat; b -= S.back*Math.max(0, Math.min(rq.rounds-1, Math.floor((b-S.jump)/S.back)+1)); let k = 0; while(k<RQ_WORDS.length-1 && RQ_WORDS[k+1][0]<=b+.3) k++; return k; }   // the line at this moment, a touch early
+function rqLine(t){ const S = RQ_SONG; let b = t/S.beat+.3; b -= S.back*Math.max(0, Math.min(rq.rounds-1, Math.floor((b-S.jump)/S.back)+1)); let k = 0; while(k<RQ_WORDS.length-1 && RQ_WORDS[k+1][0]<=b) k++; return k; }   // the line at this moment, a touch early
 const rqHitAt = () => (RQ_SONG.hit+RQ_SONG.back*(rq.rounds-1))*rq.beat;
 const RQ_ST = 1;   // RQ_ST: beats from the landing to the stamp
 let rqBuf = null, rqBufAsk = null;
