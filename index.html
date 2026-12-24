@@ -1973,6 +1973,7 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 #rqBox.night :is(.rq-card,.rq-sum){border-color:#3A5B51}
 .rq-sum h3{margin:0;font:900 34px/.95 var(--fd);text-transform:uppercase}
 .rq-sum p{margin:5px 0 0;font-size:14.5px;font-weight:600;color:var(--rqmut)}
+.rq-sum .rq-mc{margin-top:9px;font-size:11.5px;font-weight:500}.rq-mc a{color:inherit}
 .rq-sum .bar{height:8px;margin-top:11px;border-radius:8px;background:var(--edge);overflow:hidden}
 .rq-sum .bar i{display:block;height:100%;border-radius:8px;background:var(--red)}
 .rq-gr{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin-top:11px;font-size:14px;font-weight:700}
@@ -6047,7 +6048,7 @@ function rqBuild(){
   const long = n>32, top = new Set(long ? [0, n-1, ...[...st.keys()].sort((a,b)=>st[b].d.t-st[a].d.t).slice(0,16)] : st.keys());
   // every part lasts a whole number of beats, and each landing falls on the first beat of a bar, so the music (rqScore)
   // and the picture always meet. With reduced motion there is no travel: its beats go to the part before it
-  const B = rq.beat = long ? .46 : .56, trip = s => s ? s.full ? 3 : 1 : 0, wait = s => REDUCED ? trip(s) : 0; let t = 0, from = -1;
+  const B = rq.beat = long ? .46 : 60/112, trip = s => s ? s.full ? 3 : 1 : 0, wait = s => REDUCED ? trip(s) : 0; let t = 0, from = -1;
   const add = (k,beats,o) => { segs.push({k, t0:t, dur:beats*B, ...o}); t += beats*B; };
   st.forEach((s,i)=>{ s.full = top.has(i); });
   add('intro', 5+wait(st[0]), {cam:'all'});
@@ -6193,9 +6194,14 @@ function rqDraw(){
     if(im && im.naturalWidth){ g.imageSmoothingQuality='high'; if(ph.light) g.filter = `brightness(${ph.light})`; g.drawImage(im,x-w/2,y-h/2,w,h); }   // the whole photo, never cropped
     g.restore();
     if(!ph){ g.fillStyle='#fff'; g.font=`900 ${h*.72}px 'Big Shoulders Display',sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(q.d.rk,x,y+h*.04); return; }
-    const land = on && q.full && !REDUCED, b = land ? e<1.5*rq.beat ? 0 : rqBack(rqC((e-1.5*rq.beat)/.25)) : 1;
+    const land = on && q.full && !REDUCED, b = land ? e<RQ_ST*rq.beat ? 0 : rqBack(rqC((e-RQ_ST*rq.beat)/.25)) : 1;
     if(b>0){ const br=V.r*.34*k*b, bx=x+w/2-1, by=y+h/2-4*k; g.beginPath(); g.arc(bx,by,br,0,7); g.fillStyle=rq.col[q.d.rk]; g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke(); g.fillStyle='#fff'; g.font=`900 ${br*1.4}px 'Big Shoulders Display',sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(q.d.rk,bx,by+br*.08); }
   });
+  // the clap: hands that pop up as the marker lands, on the same beat as the sound
+  if(seg.k==='stay' && !REDUCED && st[cur].p && e<1.4*rq.beat){ const q = st[cur], b = e/rq.beat, p = Math.min(1,pinS(cur)), [w,h] = rqFrameOf(q,p), z = V.r*(q.full ? .95 : .6), x = X(q.p)+(q.full ? w/2-z*.1*p : w/2+z*.35), y = Y(q.p)-15*p-h+(q.full ? z*(.12*p-.75*(1-p)) : z*.5*p), f = Math.min(1,b*2.6);
+    g.save(); g.translate(x,y); g.globalAlpha = rqC((1.4-b)*5); g.strokeStyle = '#D9960E'; g.lineWidth = Math.max(2,z*.07); g.lineCap = 'round';
+    if(f<1) for(let j=0;j<7;j++){ const a = Math.PI*(1.12+j*.145), r1 = z*(.62+.34*f), r2 = r1+z*.3*(1-f); g.beginPath(); g.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); g.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); g.stroke(); }
+    const k = 1+.5*Math.exp(-b*7); g.scale(k,k); g.font = `${z*.86}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('\u{1F44F}',0,z*.04); g.restore(); }
   rqUi(now, done);
 }
 // everything that isn't the map: the card, the month and closing panels, the counter and the slider
@@ -6206,7 +6212,7 @@ function rqUi(now, done){
   else if(!REDUCED && now.k && rq.segs[now.k-1].k==='stay' && st[rq.segs[now.k-1].i].full && e<.32){ ci = rq.segs[now.k-1].i; y = Math.pow(e/.32,2); }
   if(ci>=0){
     if(rq.card!==ci){ rq.card = ci; rqCard(st[ci]); }
-    const L = seg.k==='stay' && !REDUCED ? rqC((e-1.5*rq.beat+.2)/.2) : 1, thud = L===1 && seg.k==='stay' && !REDUCED ? Math.max(0,1-(e-1.5*rq.beat)/.16)*3 : 0, S = rqQ('.rq-st');
+    const L = seg.k==='stay' && !REDUCED ? rqC((e-RQ_ST*rq.beat+.2)/.2) : 1, thud = L===1 && seg.k==='stay' && !REDUCED ? Math.max(0,1-(e-RQ_ST*rq.beat)/.16)*3 : 0, S = rqQ('.rq-st');
     card.style.transform = `translateY(${(y*(card.offsetHeight+24)+thud).toFixed(1)}px)`;
     S.style.opacity = L; S.style.transform = `rotate(${-11+(1-L)*14}deg) scale(${(1+(1-L)*(1-L)*1.1).toFixed(3)})`;
   }
@@ -6241,84 +6247,92 @@ function rqSum(seg, sk, done){
   if(sk==='end'){
     const more = [...new Set(R)].length;
     el.innerHTML = `<h3>${LEFT ? `${more} down, ${LEFT} to go` : 'Quest complete'}</h3>${bar(more)}<div class="rq-gr">${TIERS.filter(([t])=>TC[t]).map(([t])=>`<span><i class="st t${t}" style="font-style:normal">${t}</i>${TC[t]}</span>`).join('')}</div>
-      <p>${more} of ${TOTAL} centres rated${CLOSED?`, ${CLOSED} closed`:''}</p><div class="rq-end"><button type="button" data-rq="again">Play it again</button><button type="button" data-rq="rate">See the ratings</button></div>`; return; }
+      <p>${more} of ${TOTAL} centres rated${CLOSED?`, ${CLOSED} closed`:''}</p><div class="rq-end"><button type="button" data-rq="again">Play it again</button><button type="button" data-rq="rate">See the ratings</button></div><p class="rq-mc">Instruments: Fluid R3 by Frank Wen, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>`; return; }
   const k = done-seg.k0+1; el.innerHTML = `<h3>${MONL[+sk.slice(5)-1]} ${sk.slice(0,4)}</h3><p>${pl(k,'stop')} this month, ${done+1} of ${TOTAL} centres so far</p>${bar(done+1)}`;
 }
 const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-// ---- the music: an original tune written from the movie's own parts, so it always fits and grows with new visits.
-// Marimba bells, a plucked string and light wooden percussion on a five-note scale. Each landing is a downbeat, each
-// hop of the marker a pickup note, the grade stamp a knock with its own little answer (a run up for an A, a slide down
-// for a D), and each month's pull-back a rising run. Nothing is a recording: the browser plays it note by note.
-const RQ_TUNE = [   // chords for the two bars, then notes: eighth-notes after the landing (10 to 15 lead into the next one)
-  {c:['C','Am'], m:{0:5, 2:4, 6:3, 8:4, 10:2, 12:3, 13:4, 14:3}},
-  {c:['F','G'],  m:{0:4, 1:5, 2:4, 6:5, 8:6, 10:4, 12:3, 14:4, 15:6}},
-  {c:['C','Em'], m:{0:7, 2:5, 6:4, 8:3, 10:2, 11:3, 12:4, 14:6}},
-  {c:['Dm','G'], m:{0:6, 2:5, 6:3, 8:1, 10:1, 12:2, 13:3, 14:4}}];
-const RQ_CHORD = {C:[0,4,7], Am:[9,0,4], F:[5,9,0], G:[7,11,2], Em:[4,7,11], Dm:[2,5,9]};
-const RQ_STAMP = {S:[5,7,8,10], A:[5,7,8], B:[3,5], C:[4], D:null, F:null};
+// ---- the music: an original tune ("Kopitiam morning") written from the movie's own parts, so it always fits and grows
+// with new visits. Clarinet, strummed guitar, double bass and light taps, played from short recordings of the real
+// instruments (assets/quest-band.json). At each stop: three hops, a clap as the marker lands, a held breath while the
+// food is judged, then the verdict: warm for an A or S, content for a B, so-so for a C, wry and unfinished for a D or F.
+const RQ_SW = .66, RQ_ST = 1+RQ_SW;   // the swing, and how many beats after the landing the grade is stamped
+const RQ_CH = {G7:[59,62,65,67], Gs:[60,62,65,67], C6:[60,64,67,69], A7:[61,64,67,69], Dm:[60,62,65,69], Fm:[60,62,65,68], F6:[60,62,65,69], E7:[59,62,64,68], Am:[60,64,67,69], D7:[60,62,66,69]};
+const RQ_BS = {G7:[43,47], Gs:[43,43], C6:[48,43], A7:[45,49], Dm:[50,45], Fm:[41,48], F6:[41,48], E7:[40,47], Am:[45,40], D7:[50,45]};
+// four phrases, one per stop in turn. land: the held note. warm: the answer to a good grade. tail: beats 2.66 to 5 after
+// the landing, hop: the three hops into the next stop, as [beat, note, length]; "ch" gives the chord for each beat from 3
+const RQ_PH = [
+  {land:83, warm:84, tail:[[2.66,79,.3],[3,81,.55],[3.66,79,.3],[4,76,.5],[4.66,73,.3]], hop:[[0,74,.6],[.66,77,.3],[1,81,.6],[1.66,80,.3],[2,79,.6],[2.66,78,.3]], ch:['A7','A7','Dm','Dm','G7']},
+  {land:77, warm:76, tail:[[2.66,77,.3],[3,81,.55],[3.66,77,.3],[4,79,.5],[4.66,76,.3]], hop:[[0,73,.6],[.66,76,.3],[1,77,.6],[1.66,79,.3],[2,81,.6],[2.66,82,.3]], ch:['F6','C6','A7','Dm','G7']},
+  {land:83, warm:84, tail:[[2.66,79,.3],[3,80,.55],[3.66,83,.3],[4,81,.5],[4.66,76,.3]], hop:[[0,78,.6],[.66,81,.3],[1,78,.6],[1.66,76,.3],[2,74,.6],[2.66,75,.3]], ch:['E7','Am','D7','D7','G7']},
+  {land:76, warm:79, tail:[[2.66,72,.3],[3,74,.55],[3.66,76,.3],[4,77,.5],[4.66,75,.3]], hop:[[0,77,.6],[.66,76,.3],[1,74,.6],[1.66,72,.3],[2,74,.6],[2.66,81,.3]], ch:['C6','C6','F6','Fm','G7']}];
+const RQ_IN = [[0,74,.6],[.66,76,.3],[1,77,.6],[1.66,78,.3],[2,79,.6],[2.66,81,.3]];   // the hops into the very first stop
+const RQ_RUN = [['C6',[76,79],[84,79]],['A7',[81,76],[73,76]],['Dm',[77,81],[77,74]],['G7',[79,77],[71,74]]];   // quick stops: two to a chord
 function rqScore(){
-  const st = rq.stops, B = rq.beat, q = B/2, out = [];
-  const put = (t,k,f,v) => out.push({t, k, f, v}), hz = m => 440*2**((m-69)/12), pent = (i,key) => hz(72+key+[0,2,4,7,9][((i%5)+5)%5]+12*Math.floor(i/5));
-  const keyOf = i => [0,2,4,2][Math.floor(i/8)%4];   // a small lift every eight stops
-  const chord = (t,c,key,v) => RQ_CHORD[c].forEach((s,j)=>put(t+j*.014, 'pluck', hz(55+(s+key+5)%12), v));   // a light strum, close together
-  const back = (t0, t1, cs, key, drums) => { for(let p=0; t0+p*q<t1-.01; p++){ const t=t0+p*q, c = cs[Math.min(cs.length-1, p>>3)], b = p%8, root = RQ_CHORD[c][0]+key;
-    if(b===0 || b===4) put(t,'bass',hz(43+(root+5)%12),b ? .5 : .62); if(b===6) put(t,'bass',hz(43+(root+7+5)%12),.4);
-    if(p&1) chord(t,c,key,.15); if(drums){ put(t,'shake',0,p&1 ? .1 : .05); if(b===0) put(t,'kick',0,.3); if(b===3 || b===6) put(t,'wood',b===3 ? 620 : 780,.12); } } };
-  const lead = (i) => { const s = st[i], key = keyOf(i); if(!s) return;   // the notes that hop into stop i
-    if(!s.full){ put(s.at-q,'bell',pent(2,key),.12); return; }
-    const m = i ? RQ_TUNE[(i-1)%4].m : {10:0, 11:1, 12:2, 13:3, 14:4}; for(let p=10;p<16;p++) if(p in m) put(s.at-(16-p)*q,'bell',pent(m[p],key),.2);
-    for(let h=1;h<=2;h++) put(s.at-h*B,'wood',520+h*-60,.13); };
+  const st = rq.stops, B = rq.beat, out = [], S = RQ_SW, keyOf = i => [0,2,4,2][Math.floor(i/8)%4]-5;   // in G, with a small lift every eight stops
+  let key = -5;
+  const put = (t,k,m,v,l=.5,p=0) => out.push({t:Math.max(0,t), k, m:k==='perc' ? m : m+key+(k==='bass' && m<41 ? 12 : 0), v, l:l*B, p});
+  const tune = (t,ns,v=.26) => ns.forEach(([b,m,l])=>put(t+b*B,'cla',m,v,l,.12));
+  const down = (t,c,v,l=.5) => RQ_CH[c].forEach((m,i)=>put(t+i*.014,'gtr',m,v,l,-.2)), up = (t,c,v,l=.25) => [...RQ_CH[c]].reverse().slice(0,3).forEach((m,i)=>put(t+i*.01,'gtr',m,v,l,-.2));
+  // everyone claps as the marker lands: a handful of hands, a hair apart, spread left to right
+  const clap = (t,v=1) => [[0,.42,0],[.006,.34,-.5],[.011,.34,.5],[.018,.26,-.25],[.024,.22,.3]].forEach(([d,g,p])=>put(t+d,'perc',39,g*v,.3,p));
+  const beat = (t,j,c,soft) => { down(t,c,j%2 ? .3 : .24,j%2 ? .22 : .5); up(t+S*B,c,.17); put(t,'bass',RQ_BS[c][j%2],.6,.7);   // one beat of the groove
+    put(t,'perc',70,.12,.2,.35); put(t+S*B,'perc',82,.13,.2,.35); if(soft) return; put(t+S*B,'perc',76,.05,.2,-.4); if(j%2) put(t,'perc',39,.13,.2,.05); else put(t,'perc',37,.1,.2,-.25); };
+  const hold = (t,c,l,v=.3) => { down(t,c,v,l); put(t,'bass',RQ_BS[c][0],.7,l); };
+  const lead = i => { const s = st[i]; if(!s) return; key = keyOf(i); if(!s.full) return;   // the hops into stop i
+    const P = i ? RQ_PH[(i-1)%4] : 0, t = s.at-3*B, c = P ? P.ch.slice(2) : ['Dm','Dm','G7']; tune(t, P ? P.hop : RQ_IN); c.forEach((x,j)=>beat(t+j*B,j,x,i<2)); };
   let run = 0;
   rq.segs.forEach((g,k)=>{
     const next = st[(g.i ?? -1)+1], nx = rq.segs[k+1];
-    if(g.k==='intro'){ [[0,2],[2,3],[4,4],[6,3],[8,2]].forEach(([p,n])=>put(p*q,'bell',pent(n,0),.17)); [0,4].forEach(p=>chord(p*q,p ? 'F' : 'C',0,.16)); put(0,'bass',hz(48),.4); lead(0); back(5*B, st[0].at, ['G'], 0, false); }
+    if(g.k==='intro'){ key = keyOf(0); tune(g.t0,[[0,79,.6],[S,76,.3],[1,72,.6],[1+S,74,.3],[2,76,1.2],[3+S,79,.3],[4,77,.6],[4+S,76,.3]],.22); hold(g.t0,'C6',1.8,.24); hold(g.t0+2*B,'A7',1.6,.22); down(g.t0+4*B,'G7',.22,.6); [3,4].forEach(b=>put(g.t0+b*B,'perc',76,.12,.2,-.3)); lead(0); }
     if(g.k==='stay'){
-      const s = st[g.i], key = keyOf(g.i), T = RQ_TUNE[g.i%4], end = nx.k==='go' ? next.at : nx.t0;
+      const s = st[g.i], P = RQ_PH[g.i%4], r = s.d.rk, V = s.at+RQ_ST*B, end = (nx.k==='go' ? next.at : nx.t0)-s.at; key = keyOf(g.i);
       if(s.full){
-        run = 0; put(s.at,'thump',0,.26);
-        for(let p=0;p<10;p++) if(p in T.m && (p>5 || p<3)){ put(s.at+p*q,'bell',pent(T.m[p],key),p ? .22 : .28); if(!p) put(s.at,'bell',pent(T.m[p]-5,key),.13); else if((g.i>>2)&1) put(s.at+p*q,'pluck',pent(T.m[p]-5,key),.14); }
-        const S = s.at+1.5*B, up = RQ_STAMP[s.d.rk]; put(S,'stamp',0,.32);   // the stamp lands
-        if(up) up.forEach((n,j)=>put(S+.05+j*B/4,'bell',pent(n,key)*(up.length>2 ? 2 : 1),.15)); else { put(S+.06,'slide',pent(1,key)/2,.3); put(S+.06+B/2,'slide',pent(0,key)/2,.28); }
-        back(s.at, end, T.c, key, g.i>1);
+        run = 0; put(s.at,'thump',0,.4); clap(s.at); put(s.at,'perc',36,.4); hold(s.at,'Gs',1.5); tune(s.at,[[0,P.land,1.5]]); put(s.at+S*B,'perc',76,.12,.2,-.35); put(s.at+B,'perc',77,.12,.2,-.35);   // land, and wait
+        put(V,'stamp',0,.4);   // the verdict
+        const good = r==='S' || r==='A', low = r==='D' || r==='F';
+        if(low){ hold(V,'Fm',1.2,.27); put(V,'perc',77,.2,.3,.2); tune(V,[[0,75,.5],[1,74,.28],[1.34,72,.45],[2,71,1.2]]); hold(V+2*B,'G7',1.2,.2); put(V+2*B,'perc',37,.1,.2,-.25); }
+        else if(r==='C'){ hold(V,'Am',1.2,.28); put(V,'perc',37,.18,.3,.2); tune(V,[[0,76,.45],[.67,74,.35],[1.34,72,.6]]); beat(s.at+4*B,0,P.ch[1]); tune(s.at,[P.tail[4]]); }
+        else { hold(V,'C6',good ? 1 : .9,good ? .36 : .28); if(good){ put(V,'perc',80,.12,.4,.25); clap(V,.4); } if(r==='S') [76,79].forEach((m,j)=>put(V+(j+1)*.05,'cla',m,.14,.8,j ? .4 : -.3));
+          tune(V,[[0,good ? P.warm : 76,.85]],good ? .28 : .22); tune(s.at,P.tail,good ? .26 : .23); [0,1].forEach(j=>beat(s.at+(3+j)*B,j+1,P.ch[j])); }
+        // whatever is left before the next part starts: keep the groove ticking over
+        for(let b=5; b<end/B-(next && next.full && nx.k==='go' ? 3 : 0)-.01; b++) beat(s.at+b*B,b,'G7',true);
       } else {
-        const c = ['C','Am','F','G'][(run>>1)%4]; put(s.at,'thump',0,.17); put(s.at,'bell',pent([0,2,1,3,2,4,3,5,4,6,5,7,5,4,3,1][run%16],key),.24); if('SA'.includes(s.d.rk)) put(s.at+q/2,'bell',pent(8,key),.12);
-        back(s.at, end, [c], key, true); run++;
+        const [c,...ns] = RQ_RUN[(run>>1)%4], [a,z] = ns[run%2]; put(s.at,'thump',0,.3); clap(s.at,.5); put(s.at,'perc',36,.3); tune(s.at,[[0,a,.55],[1,z,.55],[1+S,z+(run%2 ? 1 : 2),.28]].filter(n=>n[0]<end/B-.01));
+        for(let b=0; b<end/B-(next && next.full && nx.k==='go' ? 3 : 0)-.01; b++) beat(s.at+b*B,b,c); run++;
       }
       if(nx.k==='go' || (nx.k==='stay' && next)) lead(g.i+1);
     }
-    if(g.k==='month'){ const key = keyOf(g.i); run = 0; [0,1,2,3,4,5].forEach((n,p)=>put(g.t0+p*q,'bell',pent(n,key),.12+p*.014)); [0,2,4].forEach((n,j)=>put(g.t0+3*B+j*.03,'bell',pent(5+n,key),.17));
-      put(g.t0,'bass',hz(41+key),.45); chord(g.t0+2*q,'F',key,.14); put(g.t0+3*B,'bass',hz(43+key),.5); chord(g.t0+3*B,'G',key,.16); lead(g.i+1); back(g.t0+4*B, next.at, ['G'], key, false); }
-    if(g.k==='end'){ const key = keyOf(g.i), D = g.t0+3*B; [0,1,2,3,4,5].forEach((n,p)=>put(g.t0+p*q,'bell',pent(n,key),.14+p*.016)); put(g.t0,'bass',hz(43+key),.5); chord(g.t0+2*q,'G',key,.15);
-      put(D,'thump',0,.3); put(D,'bass',hz(48+key),.62); chord(D,'C',key,.22); [5,7,8].forEach((n,j)=>put(D+j*.03,'bell',pent(n,key),.2));
-      [[2,7],[3,6],[4,5],[6,3],[7,4]].forEach(([p,n])=>put(D+p*q,'bell',pent(n,key),.2)); chord(D+4*q,'G',key,.17); put(D+4*q,'bass',hz(43+key),.5);
-      [0,5,10].forEach((n,j)=>put(D+8*q+j*.05,'bell',pent(n,key),.24)); chord(D+8*q,'C',key,.22); put(D+8*q,'bass',hz(48+key),.62); put(D+8*q,'stamp',0,.28); }
+    if(g.k==='month'){ run = 0; key = keyOf(g.i); tune(g.t0,[[0,72,.55],[S,74,.28],[1,76,.55],[1+S,77,.28],[2,79,.55],[2+S,81,.28],[3,82,.8]],.22); hold(g.t0,'F6',1.8,.28); hold(g.t0+2*B,'G7',1.8,.28); [0,1,2,3].forEach(b=>{ put(g.t0+b*B,'perc',70,.12,.2,.35); put(g.t0+(b+S)*B,'perc',82,.12,.2,.35); }); lead(g.i+1); }
+    if(g.k==='end'){ key = keyOf(g.i); const D = g.t0+3*B; tune(g.t0,[[0,74,.55],[S,76,.28],[1,77,.55],[1+S,78,.28],[2,79,.55],[2+S,82,.28]]); ['F6','F6','G7'].forEach((c,j)=>beat(g.t0+j*B,j,c));
+      put(D,'thump',0,.4); clap(D); put(D,'perc',36,.4); hold(D,'C6',1.4,.36); tune(D,[[0,83,.4],[.45,84,1],[1+S,79,.3],[2,81,.55],[2+S,79,.3],[3,76,.55],[3+S,83,.3],[4,84,1.7]],.28); ['A7','G7'].forEach((c,j)=>beat(D+(2+j)*B,j,c));
+      clap(D+4*B,.9); put(D+4*B,'stamp',0,.4); put(D+4*B,'perc',36,.4); hold(D+4*B,'C6',1.8,.38); }
   });
   return out.sort((a,b)=>a.t-b.t);
 }
-// one note, played into "to" at time t
-function rqNote(x, to, n, t){
-  const env = (peak, dec, att=.004) => { const a = x.createGain(); a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(peak,t+att); a.gain.exponentialRampToValueAtTime(.0004,t+att+dec); a.connect(to); return a; };
-  const osc = (type, f, a, dec) => { const o = x.createOscillator(); o.type = type; o.frequency.setValueAtTime(f,t); o.connect(a); o.start(t); o.stop(t+dec+.05); return o; };
-  const hiss = (f, qv, a, dec, type='bandpass') => { if(!x.rqHiss){ const b = x.rqHiss = x.createBuffer(1, x.sampleRate/2, x.sampleRate), d = b.getChannelData(0); let s = 7; for(let i=0;i<d.length;i++){ s = s*16807%2147483647; d[i] = s/1073741823.5-1; } }
-    const o = x.createBufferSource(), l = x.createBiquadFilter(); o.buffer = x.rqHiss; l.type = type; l.frequency.value = f; l.Q.value = qv; o.connect(l).connect(a); o.start(t); o.stop(t+dec+.05); };
-  const v = n.v;
-  if(n.k==='bell'){ osc('sine',n.f,env(v,.75),.75); osc('sine',n.f*2.01,env(v*.16,.3),.3); osc('sine',n.f*3.93,env(v*.2,.09),.09); }
-  else if(n.k==='pluck'){ const l = x.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(3000,t); l.frequency.exponentialRampToValueAtTime(600,t+.22); l.connect(env(v,.34)); osc('triangle',n.f,l,.34); osc('sawtooth',n.f*1.003,(()=>{ const g = x.createGain(); g.gain.value = .22; g.connect(l); return g; })(),.34); }
-  else if(n.k==='bass'){ osc('triangle',n.f,env(v*.5,.42,.008),.42); osc('sine',n.f*2,env(v*.16,.25,.008),.25); }
-  else if(n.k==='kick' || n.k==='thump'){ const d = n.k==='kick' ? .16 : .22, o = osc('sine',n.k==='kick' ? 130 : 190,env(v,d,.002),d); o.frequency.exponentialRampToValueAtTime(n.k==='kick' ? 48 : 70,t+d*.6); }
-  else if(n.k==='wood'){ osc('sine',n.f,env(v,.07,.001),.07); osc('sine',n.f*2.7,env(v*.4,.03,.001),.03); }
-  else if(n.k==='shake') hiss(6500,.8,env(v,.05,.008),.05,'highpass');
-  else if(n.k==='stamp'){ const o = osc('sine',240,env(v*.8,.13,.001),.13); o.frequency.exponentialRampToValueAtTime(80,t+.09); hiss(1500,.9,env(v*.6,.05,.001),.05); osc('sine',980,env(v*.22,.05,.001),.05); }
-  else if(n.k==='slide'){ const o = osc('triangle',n.f*1.06,env(v,.26,.012),.26); o.frequency.exponentialRampToValueAtTime(n.f*.9,t+.24); }
+// ---- the players: short recordings, fetched when the movie first opens
+let rqBuf = null, rqBufAsk = null;
+function rqBand(){ return rqBufAsk ||= (async()=>{ const r = await fetch('assets/quest-band.json'); if(!r.ok) throw 0; const J = (await r.json()).notes, x = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1,1,44100), B = {};
+  await Promise.all(Object.entries(J).flatMap(([k,set])=>Object.entries(set).map(async ([m,s])=>{ const b = await x.decodeAudioData(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer), d = b.getChannelData(0); let pk = 0, i = 0;
+    for(const v of d) pk = Math.max(pk,Math.abs(v)); while(i<d.length && Math.abs(d[i])<pk*.04) i++; (B[k] ||= {})[m] = {b, at:Math.max(0,i/b.sampleRate-.003), g:.8/pk}; }))); rqBuf = B; })().catch(()=>{ rqBufAsk = null; }); }   // no recordings: the movie plays without music
+// one note, played into the desk at time t: the nearest recorded pitch, nudged to the right one
+function rqNote(x, desk, n, t){
+  if(n.k==='thump' || n.k==='stamp'){ const o = x.createOscillator(), g = x.createGain(), a = n.k==='stamp' ? 210 : 150; o.frequency.setValueAtTime(a,t); o.frequency.exponentialRampToValueAtTime(a*.4,t+.08); g.gain.setValueAtTime(n.v,t); g.gain.exponentialRampToValueAtTime(.0004,t+.13); o.connect(g).connect(desk.dry); o.start(t); o.stop(t+.15); return; }   // the soft knock under a clap or a stamp
+  const set = rqBuf && rqBuf[n.k]; if(!set) return;
+  const near = Object.keys(set).reduce((a,c)=>Math.abs(c-n.m)<Math.abs(a-n.m) ? c : a), s = set[near], b = x.createBufferSource(), g = x.createGain(), pan = x.createStereoPanner(), send = x.createGain();
+  const r = Math.sin(n.t*91.7+n.m)*43758.5453, u = r-Math.floor(r)-.5, wind = n.k==='cla', vol = n.v*s.g*(1+u*.14)*({gtr:.75, cla:1.75, bass:.95, perc:1.9})[n.k]*(n.k!=='perc' ? 1 : n.m===39 ? 1.3 : [37,76,77,80].includes(n.m) ? .5 : 1);
+  t += n.k==='perc' && n.m===39 ? 0 : Math.max(0,u*.01); b.buffer = s.b; b.playbackRate.value = 2**((n.m-near)/12); pan.pan.value = n.p; send.gain.value = n.k==='bass' ? .04 : wind ? .3 : .22;   // players, not a machine
+  g.gain.setValueAtTime(wind ? 0 : vol,t); if(wind) g.gain.linearRampToValueAtTime(vol,t+.03); if(n.k!=='perc'){ const e = t+Math.max(.04,n.l); g.gain.setValueAtTime(vol,e); g.gain.setTargetAtTime(0,e,wind ? .035 : .06); }
+  b.connect(g).connect(pan); pan.connect(desk.dry); pan.connect(send).connect(desk.room); b.start(t,s.at); b.stop(t+n.l+.7);
 }
-function rqDesk(x, dest){   // every note goes in; a short soft echo and a gentle limiter come out
-  const inn = x.createGain(), out = x.createGain(), d = x.createDelay(1), w = x.createGain(), fb = x.createGain(), c = x.createDynamicsCompressor(), z = x.createGain();
-  inn.gain.value = 1.15; d.delayTime.value = rq.beat*.75; w.gain.value = .16; fb.gain.value = .25; c.threshold.value = -9; c.ratio.value = 8; c.attack.value = .0005; z.gain.value = .8; c.release.value = .12;
-  inn.connect(out); inn.connect(d); d.connect(w).connect(out); d.connect(fb).connect(d); out.connect(c).connect(z).connect(dest); return {inn, out, c:z};
+function rqDesk(x, dest){   // the notes go in; a small, tiled room and a gentle limiter come out
+  if(!x.rqRoom){ const n = Math.floor(x.sampleRate*.75), b = x.rqRoom = x.createBuffer(2,n,x.sampleRate); let s = 21; for(let c=0;c<2;c++){ const d = b.getChannelData(c); let lp = 0; for(let i=0;i<n;i++){ s = s*16807%2147483647; lp += ((s/1073741823.5-1)-lp)*.45; d[i] = i<x.sampleRate*.008 ? 0 : lp*Math.pow(1-i/n,3.2); } } }
+  const dry = x.createGain(), room = x.createGain(), cv = x.createConvolver(), wet = x.createGain(), out = x.createGain(), c = x.createDynamicsCompressor(), z = x.createGain();
+  dry.gain.value = .74; wet.gain.value = .4; cv.buffer = x.rqRoom; c.threshold.value = -9; c.ratio.value = 8; c.attack.value = .0005; c.release.value = .12; z.gain.value = .74;
+  dry.connect(out); room.connect(cv).connect(wet).connect(out); out.connect(c).connect(z).connect(dest); return {dry, room, out, c:z};
 }
 const rqSnd = {x:null, run:null, tail:null, mute:load('hk-rq-mute')==='1'};
 function rqSndStart(){
-  rqSndStop(); if(rqSnd.mute || !rq.on) return;
+  rqSndStop(); if(rqSnd.mute || !rq.on) return; rqBand();
   try{
     const x = rqSnd.x ||= new (window.AudioContext || window.webkitAudioContext)(); if(x.state!=='running') x.resume().catch(()=>{});
     const r = rqSnd.run = {...rqDesk(x, x.destination)}; rqSndRebase(); r.timer = setInterval(rqPump, 90); rqPump();
@@ -6327,7 +6341,7 @@ function rqSndStart(){
 function rqSndRebase(){ const r = rqSnd.run; if(!r || rqSnd.x.state==='running' && r.base!==undefined) return;   // while the sound is still waking up, keep it lined up with the picture
   r.base = rqSnd.x.currentTime+.08-rq.t; r.i = rq.score.findIndex(n=>n.t>=rq.t-.02); if(r.i<0) r.i = rq.score.length; }
 function rqPump(){ const r = rqSnd.run, x = rqSnd.x; if(!r || x.state!=='running') return; const now = x.currentTime;
-  for(; r.i<rq.score.length && rq.score[r.i].t+r.base<now+.45; r.i++){ const t = rq.score[r.i].t+r.base; if(t>now-.08) rqNote(x, r.inn, rq.score[r.i], Math.max(now,t)); } }
+  for(; r.i<rq.score.length && rq.score[r.i].t+r.base<now+.45; r.i++){ const t = rq.score[r.i].t+r.base; if(t>now-.08) rqNote(x, r, rq.score[r.i], Math.max(now,t)); } }
 function rqClock(){ const r = rqSnd.run, x = rqSnd.x; return r && x.state==='running' ? x.currentTime-r.base-Math.min(.4, x.outputLatency||0) : null; }   // what is being heard now, earphones' delay included
 function rqSndStop(ring){   // ring: the movie reached its end, so the last chord may fade by itself
   const hush = r => { const t = rqSnd.x.currentTime; r.out.gain.setValueAtTime(1,t); r.out.gain.linearRampToValueAtTime(0,t+.05); setTimeout(()=>{ try{ r.c.disconnect(); r.out.disconnect(); }catch(e){} }, 160); };
@@ -6375,7 +6389,12 @@ async function rqOpen(){
   rqQ('.rq-n b').textContent = ''; rqQ('.rq-n span').textContent = `of ${n} stops`;
   small[0].textContent = `${MON[+a.slice(5,7)-1]} ${a.slice(0,4)}`; small[1].textContent = `${MON[+z.slice(5,7)-1]} ${z.slice(0,4)}`;
   rqQ('.dts').innerHTML = n>40 ? '' : rq.stops.map(s=>`<i class="dt" style="left:${(100*s.at/rq.total).toFixed(2)}%;--c:${rq.col[s.d.rk]}"></i>`).join('');
-  document.documentElement.style.overflow = 'hidden'; rqBox.showModal(); rqSize(); rqPlay(true);
+  document.documentElement.style.overflow = 'hidden'; rqBox.showModal(); rqSize();
+  if(!rqBuf && !rqSnd.mute){   // the first time, give the recordings a moment to arrive, so the opening bars are heard
+    try{ const x = rqSnd.x ||= new (window.AudioContext || window.webkitAudioContext)(); x.resume().catch(()=>{}); }catch(err){}   // while the tap still counts as one
+    await Promise.race([rqBand(), new Promise(r=>setTimeout(r,1500))]); if(!rqBox.open) return;
+  }
+  if(!rq.on && !rq.t) rqPlay(true);
   if(!rq.land) try{ const r = await fetch('assets/sg-outline.json'); if(r.ok){ rq.land = await r.json(); rqLand(); } }catch(err){}   // without it the trail and photos still play
   if(document.fonts) document.fonts.ready.then(()=>{ if(rqBox.open) rqSize(); });
   rqDraw();
