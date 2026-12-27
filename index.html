@@ -2047,12 +2047,13 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .wr-ph img{display:block;max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
 .wr-ph figcaption{flex:none;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--wrmut)}
 .wr-ph figcaption a{color:inherit}
-.wr-tx{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+.wr-tx{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
 .wr-tx :is(h2,h3,p){margin:0}
 .wr-k{font:800 clamp(20px,3.1vh,27px)/1 var(--fd);text-transform:uppercase;letter-spacing:.02em;color:var(--wrred)}
 .wr-h{font:900 clamp(36px,6.4vh,58px)/.92 var(--fd);text-transform:uppercase;text-wrap:balance}
 .wr-h em{font-style:normal;color:var(--wrred)}
 .wr-n{font:900 clamp(84px,15vh,136px)/.8 var(--fd);color:var(--wrred);font-variant-numeric:tabular-nums}
+.wr-n.usd{line-height:1.02;margin:-6px 0}
 .wr-n small{font-size:.36em;color:var(--wrink)}
 .wr-p{max-width:34ch;font-size:clamp(14.5px,2vh,17px);line-height:1.4;font-weight:600;text-wrap:pretty}
 .wr-p b{color:var(--wrred);font-weight:700;white-space:nowrap}
@@ -6525,18 +6526,19 @@ new ResizeObserver(rqSize).observe(rqQ('canvas'));
 // (FOOD), worked out each time it opens; a card whose fact or photo is missing is left out, never filled in. The Home button
 // shows until the end of January 2027, Singapore time. (function declarations: the welcome page can render before this line runs)
 function wrShown(){ return Date.now() < Date.UTC(2027,0,31,16) && R.filter(d=>d.d && d.d.startsWith('2026-')).length>2; }
-// photos cropped by hand from the album photos in assets/stills (nothing cut off, no stream overlay). n = the centre in the photo
+// photos cropped by hand from the album photos in assets/stills (nothing cut off, no stream overlay). n = the centre in the photo,
+// by = a still from one of 4everhugging's edits, credited on the card
 const WR_PIC = {
-  start:{f:'redhill-day-one', n:86}, count:{f:'amoy-street', n:2}, dishes:{f:'tiong-bahru-noodles', n:26, t:'Fishball minced meat noodle'},
-  'kopi o kosong':{f:'kopi-o-kosong', n:35}, 5:{f:'hokkien-mee', n:68, t:'Hokkien mee, $5.00'}, '2026-07':{f:'whampoa-july', n:106},
-  c85:{f:'redhill-market', n:85}, c26:{f:'tiong-bahru', n:26}, end:{f:'chinatown-wave', n:52}};
+  start:{f:'redhill-day-one', n:86, by:1}, count:{f:'chong-boon', n:38, by:1}, dishes:{f:'popiah-satay', n:52, t:'Popiah and satay'},
+  'kopi o kosong':{f:'kopi-o-kosong', n:35, by:1}, 5:{f:'hokkien-mee', n:68, t:'Hokkien mee for $5'}, '2026-07':{f:'whampoa-july', n:106},
+  c85:{f:'redhill-market', n:85, by:1}, c26:{f:'tiong-bahru', n:26, by:1}, end:{f:'chinatown-wave', n:52}};
 const wrBox = document.getElementById('wrBox'), wrQ = q => wrBox.querySelector(q), wr = {cards:[], at:0};
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const wrDay = iso => { const [,m,d] = iso.split('-').map(Number); return `${d} ${MONTHS[m-1]}`; };
 const WR_COL = {S:'#8757C6',A:'#12836A',B:'#2A7DB4',C:'#C98A0C',D:'#D8453C',F:'#6E807B'};   // white letters stay readable
 function wrPic(key, d){   // the photo for a card, or null; a centre with no photo of the visit uses its credited photo
   const p = WR_PIC[key], c = p && BY[p.n];
-  if(c && c.d) return {src:`assets/wrapped/${p.f}.webp`, alt:`${p.t || 'Photo'} at ${c.name}`, cap:`${p.t ? esc(p.t)+' at ' : ''}${esc(c.sh)}, ${wrDay(c.d)}`};
+  if(c && c.d) return {src:`assets/wrapped/${p.f}.webp`, alt:`${p.t || 'Photo'} at ${c.name}`, cap:`${p.t ? esc(p.t)+' at ' : ''}${esc(c.sh)}, ${wrDay(c.d)}${p.by ? '. Still: 4everhugging' : ''}`};
   const o = d && PHOTOS[d.n]; if(!o || o.credit==='4everhugging') return null;
   return {src:o.hero || o.src, alt:d.name, cap:`Photo: <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.credit)}</a>, ${esc(o.licence)}`};
 }
@@ -6547,10 +6549,10 @@ const wrDish = s => normQ(s.replace(/\(.*?\)/g,'')).replace(/\b(iced|hot|xl|stea
 function wrBuild(){
   const V = R.filter(d=>d.d && d.d.startsWith('2026-')).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.n-b.n), n = V.length, out = [];
   const add = (pic, html) => { if(pic) out.push({pic, html}); };
-  const in26 = new Set(V.map(d=>d.n)), F = FOOD.filter(x=>x.n.some(k=>in26.has(k))), money = v => '$'+v.toFixed(2), last = V[n-1], where = x => BY[x.n[0]] ? BY[x.n[0]].sh : x.h;
+  const in26 = new Set(V.map(d=>d.n)), F = FOOD.filter(x=>x.n.some(k=>in26.has(k))), money = v => '$'+v.toFixed(2), last = V[n-1], dish = x => x.d.replace(/\s*\(.*?\)/g,'').toLowerCase(), where = x => BY[x.n[0]] ? BY[x.n[0]].sh : x.h;
   const best = V.reduce((a,b)=>b.t>a.t?b:a), low = V.reduce((a,b)=>b.t<a.t?b:a), one = d => V.filter(x=>x.t===d.t).length===1;   // a tie gets no single "highest"
   add(wrPic('start'), `<h2 class="wr-h">Zumi's 2026<br><em>on a plate</em></h2><p class="wr-p">Her Makan or Meh year began on ${wrDay(V[0].d)}. Here's where it went.</p>`);
-  add(wrPic('count', last), `<p class="wr-n">${n}</p><h3 class="wr-k">hawker centres rated</h3><p class="wr-p">That's out of ${TOTAL} in Singapore, on ${new Set(V.map(d=>d.d)).size} different days.</p>
+  add(wrPic('count'), `<p class="wr-n">${n}</p><h3 class="wr-k">hawker centres rated</h3><p class="wr-p">That's out of ${TOTAL} in Singapore, on ${new Set(V.map(d=>d.d)).size} different days.</p>
     <div class="wr-dots" aria-hidden="true">${V.map((d,k)=>`<i style="--c:${WR_COL[d.rk]};--k:${k}">${d.rk}</i>`).join('')}</div>`);
   if(F.length){
     const stops = V.filter(d=>F.some(x=>x.n.includes(d.n))).length, tally = {}; F.forEach(x=>{ const k = wrDish(x.d); if(k) tally[k] = (tally[k]||0)+1; });
@@ -6559,8 +6561,8 @@ function wrBuild(){
     if(top.length>1 && top[0][1]>top[1][1]){ const [k,c] = top[0], up = top.filter(t=>t[1]===top[1][1]);
       add(WR_PIC[k] && wrPic(k), `<h3 class="wr-k">Most ordered</h3><h2 class="wr-h">${esc(k)}</h2><p class="wr-p"><b>${c} times</b>${k==='kopi o kosong' ? ', black with no sugar' : ''}.${up.length===1 ? ` Next came ${esc(up[0][0])}, with ${up[0][1]}.` : ''}</p>`); }
     const pr = Object.entries(cost).sort((a,b)=>b[1]-a[1]), lo = P.length && P.reduce((a,b)=>b.p<a.p?b:a), hi = P.length && P.reduce((a,b)=>b.p>a.p?b:a);
-    if(pr.length>1 && pr[0][1]>pr[1][1]) add(WR_PIC[pr[0][0]] && wrPic(pr[0][0]), `<h3 class="wr-k">The price that came up most</h3><p class="wr-n">${money(+pr[0][0]).replace(/\.00$/,'')}</p>
-      <p class="wr-p">${pr[0][1]} of ${P.length} priced dishes cost exactly that.<br>Cheapest: <b>${money(lo.p)}</b> ${esc(lo.d.toLowerCase())}, ${esc(where(lo))}.<br>Priciest: <b>${money(hi.p)}</b> ${esc(hi.d.toLowerCase())}, ${esc(where(hi))}.</p>`);
+    if(pr.length>1 && pr[0][1]>pr[1][1]) add(WR_PIC[pr[0][0]] && wrPic(pr[0][0]), `<h3 class="wr-k">The price that came up most</h3><p class="wr-n usd">${money(+pr[0][0]).replace(/\.00$/,'')}</p>
+      <p class="wr-p">${pr[0][1]} of ${P.length} priced dishes cost exactly that.<br>Cheapest: <b>${money(lo.p)}</b> ${esc(dish(lo))}, ${esc(where(lo))}.<br>Priciest: <b>${money(hi.p)}</b> ${esc(dish(hi))}, ${esc(where(hi))}.</p>`);
   }
   const mon = {}; V.forEach(d=>{ const k = d.d.slice(0,7); mon[k] = (mon[k]||0)+1; });
   const ms = Object.entries(mon).sort((a,b)=>b[1]-a[1]), a = +V[0].d.slice(5,7), z = +last.d.slice(5,7);
@@ -6593,7 +6595,9 @@ function wrDraw(){
 }
 // the photo is always shown whole: as big as the room above the words allows, in its own shape
 function wrFit(){ const f = wrQ('.wr-ph'), im = f && f.querySelector('img'); if(!im || !im.naturalWidth) return;
-  const w = f.clientWidth, h = f.clientHeight - f.querySelector('figcaption').offsetHeight - 6, r = im.naturalWidth/im.naturalHeight, x = Math.max(60, Math.min(w, h*r)); im.style.width = x+'px'; im.style.height = x/r+'px'; }
+  const wide = getComputedStyle(wrQ('.wr-card')).flexDirection==='row', tx = wrQ('.wr-tx'); f.style.flex = tx.style.flex = '';
+  const w = f.clientWidth, h = f.clientHeight - f.querySelector('figcaption').offsetHeight - 6, r = im.naturalWidth/im.naturalHeight, x = Math.max(60, Math.min(w, h*r)); im.style.width = x+'px'; im.style.height = x/r+'px';
+  if(!wide){ f.style.flex = 'none'; tx.style.flex = '1'; } }   // phones: the words take the room a wide photo leaves
 function wrStep(k){ const n = wr.cards.length, to = wr.at+k; if(to<0) return; wr.at = to>=n ? 0 : to; wrDraw(); }
 function wrOpen(){ wr.cards = wrBuild(); if(!wr.cards.length) return; stopListVideos(); wr.at = 0; document.documentElement.style.overflow = 'hidden'; wrBox.showModal(); wrDraw(); wrQ('.wr-next').focus({focusVisible:false}); }
 wrBox.addEventListener('close', ()=>{ document.documentElement.style.overflow = ''; });
