@@ -2025,6 +2025,79 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 @media (max-height:500px){.rq-ly{height:28px;flex-direction:row;gap:14px;align-items:center;padding-block:0}.rq-mk{left:72%}.rq-mk b{font-size:min(84px,12vw)}.rq-top{padding-block:4px}.rq-top p{display:none}.rq-card{width:min(300px,42%);padding:7px;bottom:2px;left:8px}.rq-ph{aspect-ratio:3/1}.rq-tx{padding:5px 74px 0 4px;min-height:50px}.rq-tx h3{font-size:19px}.rq-q{display:none}.rq-st{width:78px;height:78px}.rq-cr{margin-top:2px}.rq-ctl{padding-block:0}.rq-sum{bottom:6px;left:8px;padding:8px 14px}.rq-sum h3{font-size:24px}.rq-sum p{margin-top:2px;font-size:13px}.rq-sum .bar,.rq-gr{margin-top:6px}.rq-gr{font-size:13px}.rq-end{margin-top:6px}.rq-end button{min-height:40px;padding:4px 14px;font-size:14px}.rq-sum .rq-mc{margin-top:5px;font-size:10.5px}}
 /* short phones: a slimmer card, so the map keeps its share */
 @media (max-width:859px) and (min-height:501px) and (max-height:740px){.rq-card{padding:9px}.rq-ph{aspect-ratio:2/1}.rq-tx{min-height:70px;padding-right:92px}.rq-tx h3{font-size:22px}.rq-d{font-size:13px}.rq-q{display:none}.rq-st{width:92px;height:92px}.rq-cr{margin-top:3px}}
+/* ---------- 2026 Wrapped: her hawker year, card by card, full screen ---------- */
+.wl-go.wr{background:#fff;color:#A21A22;box-shadow:0 3px 0 #E3B9B5}
+#wrBox{--cream:#FBF6EA;--edge:#E4D4C0;--wrink:#0F2E29;--wrmut:#5F6B63;--wrred:#C8232C;
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;overflow:hidden;color:var(--wrink);font-family:var(--fb);
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(8px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;overscroll-behavior:contain;touch-action:pan-y;
+  background:var(--wrred) radial-gradient(circle,rgba(255,255,255,.09) 1.6px,transparent 2px) 0 0/22px 22px}
+#wrBox[open]{display:flex;flex-direction:column;align-items:center;gap:9px}
+#wrBox::backdrop{background:#A21A22}
+#wrBox>*{width:100%;max-width:460px;flex:none}
+.wr-bars{display:flex;gap:5px}
+.wr-bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.34)}
+.wr-bars i.on{background:#F2B01E}
+.wr-top{display:flex;align-items:center;justify-content:space-between}
+.wr-top .logo{font:900 30px/.9 var(--fd);text-transform:uppercase;letter-spacing:.01em}
+.wr-top .logo .mk{color:#F2B01E;text-shadow:0 2px 0 #A21A22}.wr-top .logo .or{color:#A21A22}.wr-top .logo .meh{text-shadow:0 2px 0 #A21A22}
+.wr-x{width:44px;height:44px;margin:-4px 0;border:0;border-radius:50%;background:rgba(0,0,0,.2);color:#fff;font-size:18px;font-weight:700}
+#wrBox .wr-card{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 12px 16px;border-radius:24px;background:var(--cream);box-shadow:0 10px 26px rgba(70,8,12,.35);text-align:center;cursor:pointer}
+.wr-ph{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.wr-ph div{flex:0 1 auto;min-height:0;display:flex;justify-content:center}
+.wr-ph img{display:block;max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
+.wr-ph figcaption{flex:none;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--wrmut)}
+.wr-ph figcaption a{color:inherit}
+.wr-tx{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+.wr-tx :is(h2,h3,p){margin:0}
+.wr-k{font:800 clamp(20px,3.1vh,27px)/1 var(--fd);text-transform:uppercase;letter-spacing:.02em;color:var(--wrred)}
+.wr-h{font:900 clamp(36px,6.4vh,58px)/.92 var(--fd);text-transform:uppercase;text-wrap:balance}
+.wr-h em{font-style:normal;color:var(--wrred)}
+.wr-n{font:900 clamp(84px,15vh,136px)/.8 var(--fd);color:var(--wrred);font-variant-numeric:tabular-nums}
+.wr-n small{font-size:.36em;color:var(--wrink)}
+.wr-p{max-width:34ch;font-size:clamp(14.5px,2vh,17px);line-height:1.4;font-weight:600;text-wrap:pretty}
+.wr-p b{color:var(--wrred);font-weight:700;white-space:nowrap}
+.wr-q{max-width:32ch;font-size:clamp(15px,2.2vh,19px);line-height:1.35;font-style:italic;color:var(--wrmut);overflow-wrap:anywhere}
+.wr-row{display:flex;align-items:center;justify-content:center;gap:18px}
+.wr-st{width:clamp(96px,16vh,134px);transform:rotate(-9deg);flex:none}
+.wr-st svg{display:block;width:100%;overflow:visible}
+.wr-st text{font-family:var(--fd);font-weight:900;text-anchor:middle}
+.wr-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:330px}
+.wr-dots i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:900 14px/1 var(--fd);font-style:normal;box-shadow:inset 0 0 0 1.5px var(--c),inset 0 0 0 2.5px rgba(255,255,255,.75)}
+.wr-mo{display:flex;align-items:flex-end;gap:9px}
+.wr-mo span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--wrmut)}
+.wr-mo i{width:9px;height:9px;border-radius:50%;background:#E3B9A8}
+.wr-mo .top{color:var(--wrred)}.wr-mo .top i{background:var(--wrred)}
+.wr-sum{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wr-sum div{padding:8px 10px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--edge);text-align:left;font-size:12.5px;line-height:1.25;font-weight:600;color:var(--wrmut)}
+.wr-sum b{display:block;font:900 23px/1 var(--fd);text-transform:uppercase;color:var(--wrink)}
+.wr-sum b em{font-style:normal;color:var(--wrred)}
+.wr-gr{display:flex;justify-content:center;gap:14px;font:900 23px/1 var(--fd)}
+.wr-gr span{display:inline-flex;align-items:center;gap:6px}
+.wr-gr i{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:18px;font-style:normal}
+.wr-go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;width:100%;border-radius:99px;background:var(--wrred);color:#fff!important;text-decoration:none;font:900 23px/1 var(--fd);text-transform:uppercase;letter-spacing:.02em}
+.wr-src{font-size:11.5px;color:var(--wrmut)}
+.wr-ctl{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:13.5px;font-weight:600}
+.wr-ctl button{min-width:92px;min-height:44px;padding:6px 16px;border:0;border-radius:99px;background:rgba(0,0,0,.2);color:#fff;font-weight:700;font-size:15px}
+.wr-ctl .wr-next{background:#F2B01E;color:#1b1300}
+.wr-ctl button:disabled{opacity:.4;cursor:default}
+.wr-live{position:absolute;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:860px) and (min-height:560px),(min-width:640px) and (max-height:559px){   /* wide: photo on the left, words on the right */
+  #wrBox>*{max-width:1080px}
+  #wrBox .wr-card{flex:1 1 auto;max-height:680px;margin-block:auto;flex-direction:row;align-items:center;gap:34px;padding:22px 34px 22px 22px}
+  .wr-ph{flex:1.25;height:100%}.wr-tx{flex:1;gap:13px}
+  .wr-h{font-size:clamp(34px,8vh,76px)}.wr-n{font-size:clamp(84px,21vh,190px)}.wr-k{font-size:clamp(20px,3.6vh,32px)}
+}
+@media (max-height:559px) and (min-width:640px){#wrBox{gap:5px}#wrBox .wr-card{padding:10px 16px 10px 10px;gap:16px}.wr-tx{gap:6px}.wr-top .logo{font-size:22px}.wr-x{height:36px;width:36px}.wr-ctl button{min-height:38px}.wr-sum b,.wr-gr{font-size:18px}.wr-sum div{padding:4px 9px}.wr-go{min-height:38px}}
+@media (prefers-reduced-motion:no-preference){
+  .wr-card.go .wr-ph{animation:wrPh .5s cubic-bezier(.2,.8,.3,1) both}
+  .wr-card.go .wr-tx>*{animation:wrUp .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(.12s + var(--i,0)*.09s)}
+  .wr-card.go .wr-st{animation:wrSt .32s cubic-bezier(.3,1.5,.6,1) .55s both}
+  .wr-card.go :is(.wr-dots,.wr-mo) i{animation:wrPop .3s cubic-bezier(.3,1.5,.6,1) both;animation-delay:calc(.4s + var(--k)*.035s)}
+}
+@keyframes wrPh{from{opacity:0;transform:scale(.94) rotate(-1.2deg)}}
+@keyframes wrUp{from{opacity:0;transform:translateY(16px)}}
+@keyframes wrSt{from{opacity:0;transform:rotate(4deg) scale(1.9)}}
+@keyframes wrPop{from{opacity:0;transform:scale(.2)}}
 </style>
 </head>
 <body data-tab="dashboard">
@@ -2303,6 +2376,14 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
     <button type="button" class="rq-mu" aria-pressed="false" aria-label="Mute the music"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5h3L10 3.6v12.8l-4.5-3.9h-3z"/><path class="ln" d="M12.6 7.4a3.7 3.7 0 0 1 0 5.2M14.8 5.2a6.8 6.8 0 0 1 0 9.6"/><path class="x" d="M13 7.7l4.6 4.6M17.6 7.7L13 12.3"/></svg></button>
   </div>
   <p class="rq-live" aria-live="polite"></p>
+</dialog>
+
+<dialog id="wrBox" aria-label="Zumi's 2026 Wrapped">
+  <div class="wr-bars" aria-hidden="true"></div>
+  <div class="wr-top"><span class="logo"><span class="mk">Makan</span><span class="or">or</span><span class="meh">Meh?</span></span><button type="button" class="wr-x" aria-label="Close">✕</button></div>
+  <div class="wr-card"></div>
+  <div class="wr-ctl"><button type="button" class="wr-back">Back</button><span></span><button type="button" class="wr-next">Next</button></div>
+  <p class="wr-live" aria-live="polite"></p>
 </dialog>
 <script>
 const SNAPSHOT = {"updated":"2026-09-23T12:45:20+00:00","centres":[{"n":1,"name":"Adam Food Centre","addr":"2, Adam Road, S(289876)"},{"n":2,"name":"Amoy Street Food Centre","addr":"National Development Building, Annex B, Telok Ayer Street, S(069111)"},{"n":3,"name":"Bedok Food Centre","addr":"1, Bedok Road, S(469572)"},{"n":4,"name":"Beo Crescent Market","addr":"38A, Beo Crescent, S(169982)","s":[6,7.5,10,9,5],"t":37.5,"rk":"B","best":"AM to 5pm","note":"DYSON DRYER IN TOILET - WOW","d":"2026-04-20"},{"n":5,"name":"Berseh Food Centre","addr":"166, Jalan Besar, S(208877)"},{"n":6,"name":"Bukit Timah Market","addr":"Closed for redevelopment till 2029 (tentative)"},{"n":7,"name":"Chomp Chomp Food Centre","addr":"20, Kensington Park Road, S(557269)"},{"n":8,"name":"Commonwealth Crescent Market","addr":"31, Commonwealth Crescent, S(149644)"},{"n":9,"name":"Dunman Food Centre","addr":"271, Onan Road, S(424768)"},{"n":10,"name":"East Coast Lagoon Food Village","addr":"1220, East Coast Parkway, S(468960)"},{"n":11,"name":"Geylang Serai Market","addr":"Geylang Serai, S(402001)"},{"n":12,"name":"Golden Mile Food Centre","addr":"505, Beach Road, S(199583)","s":[10,8,7.5,8,8],"t":41.5,"rk":"A","best":"morning + lunch","note":"huge variety! highly recommend to visit","d":"2026-07-23"},{"n":13,"name":"Holland Village Market & Food Centre","addr":"1, Lorong Mambong, S(277700)"},{"n":14,"name":"Old Airport Road Food Centre","addr":"17, Old Airport Road, S(397972)","s":[10,9,8,8.5,6.5],"t":42.0,"rk":"A","best":"All Day","note":"Salt chicken wings BOMB #01-128 · Cho Kee Noodles #01-04 - SPINACH Noodles was yum","d":"2026-09-02"},{"n":15,"name":"Margaret Drive Hawker Centre","addr":"38A, Margaret Drive, S(142038)"},{"n":16,"name":"Market Street Hawker Centre","addr":"86, Market Street, CapitaSpring Building, S(048947)"},{"n":17,"name":"Marsiling Mall Hawker Centre","addr":"4, Woodlands Street 12, S(738623)"},{"n":18,"name":"Maxwell Food Centre","addr":"1, Kadayanallur Street, S(069184)","s":[9,9,6,6,6.5],"t":36.5,"rk":"B","best":"All Day","note":"Great for people visiting Singapore","d":"2026-04-20"},{"n":19,"name":"Newton Food Centre","addr":"500, Clemenceau Ave North, S(229495)","s":[5,8,4.5,8,8],"t":33.5,"rk":"C","best":"6 pm onwards","note":"Expensive but food quality is good and nice night vibe","d":"2026-07-16"},{"n":20,"name":"North Bridge Road Market & Food Centre","addr":"861, North Bridge Road, S(198783)","s":[6,5.5,5.5,9,6.5],"t":32.5,"rk":"C","best":"Open 24/7 but best in morning till lunch","note":"Great toilet. Food was mid but it might be cuz i went at 3 pm, lots of stalls were closed","d":"2026-08-06"},{"n":21,"name":"Pasir Panjang Food Centre","addr":"121, Pasir Panjang Road, S(118543)"},{"n":22,"name":"Sembawang Hills Food Centre","addr":"590, Upper Thomson Road, S(574419)"},{"n":23,"name":"Serangoon Garden Market","addr":"49A, Serangoon Garden Way, S(555945)"},{"n":24,"name":"Taman Jurong Market & Food Centre","addr":"3, Yung Sheng Road, S(618499)"},{"n":25,"name":"Tanglin Halt Market","addr":"48A, Tanglin Halt Road, S(148813)","s":[6.5,7,8,7.5,5],"t":34.0,"rk":"C","best":"Morning (6 am onwards)","note":"very neighbourhood hawker, food is average BUT the laksa man has aura and super friendly","d":"2026-09-09"},{"n":26,"name":"Tiong Bahru Market","addr":"30, Seng Poh Road, S(168898)","s":[6.5,9,7.5,9,8],"t":40.0,"rk":"A","best":"Morning","note":"My fav hawker :D","d":"2026-06-03"},{"n":27,"name":"Zion Riverside Food Centre","addr":"70, Zion Road, S(247792)"},{"n":28,"name":"ABC Brickworks Market & Food Centre","addr":"Blk 6, Jalan Bukit Merah, S(150006)"},{"n":29,"name":"Albert Centre Market & Food Centre","addr":"Blk 270, Queen Street, S(180270)"},{"n":30,"name":"Alexandra Village Food Centre","addr":"Blk 120, Bukit Merah Lane 1, S(150120)"},{"n":31,"name":"Blk 117 Aljunied Ave 2","addr":"Blk 117, Aljunied Ave 2, S(380117)"},{"n":32,"name":"Blk 226D Ang Mo Kio Ave 1","addr":"Blk 226D, Ang Mo Kio Ave 1, S(564226)"},{"n":33,"name":"Blk 341 Ang Mo Kio Ave 1","addr":"Blk 341, Ang Mo Kio Ave 1, S(560341)"},{"n":34,"name":"Mayflower Market & Food Centre","addr":"Blks 160/162, Ang Mo Kio Ave 4, S(560160/560162)"},{"n":35,"name":"Ang Mo Kio 628","addr":"Blk 628, Ang Mo Kio Ave 4, S(560628)","s":[4.5,9.5,7.5,7.5,5.5],"t":34.5,"rk":"C","best":"Morning till 2 pm","note":"BEST Peanut Pancake, i regret giving 4.5 for variation - should be 6.5 :c","d":"2026-06-09"},{"n":36,"name":"Ang Mo Kio Central Market & Food Center","addr":"Blk 724, Ang Mo Kio Ave 6, S(560724)"},{"n":37,"name":"Blk 409 Ang Mo Kio Ave 10","addr":"Blk 409, Ang Mo Kio Ave 10, S(560409)"},{"n":38,"name":"Chong Boon Market & Food Centre","addr":"Blk 453A, Ang Mo Kio Ave 10, S(561453)","s":[5.5,7.5,7,6.5,5],"t":31.5,"rk":"C","best":"Best to go for lunch - Stalls open till 7 pm","note":"Good Mee Rebeus","d":"2026-06-09"},{"n":39,"name":"Blk 527 Ang Mo Kio Ave 10","addr":"Blk 527, Ang Mo Kio Ave 10, S(560527)"},{"n":40,"name":"Blk 226H Ang Mo Kio Street 22","addr":"Blk 226H, Ang Mo Kio Street 22, S(568226)"},{"n":41,"name":"Blk 216 Bedok North Street 1","addr":"Blk 216, Bedok North Street 1, S(460216)"},{"n":42,"name":"Blk 511 Bedok North Street 3","addr":"Blk 511, Bedok North Street 3, S(460511)"},{"n":43,"name":"Blk 538 Bedok North Street 3","addr":"Blk 538, Bedok North Street 3, S(460538)"},{"n":44,"name":"Blk 85 Bedok North Street 4","addr":"Blk 85, Bedok North Street 4, S(460085)"},{"n":45,"name":"Blk 630 Bedok Reservoir Road","addr":"Blk 630, Bedok Reservoir Road, S(470630)"},{"n":46,"name":"Blk 16 Bedok South Road","addr":"Blk 16, Bedok South Road, S(460016)"},{"n":47,"name":"Bendemeer Market & Food Centre","addr":"Blk 29, Bendemeer Road, S(330029)","s":[6,8.5,7,7,6.5],"t":35.0,"rk":"B","best":"morning + lunch","note":"generation coffee was good","d":"2026-05-26"},{"n":48,"name":"Blks 221A/B Boon Lay Place","addr":"Blks 221A/B, Boon Lay Place, S(641221/642221)"},{"n":49,"name":"Blk 163 Bukit Merah Central","addr":"Blk 163, Bukit Merah Central, S(150163)"},{"n":50,"name":"Blk 115 Bukit Merah View","addr":"Blk 115, Bukit Merah View, S(151115)"},{"n":51,"name":"Changi Village Hawker Centre","addr":"Blks 2/3, Changi Village Road, S(500002/500003)","s":[6,5.5,8,6,7.5],"t":33.0,"rk":"C","best":"Everything closes by 9 pm weekdays","note":"cool secluded place but the food quality wasnt worth the distance required to travel","d":"2026-07-30"},{"n":52,"name":"Chinatown Complex Market & Hawker Centre","addr":"Blk 335, Smith Street, S(050335)","s":[5.5,8,10,5,6.5],"t":35.0,"rk":"B","best":"morning + lunch","note":"less stall available after 2 pm. mainly Chinese food","d":"2026-07-16"},{"n":53,"name":"Chong Pang Market & Food Centre","addr":"Blks 104/105, Yishun Ring Road, S(760104/760105)"},{"n":54,"name":"Blks 79/79A Circuit Road","addr":"Blks 79/79A, Circuit Road, S(370079/371079)"},{"n":55,"name":"Blk 80 Circuit Road","addr":"Blk 80, Circuit Road, S(370080)"},{"n":56,"name":"Blk 89 Circuit Road","addr":"Blk 89, Circuit Road, S(370089)"},{"n":57,"name":"Blk 353 Clementi Ave 2","addr":"Blk 353, Clementi Ave 2, S(120353)"},{"n":58,"name":"Blk 448 Clementi Ave 3","addr":"Blk 448, Clementi Ave 3, S(120448)"},{"n":59,"name":"Blk 726 Clementi West Street 2","addr":"Blk 726, Clementi West Street 2, S(120726)"},{"n":60,"name":"Blk 7 Empress Road","addr":"Blk 7, Empress Road, S(260007)"},{"n":61,"name":"Blk 4A Eunos Crescent","addr":"Blk 4A, Eunos Crescent, S(402004)"},{"n":62,"name":"Geylang Bahru Food Centre","addr":"Blk 69, Geylang Bahru, S(330069)","s":[8,9,9,7,5],"t":38.0,"rk":"B","best":"stalls still open after 3 pm","note":"THE FOOD WAS SO GOOD - THE MICHELLIN RECOMMENDED WORTH IT. BEST DUCK RICE!","d":"2026-09-14"},{"n":63,"name":"Ghim Moh Hawker Centre","addr":"Blk 20, Ghim Moh Road, S(270020)","s":[8,9.5,9,7,6.5],"t":40.0,"rk":"A","best":"Morning + Lunch","note":"Everything I ate was delicious!Not a touristy spot - highly recommend.","d":"2026-08-06"},{"n":64,"name":"Blks 13/14 Haig Road","addr":"Blks 13/14, Haig Road, S(430013/430014)"},{"n":65,"name":"Havelock Road Cooked Food Center","addr":"Blks 22A/B, Havelock Road, S(161022/162022)"},{"n":66,"name":"Blk 44 Holland Drive","addr":"Blk 44, Holland Drive, S(270044)"},{"n":67,"name":"Hong Lim Market & Food Centre","addr":"Blk 531A, Upper Cross Street, S(051531)"},{"n":68,"name":"Hougang Hainanese Village Center","addr":"Blk 105, Hougang Ave 1, S(530105)","s":[6.5,9,6.5,8.5,7],"t":37.5,"rk":"B","best":"best to go before 2 pm cuz everything close after that","note":"laksa was so good! mainly Chinese food","d":"2026-07-09"},{"n":69,"name":"Blk 4A Jalan Batu","addr":"Blk 4A, Jalan Batu, S(432004)"},{"n":70,"name":"Blk 112 Jalan Bukit Merah","addr":"Blk 112, Jalan Bukit Merah, S(160112)"},{"n":71,"name":"Blk 1 Jalan Kukoh","addr":"Blk 1, Jalan Kukoh, S(161001)"},{"n":72,"name":"Blk 347 Jurong East Ave 1","addr":"Blk 347, Jurong East Ave 1, S(600347)"},{"n":73,"name":"Blk 254 Jurong East Street 24","addr":"Blk 254, Jurong East Street 24, S(600254)"},{"n":74,"name":"Blk 505 Jurong West Street 52","addr":"Blk 505, Jurong West Street 52, S(640505)"},{"n":75,"name":"209 Kovan Market & Food Centre","addr":"Blk 209, Hougang Street 21, S(530209)","s":[6.5,8,9.5,7,6.5],"t":37.5,"rk":"B","best":"Ideal time: 10 am, everything closes by 2pm","note":"Dont eat the Indonesian Stall - was mid","d":"2026-08-13"},{"n":76,"name":"Blk 84 Marine Parade Central","addr":"Blk 84, Marine Parade Central, S(440084)"},{"n":77,"name":"Blk 50A Marine Terrace","addr":"Blk 50A, Marine Terrace, S(441050)"},{"n":78,"name":"Blks 20/21 Marsiling Lane","addr":"Blks 20/21, Marsiling Lane, S(730020/730021)"},{"n":79,"name":"Blk 159 Mei Chin Road","addr":"Blk 159, Mei Chin Road, S(140159)"},{"n":80,"name":"Blk 58 New Upper Changi Road","addr":"Blk 58, New Upper Changi Road, S(461058)"},{"n":81,"name":"Blk 208B New Upper Changi Road","addr":"Blk 208B, New Upper Changi Road, S(462208)"},{"n":82,"name":"Blk 51 Old Airport Road","addr":"Blk 51, Old Airport Road, S(390051)"},{"n":83,"name":"Pek Kio Market & Food Centre","addr":"Blk 41A, Cambridge Road, S(211041)"},{"n":84,"name":"People's Park Complex Food Centre","addr":"Blk 32, New Market Road, S(050032)","s":[6,8,9.5,7.5,7.5],"t":38.5,"rk":"B","best":"Lunch & Dinner","note":"Duck rice is famous (didnt try) very affordable place","d":"2026-07-23"},{"n":85,"name":"Redhill Market","addr":"Blk 79, Redhill Lane, S(150079)","s":[4,6.5,6.5,6,4],"t":27.0,"rk":"D","best":"AM to 2 pm","note":"Feels like a kopitiam rather than hawker","d":"2026-04-20"},{"n":86,"name":"Redhill Food Center","addr":"Blk 85, Redhill Lane, S(150085)","s":[9,9,8,8,6],"t":40.0,"rk":"A","best":"AM to 2 pm","note":"Great place overall","d":"2026-04-20"},{"n":87,"name":"Blk 320 Shunfu Road","addr":"Blk 320, Shunfu Road, S(570320)"},{"n":88,"name":"Blk 49 Sims Place","addr":"Blk 49, Sims Place, S(380049)"},{"n":89,"name":"Blk 137 Tampines Street 11","addr":"Blk 137, Tampines Street 11, S(521137)"},{"n":90,"name":"Blk 6 Tanjong Pagar Plaza","addr":"Blk 6, Tanjong Pagar Plaza, S(081006)"},{"n":91,"name":"Blk 37A Teban Gardens Road","addr":"Blk 37A, Teban Gardens Road, S(601037)"},{"n":92,"name":"Tekka Market","addr":"Blk 665, Buffalo Road, S(210665)"},{"n":93,"name":"Blk 11 Telok Blangah Crescent","addr":"Blk 11, Telok Blangah Crescent, S(090011)"},{"n":94,"name":"Blk 79 Telok Blangah Drive","addr":"Blk 79, Telok Blangah Drive, S(100079)"},{"n":95,"name":"Blk 82 Telok Blangah Drive","addr":"Blk 82, Telok Blangah Drive, S(100082)"},{"n":96,"name":"Blk 36 Telok Blangah Rise","addr":"Blk 36, Telok Blangah Rise, S(090036)"},{"n":97,"name":"Blk 127 Toa Payoh Lorong 1","addr":"Blk 127, Lorong 1 Toa Payoh, S(310127)"},{"n":98,"name":"Blk 74 Toa Payoh Lorong 4","addr":"Blk 74, Lorong 4 Toa Payoh, S(310074)"},{"n":99,"name":"Blk 93 Toa Payoh Lorong 4","addr":"Blk 93, Lorong 4 Toa Payoh, S(310093)"},{"n":100,"name":"Blk 75 Toa Payoh Lorong 5","addr":"Blk 75, Lorong 5 Toa Payoh, S(310075)"},{"n":101,"name":"Blk 22 Toa Payoh Lorong 7","addr":"Blk 22, Lorong 7 Toa Payoh, S(310022)"},{"n":102,"name":"Toa Payoh Lorong 8","addr":"Blk 210, Lorong 8 Toa Payoh, S(310210)","s":[7.5,9,8.5,7,6],"t":38.0,"rk":"B","best":"Morning + Lunch","note":"East Seafood White Meehoon #01-06 stall is worth it","d":"2026-07-30"},{"n":103,"name":"Blk 17 Upper Boon Keng Road","addr":"Blk 17, Upper Boon Keng Road, S(380017)"},{"n":104,"name":"Blk 502 West Coast Drive","addr":"Blk 502, West Coast Drive, S(120502)"},{"n":105,"name":"Blk 503 West Coast Drive","addr":"Blk 503, West Coast Drive, S(120503)"},{"n":106,"name":"Whampoa Food Centre","addr":"Blk 90, Whampoa Drive, S(320090)","s":[6,6.5,5.5,5,6],"t":29.0,"rk":"D","best":"Morning (although half the stall was closed when i went at 9 am)","note":"did both whampoa together","d":"2026-07-09"},{"n":107,"name":"Blks 91/92 Whampoa Drive","addr":"Blks 91/92, Whampoa Drive, S(320091/320092)","s":[6,6.5,5.5,5,6],"t":29.0,"rk":"D","best":"Afternoon","note":"was better in the past, nothing really impressed me","d":"2026-07-09"},{"n":108,"name":"Ci Yuan Hawker Centre","addr":"51, Hougang Ave 9, S(538776)"},{"n":109,"name":"Bukit Panjang Hawker Centre & Market","addr":"2, Bukit Panjang Ring Road, S(679947)"},{"n":110,"name":"Hawker Centre @ Our Tampines Hub","addr":"1 Tampines Walk, S(528523)"},{"n":111,"name":"Kampung Admiralty Hawker Centre","addr":"Blk 676, Woodlands Drive 71, #02-44, S(730676)"},{"n":112,"name":"Yishun Park Hawker Centre","addr":"51, Yishun Avenue 11, S(768867)"},{"n":113,"name":"Jurong West Hawker Centre","addr":"50, Jurong West Street 61, S(648202)"},{"n":114,"name":"Pasir Ris Central Hawker Centre","addr":"110, Pasir Ris Central, S(519641)"},{"n":115,"name":"Fernvale Hawker Centre and Market","addr":"21, Sengkang West Avenue, S(797650)"},{"n":116,"name":"One Punggol Hawker Centre","addr":"1, Punggol Drive, S(828629)"},{"n":117,"name":"Senja Hawker Centre","addr":"2, Senja Close, S(677632)"},{"n":118,"name":"Bukit Canberra Hawker Centre","addr":"21, Canberra Link, S(756973)"},{"n":119,"name":"Buangkok Hawker Centre","addr":"70, Compassvale Bow, S(544692)"},{"n":120,"name":"Anchorvale Village Hawker Centre","addr":"339, Anchorvale Road, S(540339)"},{"n":121,"name":"Woodleigh Village Hawker Centre","addr":"202C, Woodleigh Link, S(363202)"},{"n":122,"name":"Bukit Batok West Hawker Centre","addr":"Blk 469, Bukit Batok West Ave 9, S(650469)"},{"n":123,"name":"Punggol Coast Hawker Centre","addr":"84 Punggol Way, S(829911)"}]};
@@ -2668,6 +2749,7 @@ function renderWelcome(calm){
       <div class="wl-acts wl-in" style="--i:5">
         <button type="button" class="wl-go" data-wgo="dashboard">Explore the ratings →</button>
         ${R.filter(d=>d.d && geoOf(d)).length>2 ? '<button type="button" class="wl-go rq" data-rqgo><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z"/></svg>Relive the quest</button>' : ''}
+        ${wrShown() ? '<button type="button" class="wl-go wr" data-wrgo>🎁 2026 Wrapped</button>' : ''}
         ${wlAlbums.length ? `<button type="button" class="wl-go alt wl-go-ph" data-wgo="photos">📸 See the photos <span class="wl-new">New</span></button>` : ''}
         ${vids.length ? `<button type="button" class="wl-go alt" data-wto="wlVids">▶ Watch the visits</button>` : ''}
       </div>
@@ -6437,6 +6519,93 @@ rqQ('.rq-mu').onclick = ()=>rqMute(!rqSnd.mute); rqQ('.rq-cc').onclick = ()=>{ c
 // another tab or app: the movie and its music wait, and pick up again on return
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden){ if(rq.on){ rq.wake = true; rqPlay(false); } } else if(rq.wake){ rq.wake = false; if(rqBox.open) rqPlay(true); } });
 new ResizeObserver(rqSize).observe(rqQ('canvas'));
+
+/* ---------- 2026 Wrapped ---------- */
+// Her hawker year in ten cards. Every score, date and note comes from her sheet (R) and every dish and price from Masked's list
+// (FOOD), worked out each time it opens; a card whose fact or photo is missing is left out, never filled in. The Home button
+// shows until the end of January 2027, Singapore time. (function declarations: the welcome page can render before this line runs)
+function wrShown(){ return Date.now() < Date.UTC(2027,0,31,16) && R.filter(d=>d.d && d.d.startsWith('2026-')).length>2; }
+// photos cropped by hand from the album photos in assets/stills (nothing cut off, no stream overlay). n = the centre in the photo
+const WR_PIC = {
+  start:{f:'redhill-day-one', n:86}, count:{f:'amoy-street', n:2}, dishes:{f:'tiong-bahru-noodles', n:26, t:'Fishball minced meat noodle'},
+  'kopi o kosong':{f:'kopi-o-kosong', n:35}, 5:{f:'hokkien-mee', n:68, t:'Hokkien mee, $5.00'}, '2026-07':{f:'whampoa-july', n:106},
+  c85:{f:'redhill-market', n:85}, c26:{f:'tiong-bahru', n:26}, end:{f:'chinatown-wave', n:52}};
+const wrBox = document.getElementById('wrBox'), wrQ = q => wrBox.querySelector(q), wr = {cards:[], at:0};
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const wrDay = iso => { const [,m,d] = iso.split('-').map(Number); return `${d} ${MONTHS[m-1]}`; };
+const WR_COL = {S:'#8757C6',A:'#12836A',B:'#2A7DB4',C:'#C98A0C',D:'#D8453C',F:'#6E807B'};   // white letters stay readable
+function wrPic(key, d){   // the photo for a card, or null; a centre with no photo of the visit uses its credited photo
+  const p = WR_PIC[key], c = p && BY[p.n];
+  if(c && c.d) return {src:`assets/wrapped/${p.f}.webp`, alt:`${p.t || 'Photo'} at ${c.name}`, cap:`${p.t ? esc(p.t)+' at ' : ''}${esc(c.sh)}, ${wrDay(c.d)}`};
+  const o = d && PHOTOS[d.n]; if(!o || o.credit==='4everhugging') return null;
+  return {src:o.hero || o.src, alt:d.name, cap:`Photo: <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.credit)}</a>, ${esc(o.licence)}`};
+}
+const wrStamp = d => { const c = WR_COL[d.rk], pts = Array.from({length:48},(_,i)=>{ const a = i*Math.PI/24, r = i%2 ? 46.5 : 50; return `${(50+r*Math.cos(a)).toFixed(1)},${(50+r*Math.sin(a)).toFixed(1)}`; }).join(' ');
+  return `<div class="wr-st" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="${pts}" fill="${c}"/><circle cx="50" cy="50" r="41" fill="#FBF6EA"/><circle cx="50" cy="50" r="37.5" fill="none" stroke="${c}" stroke-width="1.3"/><text x="50" y="61" font-size="50" style="fill:${c}">${d.rk}</text><text x="50" y="76" font-size="12" style="fill:${c}">${esc(TIER_WORD[d.rk]).toUpperCase()}</text></svg></div>`; };
+const wrNote = d => { const t = String(d.note||'').trim(); return t.length<=90 ? t : t.split(/\s·\s|\n/)[0]; };
+const wrDish = s => normQ(s.replace(/\(.*?\)/g,'')).replace(/\b(iced|hot|xl|steamed)\b/g,'').replace(/\s+/g,' ').trim();   // "Kopi O Kosong Iced XL" is a kopi o kosong
+function wrBuild(){
+  const V = R.filter(d=>d.d && d.d.startsWith('2026-')).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.n-b.n), n = V.length, out = [];
+  const add = (pic, html) => { if(pic) out.push({pic, html}); };
+  const in26 = new Set(V.map(d=>d.n)), F = FOOD.filter(x=>x.n.some(k=>in26.has(k))), money = v => '$'+v.toFixed(2), last = V[n-1], where = x => BY[x.n[0]] ? BY[x.n[0]].sh : x.h;
+  const best = V.reduce((a,b)=>b.t>a.t?b:a), low = V.reduce((a,b)=>b.t<a.t?b:a), one = d => V.filter(x=>x.t===d.t).length===1;   // a tie gets no single "highest"
+  add(wrPic('start'), `<h2 class="wr-h">Zumi's 2026<br><em>on a plate</em></h2><p class="wr-p">Her Makan or Meh year began on ${wrDay(V[0].d)}. Here's where it went.</p>`);
+  add(wrPic('count', last), `<p class="wr-n">${n}</p><h3 class="wr-k">hawker centres rated</h3><p class="wr-p">That's out of ${TOTAL} in Singapore, on ${new Set(V.map(d=>d.d)).size} different days.</p>
+    <div class="wr-dots" aria-hidden="true">${V.map((d,k)=>`<i style="--c:${WR_COL[d.rk]};--k:${k}">${d.rk}</i>`).join('')}</div>`);
+  if(F.length){
+    const stops = V.filter(d=>F.some(x=>x.n.includes(d.n))).length, tally = {}; F.forEach(x=>{ const k = wrDish(x.d); if(k) tally[k] = (tally[k]||0)+1; });
+    const top = Object.entries(tally).sort((a,b)=>b[1]-a[1]), P = F.filter(x=>typeof x.p==='number'), cost = {}; P.forEach(x=>{ cost[x.p] = (cost[x.p]||0)+1; });
+    add(wrPic('dishes'), `<p class="wr-n">${F.length}</p><h3 class="wr-k">dishes and drinks</h3><p class="wr-p">${stops<n ? `And that's only ${stops} of her ${n} stops. The other ${n-stops} aren't on the dish list yet.` : `Across all ${n} stops.`}</p>`);
+    if(top.length>1 && top[0][1]>top[1][1]){ const [k,c] = top[0], up = top.filter(t=>t[1]===top[1][1]);
+      add(WR_PIC[k] && wrPic(k), `<h3 class="wr-k">Most ordered</h3><h2 class="wr-h">${esc(k)}</h2><p class="wr-p"><b>${c} times</b>${k==='kopi o kosong' ? ', black with no sugar' : ''}.${up.length===1 ? ` Next came ${esc(up[0][0])}, with ${up[0][1]}.` : ''}</p>`); }
+    const pr = Object.entries(cost).sort((a,b)=>b[1]-a[1]), lo = P.length && P.reduce((a,b)=>b.p<a.p?b:a), hi = P.length && P.reduce((a,b)=>b.p>a.p?b:a);
+    if(pr.length>1 && pr[0][1]>pr[1][1]) add(WR_PIC[pr[0][0]] && wrPic(pr[0][0]), `<h3 class="wr-k">The price that came up most</h3><p class="wr-n">${money(+pr[0][0]).replace(/\.00$/,'')}</p>
+      <p class="wr-p">${pr[0][1]} of ${P.length} priced dishes cost exactly that.<br>Cheapest: <b>${money(lo.p)}</b> ${esc(lo.d.toLowerCase())}, ${esc(where(lo))}.<br>Priciest: <b>${money(hi.p)}</b> ${esc(hi.d.toLowerCase())}, ${esc(where(hi))}.</p>`);
+  }
+  const mon = {}; V.forEach(d=>{ const k = d.d.slice(0,7); mon[k] = (mon[k]||0)+1; });
+  const ms = Object.entries(mon).sort((a,b)=>b[1]-a[1]), a = +V[0].d.slice(5,7), z = +last.d.slice(5,7);
+  if(ms.length>1 && ms[0][1]>ms[1][1]){ let i = 0; const m = +ms[0][0].slice(5), inM = V.filter(d=>d.d.startsWith(ms[0][0]));
+    add(WR_PIC[ms[0][0]] ? wrPic(ms[0][0]) : wrPic('', inM.find(d=>PHOTOS[d.n])), `<h3 class="wr-k">Her biggest month</h3><h2 class="wr-h">${MONTHS[m-1]}</h2><p class="wr-p"><b>${ms[0][1]} hawker centres</b> in one month.</p>
+    <div class="wr-mo" role="img" aria-label="${Array.from({length:z-a+1},(_,k)=>`${MON[a+k-1]} ${mon['2026-'+String(a+k).padStart(2,'0')]||0}`).join(', ')}">${Array.from({length:z-a+1},(_,k)=>{ const c = mon['2026-'+String(a+k).padStart(2,'0')]||0; return `<span class="${a+k===m?'top':''}">${Array.from({length:c},()=>`<i style="--k:${i++}"></i>`).join('')}${MON[a+k-1]}</span>`; }).join('')}</div>`); }
+  const score = (kick, d) => `<h3 class="wr-k">${kick}</h3><h2 class="wr-h">${esc(d.sh)}</h2><div class="wr-row"><p class="wr-n">${f1(d.t)}<small>/50</small></p>${wrStamp(d)}</div>${wrNote(d) ? `<p class="wr-q">“${esc(wrNote(d))}”</p>` : ''}`;
+  const visited = (p, d) => p && !p.cap.includes(wrDay(d.d)) ? {...p, cap:`Visited ${wrDay(d.d)}. ${p.cap}`} : p;
+  if(one(low)) add(visited(wrPic('c'+low.n, low), low), score('Her biggest meh', low));
+  const fav = V.filter(d=>/\bmy fav/i.test(d.note||''));
+  if(fav.length===1 && fav[0]!==best) add(wrPic('c'+fav[0].n, fav[0]), `<h3 class="wr-k">Her favourite</h3><h2 class="wr-h">${esc(fav[0].sh)}</h2><p class="wr-q">“${esc(wrNote(fav[0]))}”</p><div class="wr-row"><p class="wr-n">${f1(fav[0].t)}<small>/50</small></p>${wrStamp(fav[0])}</div>`);
+  if(one(best)) add(visited(wrPic('c'+best.n, best), best), score('Her highest score', best));
+  const list = VIDJ && /^[\w-]{10,60}$/.test(VIDJ.playlist||'') ? 'https://www.youtube.com/playlist?list='+VIDJ.playlist : YT_CHANNEL;
+  const box = (b,t) => `<div><b>${b}</b>${t}</div>`;
+  add(wrPic('end'), `<h2 class="wr-h">Zumi's makan year</h2><div class="wr-sum">${box(`<em>${n}</em> centres`,'rated in 2026')}${F.length ? box(`<em>${F.length}</em> dishes`,'and drinks so far') : ''}${one(best) ? box(esc(best.sh),`top score, ${f1(best.t)}/50`) : ''}${fav.length===1 ? box(esc(fav[0].sh),'her favourite') : ''}</div>
+    <div class="wr-gr">${TIERS.map(([t])=>[t,V.filter(d=>d.rk===t).length]).filter(x=>x[1]).map(([t,c])=>`<span><i style="--c:${WR_COL[t]}">${t}</i>${c}</span>`).join('')}</div>
+    <a class="wr-go" href="${list}" target="_blank" rel="noopener">▶ Watch the series</a><p class="wr-src">Scores from Zumi's sheet${F.length ? ", dishes from Maskedsound's list" : ''}</p>`);
+  return out;
+}
+function wrDraw(){
+  const n = wr.cards.length, c = wr.cards[wr.at], el = wrQ('.wr-card');
+  wrQ('.wr-bars').innerHTML = wr.cards.map((_,k)=>`<i class="${k<=wr.at?'on':''}"></i>`).join('');
+  el.innerHTML = `<figure class="wr-ph"><div><img src="${esc(c.pic.src)}" alt="${esc(c.pic.alt)}" draggable="false"></div><figcaption>${c.pic.cap}</figcaption></figure><div class="wr-tx">${c.html}</div>`;
+  [...el.querySelector('.wr-tx').children].forEach((x,i)=>x.style.setProperty('--i',i));
+  wrFit(); el.querySelector('img').onload = wrFit;
+  el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  wrQ('.wr-ctl span').textContent = `${wr.at+1} of ${n}`; wrQ('.wr-back').disabled = !wr.at; wrQ('.wr-next').textContent = wr.at===n-1 ? 'Again' : 'Next';
+  wrQ('.wr-live').textContent = `Card ${wr.at+1} of ${n}. ${el.querySelector('.wr-tx').innerText.replace(/\s+/g,' ')}`;
+  if(wr.cards[wr.at+1]) new Image().src = wr.cards[wr.at+1].pic.src;
+}
+// the photo is always shown whole: as big as the room above the words allows, in its own shape
+function wrFit(){ const f = wrQ('.wr-ph'), im = f && f.querySelector('img'); if(!im || !im.naturalWidth) return;
+  const w = f.clientWidth, h = f.clientHeight - f.querySelector('figcaption').offsetHeight - 6, r = im.naturalWidth/im.naturalHeight, x = Math.max(60, Math.min(w, h*r)); im.style.width = x+'px'; im.style.height = x/r+'px'; }
+function wrStep(k){ const n = wr.cards.length, to = wr.at+k; if(to<0) return; wr.at = to>=n ? 0 : to; wrDraw(); }
+function wrOpen(){ wr.cards = wrBuild(); if(!wr.cards.length) return; stopListVideos(); wr.at = 0; document.documentElement.style.overflow = 'hidden'; wrBox.showModal(); wrDraw(); wrQ('.wr-next').focus({focusVisible:false}); }
+wrBox.addEventListener('close', ()=>{ document.documentElement.style.overflow = ''; });
+wrQ('.wr-x').onclick = ()=>wrBox.close(); wrQ('.wr-back').onclick = ()=>wrStep(-1); wrQ('.wr-next').onclick = ()=>wrStep(1);
+{ let x0 = null, swiped = false; const el = wrQ('.wr-card');
+  el.addEventListener('pointerdown', e=>{ x0 = e.clientX; swiped = false; });
+  el.addEventListener('pointerup', e=>{ const dx = x0===null ? 0 : e.clientX-x0; x0 = null; if(Math.abs(dx)>45){ swiped = true; if(!(dx<0 && wr.at===wr.cards.length-1)) wrStep(dx<0 ? 1 : -1); } });
+  el.addEventListener('click', e=>{ if(swiped || e.target.closest('a')) return; const b = el.getBoundingClientRect();   // tap the left third to go back, anywhere else for the next card; the last card stays for a screenshot
+    if(e.clientX-b.left < b.width/3) wrStep(-1); else if(wr.at<wr.cards.length-1) wrStep(1); }); }
+wrBox.addEventListener('keydown', e=>{ if(e.key==='ArrowRight' && wr.at<wr.cards.length-1){ e.preventDefault(); wrStep(1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); wrStep(-1); } e.stopPropagation(); });
+document.querySelector('main').addEventListener('click', e=>{ if(e.target.closest('[data-wrgo]')) wrOpen(); });
+new ResizeObserver(wrFit).observe(wrQ('.wr-card'));
 
 /* ---------- Hawker passport ---------- */
 // One stamp per centre she has rated, in the order she visited (her sheet's visit dates), then a faint ring for each centre
