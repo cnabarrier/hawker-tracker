@@ -2482,7 +2482,8 @@ if(['stream','full'].includes(load('hk-mode'))) state.mode = load('hk-mode');
 function visitCount(t){
   const w = window, VC = w.__vc || (w.__vc = {last:null, queue:[], live: location.hostname === 'cnabarrier.github.io'});
   if(!VC.live || t === VC.last) return; VC.last = t;
-  const hit = {path: '/' + t, title: (document.querySelector('.tab[data-tab="'+t+'"]')||{}).textContent || t};
+  const NAMES = {welcome:'Home', dashboard:'Dashboard', passport:'Passport', sheet:'Full list', map:'Map & regions', food:'Dishes she ate', slides:'Countdown show'};
+  const hit = {path: '/' + t, title: NAMES[t] || t};
   if(w.goatcounter && w.goatcounter.count) { try{ w.goatcounter.count(hit); }catch(e){} return; }
   VC.queue.push(hit);
   if(VC.loading) return; VC.loading = true;
