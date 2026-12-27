@@ -2053,7 +2053,7 @@ button.pp-st:hover,button.pp-st:focus-visible{transform:translate(var(--dx,0),va
 .wr-h{font:900 clamp(36px,6.4vh,58px)/.92 var(--fd);text-transform:uppercase;text-wrap:balance}
 .wr-h em{font-style:normal;color:var(--wrred)}
 .wr-n{font:900 clamp(84px,15vh,136px)/.8 var(--fd);color:var(--wrred);font-variant-numeric:tabular-nums}
-.wr-n.usd{line-height:1.02;margin:-6px 0}
+.wr-n.usd{line-height:1.12;margin:-4px 0}
 .wr-n small{font-size:.36em;color:var(--wrink)}
 .wr-p{max-width:34ch;font-size:clamp(14.5px,2vh,17px);line-height:1.4;font-weight:600;text-wrap:pretty}
 .wr-p b{color:var(--wrred);font-weight:700;white-space:nowrap}
@@ -6529,7 +6529,7 @@ function wrShown(){ return Date.now() < Date.UTC(2027,0,31,16) && R.filter(d=>d.
 // photos cropped by hand from the album photos in assets/stills (nothing cut off, no stream overlay). n = the centre in the photo,
 // by = a still from one of 4everhugging's edits, credited on the card
 const WR_PIC = {
-  start:{f:'redhill-day-one', n:86, by:1}, count:{f:'chong-boon', n:38, by:1}, dishes:{f:'popiah-satay', n:52, t:'Popiah and satay'},
+  start:{f:'redhill-day-one', n:86, by:1}, count:{f:'chong-boon', n:38, by:1}, dishes:{f:'satay', n:52, t:'Satay'},
   'kopi o kosong':{f:'kopi-o-kosong', n:35, by:1}, 5:{f:'hokkien-mee', n:68, t:'Hokkien mee for $5'}, '2026-07':{f:'whampoa-july', n:106},
   c85:{f:'redhill-market', n:85, by:1}, c26:{f:'tiong-bahru', n:26, by:1}, end:{f:'chinatown-wave', n:52}};
 const wrBox = document.getElementById('wrBox'), wrQ = q => wrBox.querySelector(q), wr = {cards:[], at:0};
@@ -6543,7 +6543,7 @@ function wrPic(key, d){   // the photo for a card, or null; a centre with no pho
   return {src:o.hero || o.src, alt:d.name, cap:`Photo: <a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.credit)}</a>, ${esc(o.licence)}`};
 }
 const wrStamp = d => { const c = WR_COL[d.rk], pts = Array.from({length:48},(_,i)=>{ const a = i*Math.PI/24, r = i%2 ? 46.5 : 50; return `${(50+r*Math.cos(a)).toFixed(1)},${(50+r*Math.sin(a)).toFixed(1)}`; }).join(' ');
-  return `<div class="wr-st" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="${pts}" fill="${c}"/><circle cx="50" cy="50" r="41" fill="#FBF6EA"/><circle cx="50" cy="50" r="37.5" fill="none" stroke="${c}" stroke-width="1.3"/><text x="50" y="61" font-size="50" style="fill:${c}">${d.rk}</text><text x="50" y="76" font-size="12" style="fill:${c}">${esc(TIER_WORD[d.rk]).toUpperCase()}</text></svg></div>`; };
+  return `<div class="wr-st" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="${pts}" fill="${c}"/><circle cx="50" cy="50" r="41" fill="#FBF6EA"/><circle cx="50" cy="50" r="37.5" fill="none" stroke="${c}" stroke-width="1.3"/><text x="50" y="61" font-size="50" style="fill:${c}">${d.rk}</text><text x="50" y="74" font-size="9.5" style="fill:${c}">${esc(TIER_WORD[d.rk]).toUpperCase()}</text></svg></div>`; };
 const wrNote = d => { const t = String(d.note||'').trim(); return t.length<=90 ? t : t.split(/\s·\s|\n/)[0]; };
 const wrDish = s => normQ(s.replace(/\(.*?\)/g,'')).replace(/\b(iced|hot|xl|steamed)\b/g,'').replace(/\s+/g,' ').trim();   // "Kopi O Kosong Iced XL" is a kopi o kosong
 function wrBuild(){
