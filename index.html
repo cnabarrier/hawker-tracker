@@ -2475,6 +2475,24 @@ if(['stream','full'].includes(load('hk-mode'))) state.mode = load('hk-mode');
 
 // back/forward: a tab the visitor picks gets its own history entry (push), so the browser's Back button returns to the
 // last section, at the spot they had scrolled to. Arriving by a link, Back or Forward (from) only records where we are.
+/* ---------- visit counter (GoatCounter: no cookies, nothing shown on the page) ----------
+   Counts only on the live site, so previews and local copies never add to the numbers. Each tab counts as its own view
+   (the tabs switch without a new page load), once per tab change. If the counter script is blocked or fails to load,
+   nothing else on the site is affected. (A function declaration: the first tab opens before this point in the file.) */
+function visitCount(t){
+  const w = window, VC = w.__vc || (w.__vc = {last:null, queue:[], live: location.hostname === 'cnabarrier.github.io'});
+  if(!VC.live || t === VC.last) return; VC.last = t;
+  const hit = {path: '/' + t, title: (document.querySelector('.tab[data-tab="'+t+'"]')||{}).textContent || t};
+  if(w.goatcounter && w.goatcounter.count) { try{ w.goatcounter.count(hit); }catch(e){} return; }
+  VC.queue.push(hit);
+  if(VC.loading) return; VC.loading = true;
+  w.goatcounter = {no_onload: true, allow_local: false, endpoint: 'https://makanormeh.goatcounter.com/count'};
+  const sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+  sc.dataset.goatcounter = 'https://makanormeh.goatcounter.com/count';
+  sc.onload = () => { const q = VC.queue.splice(0); q.forEach(h => { try{ w.goatcounter.count(h); }catch(e){} }); };
+  sc.onerror = () => { VC.queue.length = 0; VC.live = false; };   // blocked: stop trying, the site carries on
+  document.head.append(sc);
+}
 function setTab(t, from){
   if(!from) try{ history.replaceState({y:scrollY}, ''); }catch(e){}   // remember the scroll of the page being left
   // #about (and the old #pitch link) now open the welcome page, where the "about" now lives
@@ -2490,6 +2508,7 @@ function setTab(t, from){
   if(photos && typeof setFoodView==='function') setFoodView('photos');
   else if(from && t==='food' && typeof setFoodView==='function' && foodState.view!=='list') setFoodView('list');   // Back to #food: the list
   hsTab(t);
+  visitCount(t);
   document.body.dataset.tab=t;
   root.classList.remove('wl-first');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===t));
