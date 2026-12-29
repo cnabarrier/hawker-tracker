@@ -2802,10 +2802,10 @@ function renderWelcome(calm){
     </button>` : ''}
   </section>
   <section class="rc" aria-labelledby="rcTitle">
-    <button type="button" class="rc-pic" data-rcgo aria-label="Play the 2026 recap video, 2 minutes 9 seconds"><img src="assets/stills/chinatown-jess.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 1.8v12.4L14 8z"/></svg></i><span aria-hidden="true">2:09</span></button>
+    <button type="button" class="rc-pic" data-rcgo aria-label="Play the 2026 recap video, 3 minutes 4 seconds"><img src="assets/stills/chinatown-jess.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 1.8v12.4L14 8z"/></svg></i><span aria-hidden="true">3:04</span></button>
     <div class="rc-tx">
       <h2 id="rcTitle">The 2026 <em>recap</em></h2>
-      <p>All 24 centres Zumi rated in 2026, with her scores, her words and her reactions, set to the Makan or Meh song.</p>
+      <p>All 24 centres Zumi rated in 2026, with her scores, her words and her reactions, set to the song Next Stop, Makan!</p>
       <button type="button" class="wl-go" data-rcgo><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.8v12.4L14 8z"/></svg>Watch the recap</button>
     </div>
   </section>
@@ -6665,7 +6665,7 @@ function rcOpen(){
   if(rcBox.open) return;
   stopListVideos(); document.documentElement.style.overflow = 'hidden';
   rcSeen.play = rcSeen.end = false;
-  rcVid.poster = 'assets/stills/chinatown-jess.jpg'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026.mp4';
+  rcVid.poster = 'assets/stills/chinatown-jess.jpg'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026-next-stop.mp4';
   try{ history.pushState({y:scrollY, rc:1}, ''); }catch(e){}   // Back closes the player and stays on this page
   rcBox.showModal(); rcVid.focus({focusVisible:false});
   rcVid.play().catch(()=>{});   // a browser that says no leaves its own play button showing
