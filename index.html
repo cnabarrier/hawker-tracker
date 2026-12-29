@@ -2609,6 +2609,12 @@ function visitCount(t){
   sc.onerror = () => { VC.queue.length = 0; VC.live = false; };   // blocked: stop trying, the site carries on
   document.head.append(sc);
 }
+// one named event for the same counter (such as the recap being played); with the counter blocked or off it does nothing
+function visitEvent(name, title){
+  const w = window, VC = w.__vc; if(!VC || !VC.live) return;
+  const hit = {path: name, title, event: true};
+  if(w.goatcounter && w.goatcounter.count) { try{ w.goatcounter.count(hit); }catch(e){} } else VC.queue.push(hit);
+}
 function setTab(t, from){
   if(!from) try{ history.replaceState({y:scrollY}, ''); }catch(e){}   // remember the scroll of the page being left
   // #about (and the old #pitch link) now open the welcome page, where the "about" now lives
@@ -6654,16 +6660,20 @@ document.getElementById('wrDash').hidden = !wrShown();
 
 // ---------- The 2026 recap video ----------
 // The file is only fetched once someone taps, and let go of on closing, so its sound can't carry on behind the page.
-const rcBox = document.getElementById('rcBox'), rcVid = rcBox.querySelector('video');
+const rcBox = document.getElementById('rcBox'), rcVid = rcBox.querySelector('video'), rcSeen = {};
 function rcOpen(){
   if(rcBox.open) return;
   stopListVideos(); document.documentElement.style.overflow = 'hidden';
+  rcSeen.play = rcSeen.end = false;
   rcVid.poster = 'assets/stills/chinatown-jess.jpg'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026.mp4';
   try{ history.pushState({y:scrollY, rc:1}, ''); }catch(e){}   // Back closes the player and stays on this page
   rcBox.showModal(); rcVid.focus({focusVisible:false});
   rcVid.play().catch(()=>{});   // a browser that says no leaves its own play button showing
 }
 rcBox.addEventListener('close', ()=>{ rcVid.pause(); rcVid.removeAttribute('src'); rcVid.load(); document.documentElement.style.overflow = ''; if(history.state && history.state.rc) history.back(); });
+// counted once per opening, however often it is paused or replayed
+rcVid.addEventListener('playing', ()=>{ if(!rcSeen.play){ rcSeen.play = true; visitEvent('recap-play', '2026 recap: played'); } });
+rcVid.addEventListener('ended', ()=>{ if(!rcSeen.end){ rcSeen.end = true; visitEvent('recap-finish', '2026 recap: watched to the end'); } });
 rcVid.addEventListener('contextmenu', e=>e.preventDefault());   // no save menu on the video itself
 rcBox.querySelector('.rq-x').onclick = ()=>rcBox.close();
 rcBox.addEventListener('keydown', e=>e.stopPropagation());   // the page's own shortcuts stay out of the player
