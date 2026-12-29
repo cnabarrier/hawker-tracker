@@ -6665,7 +6665,7 @@ function rcOpen(){
   if(rcBox.open) return;
   stopListVideos(); document.documentElement.style.overflow = 'hidden';
   rcSeen.play = rcSeen.end = false;
-  rcVid.poster = 'assets/stills/chinatown-jess.jpg'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026-next-stop.mp4';
+  rcVid.poster = 'assets/stills/chinatown-jess.jpg'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026-zumi-smile.mp4';
   try{ history.pushState({y:scrollY, rc:1}, ''); }catch(e){}   // Back closes the player and stays on this page
   rcBox.showModal(); rcVid.focus({focusVisible:false});
   rcVid.play().catch(()=>{});   // a browser that says no leaves its own play button showing
