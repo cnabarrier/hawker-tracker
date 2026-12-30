@@ -22,6 +22,22 @@
 <meta name="twitter:title" content="Makan or Meh? Zumi's Singapore Hawker Centre Ratings">
 <meta name="twitter:description" content="Zumi is visiting all 123 of Singapore's hawker centres on stream, and grading each one. Every visit, score and plate so far.">
 <meta name="twitter:image" content="https://cnabarrier.github.io/hawker-tracker/assets/og-cover.jpg">
+<script>/* ask for the ratings, dishes and photo lists straight away, while the rest of this page is still arriving; the main script
+   below picks up the same answers. On the bare link the first welcome photo (her newest visit that has one) is asked for as
+   soon as the lists are in, with the same sizes the welcome page uses, so it is on its way before the page is drawn */
+(function(){
+  const E = window.EARLY = {}, opt = {cache:'no-store'};
+  ['data','food','videos','photos','stills','clips','closures'].forEach(k=>{ E[k] = fetch(k+'.json?t='+Date.now(), opt).then(r=>r.ok?r.json():null).catch(()=>null); });
+  E.geo = fetch('geo.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(location.hash) return;
+  Promise.all([E.data, E.photos]).then(([d,p])=>{
+    const c = d.centres.filter(c=>c.s && p.photos[c.n]).sort((a,b)=>(b.d||'').localeCompare(a.d||'') || a.n-b.n)[0], ph = p.photos[c.n];
+    const l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high';
+    if(ph.hero){ l.setAttribute('imagesrcset', `${ph.src} 960w, ${ph.hero} 1600w`); l.setAttribute('imagesizes', '(max-width:1320px) 100vw, 1320px'); }
+    else l.href = ph.src;
+    document.head.append(l);
+  }).catch(()=>{});
+})();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍜%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2424,23 +2440,22 @@ const SNAPSHOT = {"updated":"2026-09-23T12:45:20+00:00","centres":[{"n":1,"name"
 (async function(){
 let DATA = SNAPSHOT.centres, META = {updated: SNAPSHOT.updated, live:false};
 // map locations (built by scripts/build_geo.py); fetched alongside the ratings. Without it the Map tab says so and the rest works.
-const geoReq = fetch('geo.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const geoReq = EARLY.geo;
 // Maskedsound's dish list (built by scripts/build_food.py). Without it the Dishes tab says so and the rest works.
-const foodReq = fetch('food.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const foodReq = EARLY.food;
 // 4ever's hawker edits (built by scripts/build_videos.py): one YouTube video per centre visit. Without it nothing shows.
-const vidReq = fetch('videos.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const vidReq = EARLY.videos;
 // Optional centre photos (hand-kept, only openly licensed ones, each with its credit). A centre without one is left out of Latest visits.
-const photoReq = fetch('photos.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const photoReq = EARLY.photos;
 // Optional stills from the visit videos (hand-kept): a dish frame filed under that dish's tasting moment, or a frame of Zumi.
-const stillReq = fetch('stills.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-const clipReq = fetch('clips.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const stillReq = EARLY.stills;
+const clipReq = EARLY.clips;
 // NEA's cleaning and works closures (built by scripts/build_closures.py). Without it nothing about them shows.
-const closReq = fetch('closures.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const closReq = EARLY.closures;
 // only use records that look like hers (number, name, address); anything else keeps the built-in snapshot
 const okRow = c => c && Number.isInteger(c.n) && typeof c.name==='string' && typeof c.addr==='string' && (!c.s || (Array.isArray(c.s) && c.s.length===5 && typeof c.t==='number' && typeof c.rk==='string'));
 if(true) try{
-  const r = await fetch('data.json?t='+Date.now(), {cache:'no-store'});
-  if(r.ok){ const j = await r.json(); if(j && Array.isArray(j.centres) && j.centres.length && j.centres.every(okRow)){ DATA=j.centres; META={updated:j.updated, live:true}; } }
+  { const j = await EARLY.data; if(j && Array.isArray(j.centres) && j.centres.length && j.centres.every(okRow)){ DATA=j.centres; META={updated:j.updated, live:true}; } }
 }catch(e){}
 const GEO = ((await geoReq)||{}).centres || {};
 const FOODJ = await foodReq;
@@ -2802,7 +2817,7 @@ function renderWelcome(calm){
     </button>` : ''}
   </section>
   <section class="rc" aria-labelledby="rcTitle">
-    <button type="button" class="rc-pic" data-rcgo aria-label="Play the 2026 recap video, 3 minutes 4 seconds"><img src="assets/stills/chinatown-jess.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 1.8v12.4L14 8z"/></svg></i><span aria-hidden="true">3:04</span></button>
+    <button type="button" class="rc-pic" data-rcgo aria-label="Play the 2026 recap video, 3 minutes 4 seconds"><img src="assets/stills/chinatown-jess.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 1.8v12.4L14 8z"/></svg></i><span aria-hidden="true">3:04</span></button>
     <div class="rc-tx">
       <h2 id="rcTitle">The 2026 <em>recap</em></h2>
       <p>All 24 centres Zumi rated in 2026, with her scores, her words and her reactions, set to the song Next Stop, Makan!</p>
@@ -3198,7 +3213,7 @@ const STREAMS = {2:{url:'https://www.youtube.com/watch?v=9eC2a1InSVU', t:"Zumi's
     music:{t:'Carefree', by:'Kevin MacLeod', url:'https://incompetech.com', lic:'CC BY 4.0'},
     // its entry in Watch the visits: the title, when the stream went up, its length, its poster and list thumbnail
     title:'MAKAN OR MEH - Amoy Street Food Centre', up:'2026-11-19T00:00:00+00:00', len:55,
-    poster:'assets/stills/banner-amoy-welcome.jpg', thumb:'assets/stills/thumb/amoy-welcome.jpg'}}};
+    poster:'assets/stills/banner-amoy-welcome.webp', thumb:'assets/stills/thumb/amoy-welcome.webp'}}};
 function lbExtras(n){
   lbList = [];
   albumsBuild().forEach(a=>{ const vl = albViewerList(a);
@@ -6665,7 +6680,7 @@ function rcOpen(){
   if(rcBox.open) return;
   stopListVideos(); document.documentElement.style.overflow = 'hidden';
   rcSeen.play = rcSeen.end = false;
-  rcVid.poster = 'assets/stills/chinatown-jess.jpg'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026-zumi-smile.mp4';
+  rcVid.poster = 'assets/stills/chinatown-jess.webp'; rcVid.src = 'assets/recap/makan-or-meh-recap-2026-zumi-smile.mp4';
   try{ history.pushState({y:scrollY, rc:1}, ''); }catch(e){}   // Back closes the player and stays on this page
   rcBox.showModal(); rcVid.focus({focusVisible:false});
   rcVid.play().catch(()=>{});   // a browser that says no leaves its own play button showing
