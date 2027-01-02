@@ -125,5 +125,17 @@
 "E04iOfLcTUI@540":{"src":"assets/stills/chinatown-jess.webp","kind":"scene","credit":"4everhugging","cap":"With guest Jess","pos":"60% 40%"},
 "E04iOfLcTUI@721":{"src":"assets/stills/chinatown-chee-cheong-fun-siew-mai.webp","kind":"dish","credit":"4everhugging","pos":"35% 100%"},
 "E04iOfLcTUI@895":{"src":"assets/stills/chinatown-rating.webp","kind":"scene","credit":"4everhugging","cap":"Rating Chinatown Complex","pos":"35% 60%"},
-"E04iOfLcTUI@163":{"src":"assets/stills/banner-chinatown.webp","kind":"banner","credit":"4everhugging","pos":"50% 0%"}
+"E04iOfLcTUI@163":{"src":"assets/stills/banner-chinatown.webp","kind":"banner","credit":"4everhugging","pos":"50% 0%"},
+"H3UiFuMTrpA@88":{"src":"assets/stills/newton-zumi.webp","kind":"scene","credit":"4everhugging","cap":"Zumi's welcome at Newton Food Centre","pos":"43% 45%","cover":true},
+"H3UiFuMTrpA@96":{"src":"assets/stills/newton-jess.webp","kind":"scene","credit":"4everhugging","cap":"With guest Jess","pos":"50% 50%"},
+"H3UiFuMTrpA@303":{"src":"assets/stills/newton-oyster-omelette.webp","kind":"scene","credit":"4everhugging","cap":"Oyster omelette on the pan at Hup Kee","pos":"60% 45%"},
+"H3UiFuMTrpA@359":{"src":"assets/stills/newton-sugarcane-juice.webp","kind":"dish","credit":"4everhugging","pos":"15% 45%","dish":"Sugarcane Juice (Big Cup)"},
+"H3UiFuMTrpA@438":{"src":"assets/stills/newton-chicken-wings.webp","kind":"dish","credit":"4everhugging","pos":"45% 50%","dish":"Chicken Wings (3 Pieces)"},
+"H3UiFuMTrpA@454":{"src":"assets/stills/newton-chilli-crab.webp","kind":"dish","credit":"4everhugging","pos":"10% 45%","dish":"Chilli Crab (700g) with Mantou"},
+"H3UiFuMTrpA@592":{"src":"assets/stills/newton-crab-gloves.webp","kind":"scene","credit":"4everhugging","cap":"Gloves on for the chilli crab","pos":"0% 45%"},
+"H3UiFuMTrpA@773":{"src":"assets/stills/newton-hokkien-mee.webp","kind":"dish","credit":"4everhugging","pos":"38% 60%","dish":"Hokkien Mee"},
+"H3UiFuMTrpA@923":{"src":"assets/stills/newton-power-murtabak.webp","kind":"dish","credit":"4everhugging","pos":"55% 45%","dish":"Power Murtabak"},
+"H3UiFuMTrpA@1074":{"src":"assets/stills/newton-night.webp","kind":"scene","credit":"4everhugging","cap":"Newton after dark","pos":"20% 60%"},
+"H3UiFuMTrpA@1287":{"src":"assets/stills/newton-rating.webp","kind":"scene","credit":"4everhugging","cap":"Rating Newton Food Centre","pos":"38% 45%"},
+"H3UiFuMTrpA@160":{"src":"assets/stills/banner-newton.webp","kind":"banner","credit":"4everhugging","pos":"50% 62%"}
 }}
