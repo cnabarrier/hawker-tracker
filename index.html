@@ -5148,8 +5148,8 @@ function vidBlock(n, pick){
       ${vs.filter(o=>o!==v).map(o=>`<a class="vid-more" href="${ytWatch(o.id)}" target="_blank" rel="noopener">Also from this visit: ${esc(o.t)} ↗</a>`).join('')}</figcaption>
   </figure>`;
 }
-// Play inside the card with YouTube's IFrame Player API (loaded on first use; youtube-nocookie, so nothing from
-// YouTube loads before a tap). The first tap creates the player at the chosen second; every later jump, from a
+// Play inside the card with YouTube's IFrame Player API (loaded on first use, so nothing from YouTube loads before a
+// tap). It plays from youtube.com, so a viewer's own YouTube sign-in can count (Premium: no ads). The first tap creates the player at the chosen second; every later jump, from a
 // chapter or a dish, seeks that same player instead of reloading it. YouTube's own controls stay on.
 // If the API can't load (blocked or offline), a plain embed starting at that second is used instead.
 let ytApi = null;
@@ -5179,7 +5179,7 @@ function vidPlay(fig, at){
   ytReady().then(YT=>{
     if(!fig.isConnected) return;
     const host = document.createElement('div'); scr.append(host);
-    new YT.Player(host, {host:'https://www.youtube-nocookie.com', videoId:fig.dataset.v, width:'100%', height:'100%',
+    new YT.Player(host, {host:'https://www.youtube.com', videoId:fig.dataset.v, width:'100%', height:'100%',
       playerVars:{autoplay:1, start:fig._at, rel:0, playsinline:1},
       events:{onReady:ev=>{
         const f = ev.target.getIframe(); f.title = fig.dataset.vt; f.classList.add('on');
@@ -5197,7 +5197,7 @@ function vidPlay(fig, at){
     scr.replaceChildren(f);
   });
 }
-const embedSrc = (id, at) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${at?`&start=${at}`:''}`;
+const embedSrc = (id, at) => `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${at?`&start=${at}`:''}`;
 // mark what's playing in both places at once: the chip on the card's rail and the ▶ time beside the dish
 function markPlaying(fig, at){
   fig.querySelectorAll('.vid-chip').forEach(c=>c.setAttribute('aria-pressed', +c.dataset.at === at));
@@ -5585,7 +5585,7 @@ function pbOpen(list, i, opts){
 // Each video is loaded once per viewing and then only jumps to the asked-for second: every fresh load of a YouTube
 // video can bring a new ad, a jump in the same player doesn't. If the player API can't load, a plain embed is used.
 let pbYT = null;   // {v, at, want, p}: the video loaded in the viewer (p is the player once it is ready)
-const pbEmbed = w => `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(w.v)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&start=${w.at|0}" title="Zumi's visit video, from ${clock(w.at)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+const pbEmbed = w => `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(w.v)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&start=${w.at|0}" title="Zumi's visit video, from ${clock(w.at)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 function pbDropVideo(){
   if(pbYT && pbYT.p && pbYT.p.destroy){ try{ pbYT.p.destroy(); }catch(e){} }
   pbYT = null; pbQ('.pb-video').innerHTML = '';
@@ -5609,7 +5609,7 @@ function pbPlay(w){
     box.replaceChildren(host);
     ytReady().then(YT=>{
       if(pbYT!==me) return;
-      new YT.Player(host, {host:'https://www.youtube-nocookie.com', videoId:w.v, width:'100%', height:'100%',
+      new YT.Player(host, {host:'https://www.youtube.com', videoId:w.v, width:'100%', height:'100%',
         playerVars:{autoplay:1, start:me.at, rel:0, playsinline:1, modestbranding:1},
         events:{onReady:ev=>{
           if(pbYT!==me){ try{ ev.target.destroy(); }catch(e){} return; }
