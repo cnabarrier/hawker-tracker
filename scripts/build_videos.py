@@ -5,7 +5,8 @@ One video belongs to a centre visit, not to a dish.
 
 build(entries, centres, old=None, overrides=None, details=None) -> (videos, warnings). Each video is:
   {"id": YouTube video id, "t": title, "at": published (ISO), "n": [centre S/N, ...],
-   "e": can play on the site, "len": length in seconds or null, "c": [[seconds, chapter], ...]}
+   "e": can play on the site, "len": length in seconds or null, "c": [[seconds, chapter], ...],
+   "by": who edited it, only when confirmed (EDITORS)}
 
 A video is matched to a centre by name: Zumi's centre names, their short forms ("Maxwell") and Masked's names
 (build_food.ALIASES), in the title first and then in the description. It must name exactly one centre;
@@ -39,8 +40,21 @@ FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id={}"
 PAGE = "https://www.youtube.com/playlist?list={}"
 WATCH = "https://www.youtube.com/watch?v={}"
 
-# How 4ever asked to be credited ("Video edits by 4everhugging").
-CREDIT = "4everhugging"
+# Who edited a video, by the name they asked to be credited with ("Video edits by 4everhugging"): YouTube video id ->
+# name. Zumi has more than one editor since January 2027, so a new video names nobody (the site credits Zumi's Makan or
+# Meh series) until its editor is confirmed and added here.
+EDITORS = {
+    "q5oVUrCQcs8": "4everhugging",
+    "m12xyzWEkM8": "4everhugging",
+    "snyN0zGEqR4": "4everhugging",
+    "vsqg6UJ3AH8": "4everhugging",
+    "DJDe4cwNMkc": "4everhugging",
+    "gFkVf5imnZA": "4everhugging",
+    "eNOzVPQmdnw": "4everhugging",
+    "vDB2xcX4q7w": "4everhugging",
+    "r9ZLGm--2Ss": "4everhugging",
+    "E04iOfLcTUI": "4everhugging",
+}
 
 # Videos that don't name exactly one centre: YouTube video id -> Zumi's S/N(s). Checked by hand.
 VIDEO_CENTRES = {
@@ -194,6 +208,9 @@ def build(entries, centres, old=None, overrides=None, details=None):
     warnings = []
     for v in videos.values():
         v.pop("s", None)
+        v.pop("by", None)
+        if v["id"] in EDITORS:
+            v["by"] = EDITORS[v["id"]]
         if v["id"] in VIDEO_STARTS:
             v["s"] = {str(n): s for n, s in VIDEO_STARTS[v["id"]].items()}
         if v["id"] in overrides:
@@ -257,7 +274,7 @@ def write(videos, path=OUT):
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
     lines = ",\n".join(json.dumps(v, ensure_ascii=False, separators=(",", ":")) for v in videos)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(f'{{"updated":"{now}","credit":{json.dumps(CREDIT, ensure_ascii=False)},'
+        f.write(f'{{"updated":"{now}",'
                 f'"playlist":"{PLAYLIST}","videos":[\n{lines}\n]}}\n')
 
 

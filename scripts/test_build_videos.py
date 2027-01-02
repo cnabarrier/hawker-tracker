@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tempfile  # noqa: E402
 import json  # noqa: E402
 from build_videos import (build, chapters, describe, load, match, names, parse_feed, parse_page, parse_seed,  # noqa: E402
-                          update, utc)
+                          update, utc, write)
 
 CENTRES = [
     {"n": 3, "name": "Bedok Food Centre"},
@@ -148,6 +148,25 @@ class Build(unittest.TestCase):
         old, _ = build(parse_feed(FEED), CENTRES, overrides={})
         videos, _ = build(parse_seed("AAAAAAAAAAA Maxwell Food Centre"), CENTRES, old, overrides={})
         self.assertEqual(next(v for v in videos if v["id"] == "AAAAAAAAAAA")["at"], "2026-09-01T10:00:00+00:00")
+
+
+class Editors(unittest.TestCase):
+    def test_only_a_confirmed_editor_is_named(self):
+        old = [{"id": "E04iOfLcTUI", "t": "Maxwell", "at": "2026-12-23", "n": [18], "e": True}]
+        videos, _ = build([{"id": "AAAAAAAAAAA", "t": "Zumi at Tekka", "at": "2027-01-02", "ds": ""}], CENTRES, old)
+        self.assertEqual([v.get("by") for v in videos], [None, "4everhugging"])
+
+    def test_a_name_that_was_never_confirmed_is_dropped(self):
+        old = [{"id": "AAAAAAAAAAA", "t": "Tekka", "at": "2027-01-02", "n": [92], "e": True, "by": "Someone"}]
+        self.assertNotIn("by", build([], CENTRES, old)[0][0])
+
+    def test_the_file_names_no_editor_for_all_videos(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "v.json")
+            write(load(), path)
+            with open(path, encoding="utf-8") as f:
+                self.assertNotIn("credit", json.load(f))
+        self.assertEqual(build([], [{"n": n, "name": f"c{n}"} for v in load() for n in v["n"]], load())[0], load())
 
 
 class Chapters(unittest.TestCase):

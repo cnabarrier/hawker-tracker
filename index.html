@@ -2344,7 +2344,7 @@ if(!location.hash) document.documentElement.classList.add('wl-first');</script>
       </div>
       <h2>What Zumi ate</h2>
       <p class="sub fv-list">Every dish from her hawker streams, centre by centre, newest visit first. Open a centre to see what she ordered.</p>
-      <p class="sub fv-photos">Her visits up close, from 4everhugging's edits and Zumi's stream: the stalls, the plates, the drinks and the rating boards, in the order they happened. Tap any photo to see it large.</p>
+      <p class="sub fv-photos">Her visits up close, from 4everhugging's edits, Zumi's Makan or Meh series and her stream: the stalls, the plates, the drinks and the rating boards, in the order they happened. Tap any photo to see it large.</p>
       <div class="kpis food-kpis" id="foodKpis"></div>
       <p class="food-credit">Dish list compiled by <b>Maskedsound</b> from Zumi's stream VODs. Prices are what Zumi paid on the day.</p>
       <p class="food-credit" id="vidCredit" hidden></p>
@@ -2466,9 +2466,13 @@ const okDish = x => x && Array.isArray(x.n) && x.n.every(Number.isInteger) && ['
 const FOOD = FOODJ && Array.isArray(FOODJ.dishes) ? FOODJ.dishes.filter(okDish) : [];
 const VIDJ = await vidReq;
 const okVid = v => v && typeof v.id==='string' && /^[\w-]{11}$/.test(v.id) && typeof v.t==='string' && Array.isArray(v.n) && v.n.every(Number.isInteger) && typeof v.e==='boolean'
-  && (v.len==null || Number.isInteger(v.len)) && (v.s==null || (typeof v.s==='object' && Object.values(v.s).every(Number.isInteger))) && (v.c==null || (Array.isArray(v.c) && v.c.every(c=>Array.isArray(c) && Number.isInteger(c[0]) && typeof c[1]==='string')));
+  && (v.by===undefined || (typeof v.by==='string' && v.by.trim())) && (v.len==null || Number.isInteger(v.len)) && (v.s==null || (typeof v.s==='object' && Object.values(v.s).every(Number.isInteger))) && (v.c==null || (Array.isArray(v.c) && v.c.every(c=>Array.isArray(c) && Number.isInteger(c[0]) && typeof c[1]==='string')));
 const VIDS = VIDJ && Array.isArray(VIDJ.videos) ? VIDJ.videos.filter(okVid) : [];
-const VID_CREDIT = VIDJ && typeof VIDJ.credit==='string' ? VIDJ.credit.trim() : '';
+// who edited a video is named only once it's confirmed (EDITORS in scripts/build_videos.py); any other video, and a still
+// from it, is credited to the series
+const SERIES = "Zumi's Makan or Meh series";
+const VID_CREDIT = [...new Set(VIDS.map(v=>v.by).filter(Boolean))].join(', ');
+const vidEditor = id => (VIDS.find(v=>v.id===id) || {}).by || '';
 // a photo is used only with its credit, licence and source page, and only from this site's own photo folder
 const PHOTOJ = await photoReq;
 const okPhoto = p => p && typeof p.src==='string' && /^assets\/photos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(p.src)
@@ -3623,7 +3627,7 @@ function renderGame(){
   const nx=document.getElementById('gameNext'); if(nx) nx.onclick=newPair;
 }
 
-/* the other modes. Photos are 4everhugging's dish stills, matched to their dish by the site's own stillKey (never guessed);
+/* the other modes. Photos are the dish stills from her visit videos, matched to their dish by the site's own stillKey (never guessed);
    two dishes in one frame share it. Centres covered by one video were one visit, so they never face each other as answers. */
 // the Daily five was taken out (it repeated the other modes); forget the results it kept on this device
 ['daily','days'].forEach(k=>{ try{ localStorage.removeItem('hk-game-'+k); }catch(e){} });
@@ -3633,7 +3637,7 @@ function gamePics(){
   if(GPICS) return GPICS;
   const by = {};
   FOOD.forEach(x=>{ const k = stillKey(x), s = k && STILLS[k];
-    if(!s || s.kind!=='dish' || s.credit!=='4everhugging' || x.n.length!==1) return;
+    if(!s || s.kind!=='dish' || (s.credit!=='4everhugging' && s.credit!==SERIES) || x.n.length!==1) return;
     (by[k] = by[k] || {k, s, xs:[]}).xs.push(x); });
   GPICS = Object.values(by).filter(p=>p.xs.every(x=>x.n[0]===p.xs[0].n[0])).map(p=>Object.assign(p, {n:p.xs[0].n[0]}));
   return GPICS;
@@ -3664,7 +3668,7 @@ function roundRes(r, a){
 }
 const STAMP = {y:['yes','Makan!'], c:['mid','Close'], n:['no','Meh']};
 const gStamp = res => `<span class="gstamp ${STAMP[res][0]}" aria-hidden="true">${STAMP[res][1]}</span>`;
-const CREDIT = '<small>📷 4everhugging’s edit</small>';
+const gCredit = s => `<small>📷 ${s.credit===SERIES ? esc(SERIES) : `${esc(s.credit)}’s edit`}</small>`;
 const picHtml = (p, alt, extra) => `<div class="gpicw"><figure class="gpic"><img src="${esc(p.s.src)}" alt="${esc(alt)}" decoding="async"${stillAt(p.s)}></figure>${extra||''}</div>`;
 const dishWords = p => ({d:p.xs.map(x=>x.d).join(' + '), st:[...new Set(p.xs.map(x=>x.st).filter(Boolean))].join(' · '), pt:p.xs.map(x=>x.pt||'–').join(' + ')});
 // one round's play area, message and reveal (a = the answer, or null before it)
@@ -3678,7 +3682,7 @@ function roundView(r, a, val){
   }
   const w = dishWords(r.p), at = BY[r.p.n];
   const vid = r.p.k.split('@')[0], canWatch = VID_IDS.has(vid) || !!CLIPS[r.p.k];
-  const reveal = done ? `<p class="greveal"><b>${esc(w.d)}</b> · ${esc(w.st)} · ${esc(w.pt)} ${CREDIT}</p>
+  const reveal = done ? `<p class="greveal"><b>${esc(w.d)}</b> · ${esc(w.st)} · ${esc(w.pt)} ${gCredit(r.p.s)}</p>
     ${canWatch ? `<button type="button" class="btn g-watch" data-gwatch="${esc(r.p.k)}" data-dish="${esc(w.d)}" data-at="${esc(at.sh)}">▶ Watch this moment</button>` : ''}
     <button type="button" class="btn" data-n="${at.n}">See Zumi’s scorecard</button>
     ${VID_IDS.has(vid) ? `<a class="g-full" href="${ytWatch(vid)}" target="_blank" rel="noopener">Watch the full visit on YouTube ↗</a>` : ''}` : '';
@@ -3753,8 +3757,8 @@ function renderFree(m){
 // the mode buttons: the heading stays, the line under it changes
 const GAME_SUB = {
   classic: 'Two hawker centres. Tap the one you think Zumi scored higher, then see if you were right.',
-  plate: 'A dish Zumi had, in a still from 4everhugging’s edit. Tap the hawker centre where she had it.',
-  price: 'A dish Zumi had, in a still from 4everhugging’s edit. Slide to what you think she paid, then tap Guess.'
+  plate: 'A dish Zumi had, in a still from her visit video. Tap the hawker centre where she had it.',
+  price: 'A dish Zumi had, in a still from her visit video. Slide to what you think she paid, then tap Guess.'
 };
 // the photo modes nudge people to the visit videos first (never the round's own video: that would give the answer away)
 const GAME_WATCH = ' Every photo is from Zumi’s visit videos: <button type="button" class="linkbtn" data-gvisits>watch them first</button> and see how many you remember.';
@@ -5139,7 +5143,7 @@ function vidBlock(n, pick){
     <p class="vid-t">${esc(v.t)}</p>
     ${from && BY[n] ? `<p class="vid-from">This video covers more than one place: it plays from <b>${clock(from)}</b>, where ${esc(BY[n].sh)} begins.</p>` : ''}
     ${ch}
-    <figcaption class="vid-by">${YT_GLYPH}<span>${VID_CREDIT?`Video edits by <b>${esc(VID_CREDIT)}</b>`:'On Zumi\'s YouTube channel'}</span>
+    <figcaption class="vid-by">${YT_GLYPH}<span>${v.by?`Video edits by <b>${esc(v.by)}</b>`:`From <b>${esc(SERIES)}</b>`}</span>
       <a href="${ytWatch(v.id)}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
       ${vs.filter(o=>o!==v).map(o=>`<a class="vid-more" href="${ytWatch(o.id)}" target="_blank" rel="noopener">Also from this visit: ${esc(o.t)} ↗</a>`).join('')}</figcaption>
   </figure>`;
@@ -5621,7 +5625,8 @@ function pbPlay(w){
   const b = pbQ('.pb-watch'); b.textContent = '🖼 Back to the photo';
   const fromStream = STREAM_VIDS.some(v=>v.id===w.v);
   pbQ('figcaption small').textContent = fromStream ? `${w.clip ? 'Clip from' : 'Playing'} Zumi's stream · from ${clock(w.at)}${w.music ? ` · Music: "${w.music.t}" by ${w.music.by} (${w.music.lic})` : ''}`
-    : w.clip ? `Clip from 4everhugging's edit · from ${clock(w.at)}` : `Video edit by 4everhugging · playing from ${clock(w.at)}`;
+    : vidEditor(w.v) ? (w.clip ? `Clip from ${vidEditor(w.v)}'s edit · from ${clock(w.at)}` : `Video edit by ${vidEditor(w.v)} · playing from ${clock(w.at)}`)
+    : `${w.clip ? 'Clip from' : 'Playing'} ${SERIES} · from ${clock(w.at)}`;
 }
 function pbStopVideo(){
   if(!pbPlaying) return;
@@ -5739,9 +5744,12 @@ let ALBUMS = null;
 // whose captions and prices come from her rating board, and the album goes away once an edit exists
 const STREAM_VIDS = Object.entries(STREAMS).map(([n,st])=>{ const m = /[?&]v=([\w-]{11})/.exec(st.url);
   return m && !VID_BY[n] ? {id:m[1], t:st.t, n:[+n], stream:true, url:st.url, intro:st.intro || null} : null; }).filter(Boolean);
-const stillSub = s => s.credit==="Zumi's stream" ? "Still from Zumi's stream" : `Video still by ${s.credit}`;
+const stillSub = s => s.credit==="Zumi's stream" || s.credit===SERIES ? `Still from ${s.credit}` : `Video still by ${s.credit}`;
 const hasStreamAlb = () => albumsBuild().some(a=>a.v.stream);
-const albSrc = (b) => `${b?'<b>4everhugging</b>':'4everhugging'}'s edits${hasStreamAlb() ? " and Zumi's stream" : ''}`;
+const albSrc = (b) => { const xs = [`${b?'<b>4everhugging</b>':'4everhugging'}'s edits`];
+  if(Object.values(STILLS).some(s=>s.credit===SERIES)) xs.push(SERIES);
+  if(hasStreamAlb()) xs.push("Zumi's stream");
+  return xs.length>1 ? `${xs.slice(0,-1).join(', ')} and ${xs[xs.length-1]}` : xs[0]; };
 function albumsBuild(){
   if(ALBUMS) return ALBUMS;
   ALBUMS = [...VIDS, ...STREAM_VIDS].filter(v=>v.n.length && v.n.some(n=>BY[n])).map(v=>{
@@ -5938,7 +5946,7 @@ function renderAlbums(){
       </div>
       <div class="alb-foot">
         ${a.v.stream ? `<p class="alb-credit">Stills from <b>Zumi's stream</b> of this visit; dishes and prices from her rating board · <a href="${esc(a.v.url)}" target="_blank" rel="noopener">Watch the stream on YouTube ↗</a></p>`
-          : `<p class="alb-credit">Stills from <b>${esc(cv.s.credit)}</b>'s edit · <button type="button" class="linkbtn" data-albdishes="${a.play}">See the dishes in the list</button></p>`}
+          : `<p class="alb-credit">Stills from <b>${esc(cv.s.credit)}</b>${cv.s.credit===SERIES ? '' : "'s edit"} · <button type="button" class="linkbtn" data-albdishes="${a.play}">See the dishes in the list</button></p>`}
       </div>
     </article>`;
   }).join('');
@@ -6057,7 +6065,8 @@ document.getElementById('foodFewer').onclick = ()=>{
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-food]'); if(b) foodGo(+b.dataset.food); });
 
 /* ---------- init ---------- */
-if(VIDS.length && VID_CREDIT){ const c = document.getElementById('vidCredit'); c.innerHTML = `Video edits by <b>${esc(VID_CREDIT)}</b>, from Zumi's YouTube channel.`; c.hidden = false; }
+if(VIDS.length && VID_CREDIT){ const c = document.getElementById('vidCredit'); c.innerHTML = VIDS.every(v=>v.by) ? `Video edits by <b>${esc(VID_CREDIT)}</b>, from Zumi's YouTube channel.`
+  : `Visit videos are from Zumi's YouTube channel, with edits by <b>${esc(VID_CREDIT)}</b> where a video says so.`; c.hidden = false; }
 renderIntro(); renderHero(); renderChips(); renderLB(); renderFinder(); renderReport(); renderTrail(); renderTiers(); renderSupers(); renderRevisit(); renderTurf(); newPair();
 if(location.protocol==='file:') document.getElementById('fileWarn').hidden=false;
 countUps(document.getElementById('v-dashboard'));
